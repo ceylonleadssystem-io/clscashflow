@@ -40,5 +40,8 @@ export function buildDiscount(choice, type, value) {
 	return { discount: { type: kind, value: n, reason }, approval: !!choice.approval };
 }
 
+/** "Staff meal (20%)": the reason, with the percentage when it is one. "" when the discount has no reason. */
+export const discountLabel = (discount) => (discount?.reason ? discount.reason + (discount.type === "percent" && +discount.value ? ` (${+discount.value}%)` : "") : "");
+
 /** The parts of a saved discount that travel with an open order. */
 export const reasonOf = (discount) => (discount?.reason ? { reason: discount.reason, ...(discount.approvedBy ? { approvedBy: discount.approvedBy } : {}) } : {});

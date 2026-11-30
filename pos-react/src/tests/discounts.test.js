@@ -51,3 +51,29 @@ describe("discount reasons", () => {
 		expect(SYSTEM_PAGES.map((p) => p.key)).toContain("discounts");
 	});
 });
+
+import { receiptText } from "../services/printing/documents";
+import { discountLabel } from "../domain/discounts";
+
+describe("discounts on the receipt and in the report", () => {
+	const sale = (id, discount, extra = {}) => ({ id, receipt: "ORD-" + id, date: "2026-11-30", createdAt: `2026-11-30T1${id}:00:00Z`, status: "completed", staffId: "c", total: 80, discount, lines: [{ name: "Tea", price: 100, qty: 1 }, { name: "Order Discount", code: "DISC", price: -20, qty: 1, isDiscount: true }], ...extra });
+	const users = [{ id: "c", name: "Nimal" }];
+	it("labels a percentage and a fixed discount", () => {
+		expect(discountLabel({ type: "percent", value: 20, reason: "Staff meal" })).toBe("Staff meal (20%)");
+		expect(discountLabel({ type: "fixed", value: 20, reason: "Complaint" })).toBe("Complaint");
+		expect(discountLabel({ type: "percent", value: 20 })).toBe("");
+	});
+	it("prints the reason under the discount line, and nothing extra without one", () => {
+		expect(receiptText(sale("1", { type: "percent", value: 20, reason: "Staff meal" }))).toMatch(/Order Discount\s+-20\.00\n\s+Reason: Staff meal \(20%\)/);
+		expect(receiptText(sale("1", { type: "percent", value: 20 }))).not.toContain("Reason:");
+	});
+	it("reports receipt, type, user, approver, discount and bill total", () => {
+		const sales = [sale("1", { type: "percent", value: 20, reason: "Staff meal" }), sale("2", { type: "fixed", value: 20, reason: "Complaint", approvedBy: "Owner" }), sale("3", { type: "percent", value: 0 }, { lines: [{ name: "Tea", price: 80, qty: 1 }] })];
+		const report = buildReport("transactions", "discounts-comps", { range: { from: "2026-11-30", to: "2026-11-30" }, sales, users });
+		expect(report.rows.map((r) => [r.receipt, r.type, r.employee, r.approved, r.amount, r.total])).toEqual([
+			["ORD-2", "Complaint", "Nimal", "Owner", 20, 80],
+			["ORD-1", "Staff meal (20%)", "Nimal", "Nimal (no approval needed)", 20, 80],
+		]);
+		expect(report.totals).toEqual({ amount: 40, total: 160 });
+	});
+});

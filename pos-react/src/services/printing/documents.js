@@ -5,6 +5,7 @@
 import { DEFAULT_BUSINESS_NAME, DEFAULT_RECEIPT_FOOTER } from "../../config/constants";
 import { esc, money } from "../../domain/format";
 import { modifierLabel, receiptName } from "../../domain/menuAdmin";
+import { discountLabel } from "../../domain/discounts";
 import { receiptDate } from "../../domain/sales";
 
 /**
@@ -168,6 +169,8 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 		main.push(left(padRight(first, 30) + padLeft(money(line.price * line.qty).replace("LKR ", ""), 16)));
 		rest.forEach((r) => main.push(left("  " + r)));
 		if (line.description) wrapLine(line.description, width - 2).forEach((r) => main.push(left("  " + r)));
+		const reason = line.code === "DISC" ? discountLabel(sale.discount) : ""; // why the order was discounted
+		if (reason) wrapLine("Reason: " + reason, width - 2).forEach((r) => main.push(left("  " + r)));
 		(line.modifiers || []).forEach((m) => main.push(left("  " + modifierLabel(m))));
 	});
 	main.push(left(rule));

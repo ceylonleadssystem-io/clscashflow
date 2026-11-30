@@ -7,6 +7,7 @@
  *   note   what the report cannot show yet (a field the POS does not record), shown above the table
  * Every money figure comes from `saleFigures`, so Dashboard, Sales and Multi-Location totals always agree.
  */
+import { discountLabel } from "./discounts";
 import { salesCategoryNameOf } from "./menuAdmin";
 import { readAudit } from "./timesheetEdit";
 import { isActiveSale } from "./sales";
@@ -480,10 +481,17 @@ const TRANSACTIONS = {
 		return { cards: [num("Total Order Voids (#)", count("Voided") + count("Voided check")), num("Cleared Carts (#)", count("Cart cleared")), num("Deleted Sales (#)", count("Deleted"))], cols: [C.time("at", "Date"), C.text("receipt", "Receipt"), C.text("kind", "Transaction Type"), C.text("payment", "Payment Type"), C.text("by", "Employee"), C.text("reason", "Reason"), C.money("total", "Total")], rows, totals: totalsRow(rows, ["total"]) };
 	},
 	"discounts-comps"(ctx) {
-		const rows = [];
-		for (const s of activeSales(ctx)) for (const l of s.lines || []) if (l.isDiscount) rows.push({ at: s.createdAt || s.date, receipt: s.receipt, type: l.name || "Discount", orderType: orderTypeOf(s), employee: staffName(ctx, s.staffId), reason: s.discount?.reason || "—", amount: -(+l.price || 0) * (+l.qty || 0) });
-		rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-		return { cols: [C.time("at", "Date"), C.text("receipt", "Receipt"), C.text("type", "Discount Type"), C.text("orderType", "Order Type"), C.text("employee", "Employee"), C.text("reason", "Reason"), C.money("amount", "Discount")], rows, totals: totalsRow(rows, ["amount"]) };
+		// one row per receipt. "Approved By" is the manager who approved it; a discount that needed no approval shows the person who gave it
+		const rows = activeSales(ctx)
+			.map((s) => ({ s, lines: (s.lines || []).filter((l) => l.isDiscount) }))
+			.filter(({ lines }) => lines.length)
+			.map(({ s, lines }) => {
+				const user = staffName(ctx, s.staffId);
+				const types = lines.map((l) => (l.code === "DISC" && discountLabel(s.discount)) || l.name || "Discount");
+				return { at: s.createdAt || s.date, receipt: s.receipt, type: [...new Set(types)].join(", "), orderType: orderTypeOf(s), employee: user, approved: s.discount?.approvedBy || user + " (no approval needed)", amount: lines.reduce((a, l) => a - (+l.price || 0) * (+l.qty || 0), 0), total: +s.total || 0 };
+			})
+			.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+		return { cols: [C.time("at", "Date"), C.text("receipt", "Receipt No."), C.text("type", "Discount Type"), C.text("orderType", "Order Type"), C.text("employee", "User"), C.text("approved", "Approved By"), C.money("amount", "Discount"), C.money("total", "Bill Total")], rows, totals: totalsRow(rows, ["amount", "total"]) };
 	},
 	"cash-log"(ctx) {
 		const rows = [];
