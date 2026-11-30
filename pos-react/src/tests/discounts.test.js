@@ -64,8 +64,14 @@ describe("discounts on the receipt and in the report", () => {
 		expect(discountLabel({ type: "percent", value: 20 })).toBe("");
 	});
 	it("prints the reason under the discount line, and nothing extra without one", () => {
-		expect(receiptText(sale("1", { type: "percent", value: 20, reason: "Staff meal" }))).toMatch(/Order Discount\s+-20\.00\n\s+Reason: Staff meal \(20%\)/);
-		expect(receiptText(sale("1", { type: "percent", value: 20 }))).not.toContain("Reason:");
+		const lines = (s) => receiptText(s).split("\n").map((l) => l.trim().replace(/\s+/g, " "));
+		const out = lines(sale("1", { type: "percent", value: 20, reason: "Staff meal" }, { payment: "Card" }));
+		const from = out.indexOf("Gross total LKR 100.00");
+		expect(out.slice(from, from + 5)).toEqual(["Gross total LKR 100.00", "Order Discount LKR -20.00", "Reason: Staff meal (20%)", "TOTAL LKR 80.00", "Paid by Card"]);
+		expect(out.filter((l) => l.includes("Order Discount"))).toHaveLength(1); // not repeated among the items
+		const plain = lines(sale("2", { type: "percent", value: 0 }, { total: 100, lines: [{ name: "Tea", price: 100, qty: 1 }] }));
+		expect(plain).toContain("Gross total LKR 100.00");
+		expect(plain.join(" ")).not.toMatch(/Discount|Reason:/);
 	});
 	it("reports receipt, type, user, approver, discount and bill total", () => {
 		const sales = [sale("1", { type: "percent", value: 20, reason: "Staff meal" }), sale("2", { type: "fixed", value: 20, reason: "Complaint", approvedBy: "Owner" }), sale("3", { type: "percent", value: 0 }, { lines: [{ name: "Tea", price: 80, qty: 1 }] })];
