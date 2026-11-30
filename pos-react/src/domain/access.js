@@ -18,6 +18,7 @@ export const PERMISSIONS = [
 	{ group: "Users", key: "users.edit", label: "Add, edit and remove users", tip: "Includes PINs, roles, jobs and pay rates." },
 	{ group: "POS", key: "pos.order.create", label: "Take orders (Checkout)", tip: "Opens Checkout so the person can sell." },
 	{ group: "POS", key: "pos.discount", label: "Give discounts", tip: "Shows the discount controls at checkout." },
+	{ group: "POS", key: "pos.discount.approve", label: "Approve discounts that need a manager", tip: "Without this, a discount reason marked for approval needs a manager's PIN." },
 	{ group: "POS", key: "pos.refund", label: "Refund without a manager", tip: "Without this, a refund needs a manager's PIN." },
 	{ group: "POS", key: "pos.void.item", label: "Remove sent items without a manager", tip: "Without this, taking an item off an order after it was sent to the kitchen needs a manager's PIN, where the category asks for it." },
 	{ group: "POS", key: "pos.stock.override", label: "Sell low-stock items without a manager", tip: "Without this, adding an item whose stock or ingredients are short needs a manager's PIN." },
@@ -34,7 +35,7 @@ const roleHas = (role, key) => {
 	if (viewKey[key]) return (ROLE_VIEWS[role] || []).includes(viewKey[key]);
 	if (key === "settings.system.edit") return FULL_SETTINGS_ROLES.includes(role);
 	if (key === "users.view" || key === "users.edit" || key === "time.edit_entries") return role === "manager";
-	if (key === "pos.refund" || key === "pos.void.order" || key === "pos.void.item" || key === "pos.stock.override" || key === "pos.serviceCharge.toggle") return APPROVER_ROLES.includes(role);
+	if (key === "pos.refund" || key === "pos.void.order" || key === "pos.void.item" || key === "pos.stock.override" || key === "pos.serviceCharge.toggle" || key === "pos.discount.approve") return APPROVER_ROLES.includes(role);
 	return key === "pos.discount" || key === "pos.payments.third_party"; // every role could already do these
 };
 

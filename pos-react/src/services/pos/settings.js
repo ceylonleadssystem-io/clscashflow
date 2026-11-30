@@ -13,6 +13,7 @@ import { PAGES as MENU_PAGES, PAGE_KEYS as MENU_KEYS, SALES_DEFAULTS, assignItem
 import { copyPrinters, deviceNameError, devicesOf, normalizePrinter, printerError, printersOf, receiptPrinterId } from "../../domain/devices";
 import { ROLE_JOBS, PERMISSION_KEYS, accessFromKeys, accessOf, jobError, jobsOf } from "../../domain/access";
 import { MAIN_FLOOR, floorLayout, floorLayoutKey, floorsFor, floorsKey } from "../../domain/tables";
+import { discountSetup, reasonErrors } from "../../domain/discounts";
 import { nameError, thirdPartyList, usedNames } from "../../domain/thirdPartyPayments";
 import { nowIso } from "../../domain/format";
 import { fitBusinessLogo, cleanReceiptQrImage } from "../printing/imageTools";
@@ -263,6 +264,44 @@ export async function deleteThirdPartyPayment(ctx, id) {
 	if (!(await ctx.ui.confirm(`Delete ${t.name}?`))) return false;
 	await patchSettings(ctx, { thirdPartyPayments: thirdPartyList(d.settings).filter((x) => x.id !== id) });
 	await settingsAudit(ctx, "third-party-payment-deleted", t.name);
+	return true;
+}
+
+// ------------------------------------------------------------------ discounts and comps ----
+
+const saveDiscounts = (ctx, patch) => patchSettings(ctx, { discounts: { ...discountSetup(ctx.data().settings), ...patch } });
+
+/** Adds or edits a discount reason ({ id?, name, percent, approval }). Returns true when saved. */
+export async function saveDiscountReason(ctx, { id, name, percent = "", approval = false }) {
+	const { reasons } = discountSetup(ctx.data().settings);
+	const error = Object.values(reasonErrors({ name, percent }, reasons.filter((r) => r.id !== id)))[0];
+	if (error) return void (await ctx.ui.alert(error));
+	const reason = { id: id || newId("dr"), name: String(name).trim(), percent: String(percent ?? "").trim() === "" ? "" : Number(percent), approval: !!approval };
+	await saveDiscounts(ctx, { reasons: id ? reasons.map((r) => (r.id === id ? reason : r)) : [...reasons, reason] });
+	await settingsAudit(ctx, "discount-reason-saved", `${id ? "edited" : "added"} ${reason.name}${reason.percent === "" ? "" : " " + reason.percent + "%"}${reason.approval ? " (manager approval)" : ""}`);
+	ctx.ui.notice("Discount reason saved.");
+	return true;
+}
+
+/** Saves the order of the reasons (the reordered list). */
+export async function reorderDiscountReasons(ctx, reasons) {
+	await saveDiscounts(ctx, { reasons });
+	return true;
+}
+
+/** Past sales keep the reason's name, so a reason can be deleted at any time. */
+export async function deleteDiscountReason(ctx, id) {
+	const { reasons } = discountSetup(ctx.data().settings);
+	const reason = reasons.find((r) => r.id === id);
+	if (!reason || !(await ctx.ui.confirm(`Delete ${reason.name}?`))) return false;
+	await saveDiscounts(ctx, { reasons: reasons.filter((r) => r.id !== id) });
+	await settingsAudit(ctx, "discount-reason-deleted", reason.name);
+	return true;
+}
+
+export async function setDiscountCustomApproval(ctx, on) {
+	await saveDiscounts(ctx, { customApproval: !!on });
+	await settingsAudit(ctx, "discount-custom-approval", on ? "Custom discounts need manager approval" : "Custom discounts do not need approval");
 	return true;
 }
 

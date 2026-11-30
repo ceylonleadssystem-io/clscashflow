@@ -579,3 +579,17 @@ export async function serviceChargeRemoval(ctx, { pin, detail }) {
 	log.info("service charge removed from an order", { approver: approver.name });
 	return approver;
 }
+
+/**
+ * A discount reason that needs a manager. Someone who holds "Approve discounts that need a manager" approves it themselves (no PIN);
+ * otherwise the PIN of someone who does is needed. Writes an audit entry and returns the approver (null, with a message, when there is none).
+ */
+export async function discountApproval(ctx, { pin, detail }) {
+	const d = ctx.data();
+	const self = ctx.session().user;
+	const approver = pin === undefined ? (can(self, "pos.discount.approve", d.settings) ? self : null) : findApprover(d.users, pin, (u) => can(u, "pos.discount.approve", d.settings));
+	if (!approver) return void (await ctx.ui.alert("Enter the PIN of a manager or owner to approve this discount."));
+	await ctx.store.write((tx) => audit(tx, ctx.session(), "discount-approved", `${detail} · approved by ${approver.name}`, ctx.session().locationId === "all" ? "" : ctx.session().locationId));
+	log.info("discount approved", { approver: approver.name });
+	return approver;
+}

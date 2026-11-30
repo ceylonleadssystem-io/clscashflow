@@ -671,6 +671,12 @@ html[data-theme="dark"] .admin-success{background:#10301f;color:#bfeccf}
 /* Reports: End of Day */
 .eod-panel{margin-bottom:16px}
 .eod-panel .panel-head{flex-wrap:wrap;gap:12px}
+.discount-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.discount-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px;text-align:left;font:inherit;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+.discount-choice small{opacity:.75}
+.discount-choice.active{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+.discount-choice:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px}
+#discount-fields{margin-top:8px}
 .eod-preview-frame{display:block;width:100%;height:60vh;border:0;background:#fff}
 .eod-panel .range-fields{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
 /* Stations page */

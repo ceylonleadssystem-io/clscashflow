@@ -5,6 +5,7 @@
 import { DEFAULT_BUSINESS_NAME, DEFAULT_RECEIPT_FOOTER } from "../../config/constants";
 import { esc, money } from "../../domain/format";
 import { modifierLabel, receiptName } from "../../domain/menuAdmin";
+import { discountLabel } from "../../domain/discounts";
 import { receiptDate } from "../../domain/sales";
 
 /**
@@ -146,7 +147,8 @@ function wrapBalanced(text, width) {
 
 /**
  * The receipt as aligned 48-column lines, shared by the thermal (ESC/POS) printout and the HTML receipt so both look the
- * same: business, location, rule, receipt number and date, items, total, payment, footer and socials (centred). The
+ * same: business, location, rule, receipt number and date, items, then gross total, discount with its reason, total and
+ * payment, then footer and socials (centred). The
  * QR code goes between `main` and `powered`; "Powered by Ceylonry POS" is always the last line.
  * Returns { main, powered }, each a list of { align: "left" | "center", text }.
  */
@@ -163,7 +165,9 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 	main.push(left(rule));
 	main.push(left((sale.receipt || "RECEIPT") + "  " + receiptDate(sale)));
 	main.push(left(rule));
-	(sale.lines || []).forEach((line) => {
+	const discounts = (sale.lines || []).filter((l) => l.isDiscount); // shown with the totals, not among the items
+	const sold = (sale.lines || []).filter((l) => !l.isDiscount);
+	sold.forEach((line) => {
 		const [first, ...rest] = wrapLine(line.code === "TAX" ? line.name : line.qty + " x " + receiptName(settings, line), 29); // a tax is a charge, not an item
 		main.push(left(padRight(first, 30) + padLeft(money(line.price * line.qty).replace("LKR ", ""), 16)));
 		rest.forEach((r) => main.push(left("  " + r)));
@@ -171,7 +175,14 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 		(line.modifiers || []).forEach((m) => main.push(left("  " + modifierLabel(m))));
 	});
 	main.push(left(rule));
-	main.push(left(padRight("TOTAL", 26) + padLeft(money(sale.total), 20)));
+	const amountRow = (label, value) => main.push(left(padRight(label, 26) + padLeft(money(value), 20)));
+	amountRow("Gross total", sold.reduce((sum, l) => sum + l.price * l.qty, 0));
+	discounts.forEach((line) => {
+		amountRow(receiptName(settings, line), line.price * line.qty);
+		const reason = line.code === "DISC" ? discountLabel(sale.discount) : ""; // why the order was discounted
+		if (reason) wrapLine("Reason: " + reason, width - 2).forEach((r) => main.push(left("  " + r)));
+	});
+	amountRow("TOTAL", sale.total);
 	main.push(left("Paid by " + (sale.payment || "Cash")));
 	if (sale.cashTendered != null) {
 		main.push(left(padRight("Cash received", 26) + padLeft(money(sale.cashTendered), 20)));

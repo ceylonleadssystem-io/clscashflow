@@ -4,6 +4,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ONLINE_CHANNELS, ORDER_CHANNELS, STORAGE } from "../config/constants";
+import { buildDiscount, reasonOf } from "../domain/discounts";
 import { modifierSignature, addConfiguredLine, cartTotals, changeQty, EMPTY_DISCOUNT, productModifiers, serviceChargeAuto } from "../domain/cart";
 import { productSizeGroup } from "../domain/catalog";
 import { removalNeedsApproval } from "../domain/deleteApproval";
@@ -35,7 +36,6 @@ export function CheckoutProvider({ children }) {
 
 	const [cart, setCart] = useState([]);
 	const [discount, setDiscount] = useState(EMPTY_DISCOUNT);
-	const [discountOn, setDiscountOn] = useState(false);
 	const [payment, setPayment] = useState("Cash");
 	const [splitPayments, setSplitPayments] = useState([]);
 	const [customerId, setCustomerId] = useState("");
@@ -270,7 +270,6 @@ export function CheckoutProvider({ children }) {
 	const resetOrder = useCallback(() => {
 		setCart([]);
 		setDiscount(EMPTY_DISCOUNT);
-		setDiscountOn(false);
 		setSplitPayments([]);
 		setOpenOrderId("");
 		setOrderReference("");
@@ -329,28 +328,34 @@ export function CheckoutProvider({ children }) {
 	};
 
 	// ------------------------------------------------------- discount -------
+	/** Puts a configured reason (or a custom one) on the order; one that needs a manager waits for the approval. */
 	const applyDiscount = useCallback(
-		async (type, rawValue) => {
-			if (!discountOn) return;
-			const value = Number(String(rawValue).replace(/,/g, ""));
-			if (value < 0 || !Number.isFinite(value) || (type === "percent" && value > 100))
-				return void (await ui.alert("Enter a valid discount value. Percentage discounts cannot exceed 100%."));
-			setDiscount({ type, value });
+		async (choice, type, value) => {
+			const { discount: next, approval: needsApproval, error } = buildDiscount(choice, type, value);
+			if (error) return void (await ui.alert(error));
+			if (!needsApproval) return void setDiscount(next);
+			const detail = `${next.reason}: ${next.type === "percent" ? next.value + "%" : money(next.value)} discount on an order of ${money(totals.subtotal)}`;
+			const apply = (approvedBy) => setDiscount({ ...next, approvedBy });
+			if (can("pos.discount.approve")) {
+				const approver = await svc.sales.discountApproval({ detail });
+				if (approver) apply(approver.name);
+				return;
+			}
+			setStockApproval({
+				name: "Discount",
+				message: next.reason + " needs a manager's approval.",
+				okLabel: "Approve",
+				note: "A manager or owner can approve it. The approval is recorded.",
+				check: (pin) => svc.sales.discountApproval({ pin, detail }),
+				apply,
+			});
 		},
-		[discountOn, ui],
+		[totals.subtotal, can, svc, ui],
 	);
-	const toggleDiscount = (on) => {
-		setDiscountOn(on);
-		if (!on) setDiscount(EMPTY_DISCOUNT);
-	};
-	const clearDiscount = () => {
-		setDiscount(EMPTY_DISCOUNT);
-		setDiscountOn(false);
-	};
+	const clearDiscount = () => setDiscount(EMPTY_DISCOUNT);
 	/** CRM "10% reward" / birthday reward / membership: prefill the discount. */
 	const prefillDiscount = useCallback((type, value) => {
 		setDiscount({ type, value });
-		setDiscountOn(true);
 	}, []);
 
 	// --------------------------------------------------------- actions ------
@@ -432,9 +437,7 @@ export function CheckoutProvider({ children }) {
 			if (!order) return void (await ui.alert("This order is no longer open."));
 			setOpenOrderId(id);
 			setCart(JSON.parse(JSON.stringify(order.lines || [])));
-			const dv = { type: order.discount?.type || "percent", value: order.discount?.value || 0 };
-			setDiscount(dv);
-			setDiscountOn(dv.value > 0);
+			setDiscount({ type: order.discount?.type || "percent", value: order.discount?.value || 0, ...reasonOf(order.discount) });
 			setCustomerId(order.customerId || "");
 			setServiceOverride(order.serviceOverride ?? null);
 			setOrderReference(order.orderReference || "");
@@ -475,12 +478,12 @@ export function CheckoutProvider({ children }) {
 	);
 
 	const value = {
-		cart, setCart, discount, discountOn, payment, setPayment, splitPayments, setSplitPayments, customerId, selectCustomer,
+		cart, setCart, discount, payment, setPayment, splitPayments, setSplitPayments, customerId, selectCustomer,
 		phoneSearch, setPhoneSearch, findNote, findCustomerByPhone, clearCustomer, wantsEmail, toggleEmail, receiptEmail, setReceiptEmail,
 		wantsWhatsApp, setWantsWhatsApp, printAfter, setPrintAfter, cashTendered, setCashTendered, orderReference, setOrderReference,
 		orderChannel, setOrderChannel, pickOrderChannel: (v) => (setChannelPicked(true), setOrderChannel(v)), platformOrderId, setPlatformOrderId, openOrderId, category, setCategory, search, setSearch,
 		picker, setPicker, approval, setApproval, approveRemoval, stockApproval, setStockApproval, approveStock, serviceAvailable, serviceOn, serviceRules, setServiceCharge, splitOpen, setSplitOpen, customerModal, setCustomerModal, totals, channels, busy: busyUi,
-		addProduct, addScanned, addConfigured, changeLineQty, removeProductFromCart, resetOrder, applyDiscount, toggleDiscount, clearDiscount, prefillDiscount,
+		addProduct, addScanned, addConfigured, changeLineQty, removeProductFromCart, resetOrder, applyDiscount, clearDiscount, prefillDiscount,
 		completeSale, voidOrder, saveOrder, loadOpenOrder, splitOpenOrder, newOpenOrder, applyReward, onCustomerSaved,
 	};
 	return <CheckoutContext.Provider value={value}>{children}</CheckoutContext.Provider>;
