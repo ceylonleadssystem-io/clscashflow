@@ -73,6 +73,18 @@ describe("discounts on the receipt and in the report", () => {
 		expect(plain).toContain("Gross total LKR 100.00");
 		expect(plain.join(" ")).not.toMatch(/Discount|Reason:/);
 	});
+	it("lists each payment of a split bill with its type and amount", () => {
+		const payments = [{ method: "Cash", amount: 50, paid: true }, { method: "Card", amount: 30, paid: true }];
+		const out = receiptText(sale("1", { type: "percent", value: 20 }, { payment: "Split", payments, cashTendered: 100, changeGiven: 50 })).split("\n").map((l) => l.trim().replace(/\s+/g, " "));
+		const from = out.indexOf("TOTAL LKR 80.00");
+		expect(out.slice(from + 1, from + 5)).toEqual(["Paid by Cash LKR 50.00", "Paid by Card LKR 30.00", "Cash received LKR 100.00", "Change LKR 50.00"]);
+		expect(out.join(" ")).not.toContain("Paid by Split");
+		const noCash = receiptText(sale("3", {}, { payment: "Split", payments: [{ method: "Card", amount: 80 }], cashTendered: 80, changeGiven: 0 }));
+		expect(noCash).not.toMatch(/Cash received|Change/);
+		const long = receiptText(sale("2", {}, { payment: "Split", payments: [{ method: "A Very Long Delivery Partner Name", amount: 80 }] }));
+		expect(long.split("\n").every((l) => l.length <= 46)).toBe(true);
+		expect(long).toContain("Name");
+	});
 	it("reports receipt, type, user, approver, discount and bill total", () => {
 		const sales = [sale("1", { type: "percent", value: 20, reason: "Staff meal" }), sale("2", { type: "fixed", value: 20, reason: "Complaint", approvedBy: "Owner" }), sale("3", { type: "percent", value: 0 }, { lines: [{ name: "Tea", price: 80, qty: 1 }] })];
 		const report = buildReport("transactions", "discounts-comps", { range: { from: "2026-11-30", to: "2026-11-30" }, sales, users });
