@@ -8,6 +8,7 @@ import { PAYMENT_ICONS, PLATFORM_CHANNELS } from "../../config/constants";
 import { paymentChoices } from "../../domain/thirdPartyPayments";
 import { birthdayInfo, customerInsights, customerSegment } from "../../domain/analytics";
 import { money, today } from "../../domain/format";
+import { cashPortion } from "../../domain/sales";
 import { NumberInput } from "../ui";
 import { FieldError } from "../ui/FieldError";
 import { cleanPhoneInput, emailError } from "../../domain/validators";
@@ -276,10 +277,7 @@ export function PaymentSection() {
 	const cashTender = useFeature("checkout.cashTender");
 	const split = useFeature("checkout.splitBill");
 	const locked = c.splitPayments.length > 0;
-	const cashDue = useMemo(() => {
-		const splitCash = c.splitPayments.filter((p) => p.method === "Cash").reduce((s, p) => s + (+p.amount || 0), 0);
-		return splitCash || c.payment === "Cash" ? splitCash || c.totals.total : 0;
-	}, [c.splitPayments, c.payment, c.totals.total]);
+	const cashDue = cashPortion(c.payment, c.splitPayments, c.totals.total);
 	const given = Number(String(c.cashTendered || "").replace(/,/g, "")) || 0;
 	const difference = given - cashDue;
 	return (

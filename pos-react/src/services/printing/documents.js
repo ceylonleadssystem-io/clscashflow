@@ -183,8 +183,17 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 		if (reason) wrapLine("Reason: " + reason, width - 2).forEach((r) => main.push(left("  " + r)));
 	});
 	amountRow("TOTAL", sale.total);
-	main.push(left("Paid by " + (sale.payment || "Cash")));
-	if (sale.cashTendered != null) {
+	const parts = Array.isArray(sale.payments) ? sale.payments.filter((p) => +p.amount > 0) : [];
+	if (parts.length)
+		// a split bill: each payment with its type and amount
+		parts.forEach((p) => {
+			const [first, ...rest] = wrapLine("Paid by " + (p.method || "Other"), 25);
+			amountRow(first, p.amount);
+			rest.forEach((r) => main.push(left("  " + r)));
+		});
+	else main.push(left("Paid by " + (sale.payment || "Cash")));
+	// a split bill with no cash share has no cash to report, whatever the checkout recorded
+	if (sale.cashTendered != null && (!parts.length || parts.some((p) => p.method === "Cash"))) {
 		main.push(left(padRight("Cash received", 26) + padLeft(money(sale.cashTendered), 20)));
 		main.push(left(padRight("Change", 26) + padLeft(money(sale.changeGiven || 0), 20)));
 	}

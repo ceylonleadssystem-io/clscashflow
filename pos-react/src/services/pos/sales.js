@@ -9,6 +9,7 @@ import { cartTotals, discountAmount, serviceChargeAmount } from "../../domain/ca
 import {
 	applyReversal,
 	currentCashShift,
+	cashPortion,
 	makeDiscountLine,
 	makeServiceLine,
 	makeTaxLine,
@@ -37,11 +38,6 @@ const log = createLogger("sales");
 const activeLocation = (ctx) => {
 	const s = ctx.session();
 	return s.locationId && s.locationId !== "all" ? ctx.data().locations.find((l) => l.id === s.locationId) : null;
-};
-
-const cashPortion = (payment, splitPayments, total) => {
-	const split = splitPayments.filter((p) => p.method === "Cash").reduce((a, p) => a + (+p.amount || 0), 0);
-	return split || payment === "Cash" ? split || total : 0;
 };
 
 /**
@@ -368,7 +364,7 @@ export async function reverseSale(ctx, { saleId, type, reason, refundType = "ful
 			if (sale.receipt) await markDeleted(tx, "saleReceipts", sale.receipt);
 			tx.removeSale(sale.id);
 			tx.put(T.supportAudit, {
-				id: "sa" + Date.now(),
+				id: newId("sa"),
 				at: nowIso(),
 				action: DELETED_ACTION,
 				details: deletedDetails({ receipt: sale.receipt, status: "voided", payment: sale.payment, total: sale.total, reason: text }),
@@ -407,7 +403,7 @@ export async function deleteSalePermanently(ctx, id, skipConfirm = false) {
 		if (sale.receipt) await markDeleted(tx, "saleReceipts", sale.receipt);
 		tx.removeSale(sale.id);
 		tx.put(T.supportAudit, {
-			id: "sa" + Date.now(),
+			id: newId("sa"),
 			at: nowIso(),
 			action: DELETED_ACTION,
 			details: deletedDetails({ receipt: sale.receipt, status, payment: sale.payment, total: sale.voidAmount ?? sale.originalTotal ?? sale.total, reason: sale.voidReason || sale.refundReason }),
@@ -455,7 +451,7 @@ export async function saveOpenOrder(ctx, input) {
 	const existing = d.openOrders.find((o) => o.id === input.openOrderId);
 	const seq = nextSequence(d.meta, d.sales, d.openOrders);
 	const order = {
-		...(existing || { id: "ord" + Date.now(), orderNumber: formatOrderNumber(seq), openedAt: now }),
+		...(existing || { id: newId("ord"), orderNumber: formatOrderNumber(seq), openedAt: now }),
 		updatedAt: now,
 		staffId: s.userId,
 		customerId: input.customerId || "",
