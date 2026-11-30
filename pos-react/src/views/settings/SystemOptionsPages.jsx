@@ -18,6 +18,7 @@ import { LANDING_VIEWS, PRESETS, SYSTEM_PAGES, presetChanges, resolveOptions } f
 import { useData } from "../../store/DataProvider";
 import { OnlineStorePage } from "./OnlineStorePage";
 import { QrMenuPage } from "./QrMenuPage";
+import { DiscountsPage } from "./DiscountsPage";
 
 const LABELS = {
 	"orderEntry.defaultOrderType": "Default order type",
@@ -467,4 +468,4 @@ export function Zones() {
 	);
 }
 
-export const PAGE_COMPONENTS = { orderEntry: OrderEntry, receipts: Receipts, signIn: SignIn, clock: ClockInOut, eod: EodReports, payroll: Payroll, thirdParty: ThirdPartyPayments, zones: Zones, qrMenu: QrMenuPage, onlineStore: OnlineStorePage, qrMenu: QrMenuPage };
+export const PAGE_COMPONENTS = { orderEntry: OrderEntry, receipts: Receipts, signIn: SignIn, clock: ClockInOut, discounts: DiscountsPage, eod: EodReports, payroll: Payroll, thirdParty: ThirdPartyPayments, zones: Zones, qrMenu: QrMenuPage, onlineStore: OnlineStorePage, qrMenu: QrMenuPage };

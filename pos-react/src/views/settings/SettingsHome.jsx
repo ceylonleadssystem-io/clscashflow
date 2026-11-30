@@ -41,7 +41,7 @@ export function settingsGroups({ can, serviceChargeOn, kitchen, legacyTabs, sale
 	return [
 		{
 			title: "System Options",
-			blurb: "How the business runs: profile, ordering, receipts, sign in, clock in and out, payroll, zones, service charge, appearance and feedback.",
+			blurb: "How the business runs: profile, ordering, receipts, sign in, clock in and out, payroll, discounts, zones, service charge, appearance and feedback.",
 			items: [
 				...legacy("business"),
 				...SYSTEM_PAGES.map((p) => ({ key: p.key, label: p.title })),

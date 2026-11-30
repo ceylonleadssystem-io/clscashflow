@@ -17,6 +17,7 @@ export const SYSTEM_PAGES = [
 	{ key: "clock", title: "Clock In / Out", description: "Clock people out automatically so no shift runs on by mistake." },
 	{ key: "payroll", title: "Payroll", description: "Pay week, paid breaks and overtime rules used for hours and labor cost." },
 	{ key: "eod", title: "EOD Reports", description: "Which parts the printed End of Day report shows, and printing it automatically at a set time." },
+	{ key: "discounts", title: "Discounts and Comps", description: "The discount reasons staff choose from, with an optional percentage and manager approval.", entity: true },
 	{ key: "zones", title: "Zones", description: "The areas of your floor that hold tables.", entity: true },
 ];
 

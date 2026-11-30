@@ -2,6 +2,7 @@
  * Form sections of the checkout panel: customer lookup (with insights, memberships and next-visit
  * discounts), order discount, table/order reference and channel, payment method with cash tender, split bill, and receipt options.
  */
+import { CUSTOM, MAX_REASON, discountSetup } from "../../domain/discounts";
 import { useEffect, useMemo, useState } from "react";
 import { PAYMENT_ICONS, PLATFORM_CHANNELS } from "../../config/constants";
 import { paymentChoices } from "../../domain/thirdPartyPayments";
@@ -137,53 +138,91 @@ export function CustomerSection() {
 export function DiscountSection() {
 	const c = useCheckout();
 	const { can } = usePos();
+	const { settings } = useData();
 	const enabled = useFeature("checkout.discounts") && can("pos.discount");
-	const [type, setType] = useDiscountDraft(c);
+	const [picked, setPicked] = useState(""); // the choice waiting for a value ("" = none)
+	const [custom, setCustom] = useState("");
+	const [type, setType] = useState("percent");
+	const [value, setValue] = useState("");
 	if (!enabled) return null;
+	const { reasons, customApproval } = discountSetup(settings);
+	const choices = [...reasons, { id: CUSTOM, name: "Custom", percent: "", approval: customApproval }];
+	const form = choices.find((r) => r.id === picked);
 	const amount = c.totals.discount;
+	const applied = amount ? c.discount.reason || "" : "";
+	const isApplied = (r) => !!applied && (r.id === CUSTOM ? !reasons.some((x) => x.name === applied) : r.name === applied);
+	const apply = (choice) => {
+		c.applyDiscount(choice.id === CUSTOM ? { ...choice, name: custom } : choice, type, value);
+	};
+	const pick = (r) => {
+		setValue("");
+		setType("percent");
+		if (r.percent === "" || r.id === CUSTOM) return setPicked(r.id);
+		setPicked("");
+		apply(r);
+	};
 	return (
 		<div id="discount-panel" className="plan-settings" style={{ margin: "6px 0" }}>
-			<label className="discount-toggle">
-				<input type="checkbox" id="use-order-discount" checked={c.discountOn} onChange={(e) => c.toggleDiscount(e.target.checked)} /> Add an order discount
-			</label>
-			{c.discountOn && (
-				<div id="discount-fields">
+			<div className="discount-choices" role="group" aria-label="Discount reason">
+				{choices.map((r) => {
+					const active = picked ? picked === r.id : isApplied(r);
+					return (
+						<button key={r.id} type="button" className={"discount-choice" + (active ? " active" : "")} data-reason={r.id} aria-pressed={active} onClick={() => pick(r)}>
+							<strong>{r.name}</strong>
+							<small>
+								{r.id === CUSTOM ? "Your own reason" : r.percent === "" ? "Enter value" : r.percent + "%"}
+								{r.approval ? " · manager" : ""}
+							</small>
+						</button>
+					);
+				})}
+			</div>
+			{form && (
+				<form
+					id="discount-fields"
+					onSubmit={(e) => {
+						e.preventDefault();
+						apply(form);
+					}}
+				>
+					{form.id === CUSTOM && (
+						<input className="input" id="discount-reason" aria-label="Discount reason" placeholder="Reason for the discount" maxLength={MAX_REASON} autoFocus value={custom} onChange={(e) => setCustom(e.target.value)} />
+					)}
 					<div className="customer-lookup" style={{ marginTop: 8 }}>
-						<select className="input" id="discount-type" aria-label="Discount type" value={type.type} onChange={(e) => setType.type(e.target.value)}>
+						<select className="input" id="discount-type" aria-label="Discount type" value={type} onChange={(e) => setType(e.target.value)}>
 							<option value="percent">Percentage %</option>
 							<option value="fixed">Fixed LKR</option>
 						</select>
-						<NumberInput id="discount-value" value={type.value} onChange={setType.value} placeholder="Value" aria-label="Discount value" />
-						<button className="btn out" type="button" onClick={() => c.applyDiscount(type.type, type.value)}>
+						<NumberInput id="discount-value" value={value} onChange={setValue} placeholder="Value" aria-label="Discount value" />
+						<button className="btn out" id="discount-apply" type="submit">
 							Apply
 						</button>
 					</div>
-					<div className="plan-settings-note" id="discount-note" style={{ marginTop: 7 }}>
-						{amount ? (
-							<>
-								Discount: <strong>-{money(amount)}</strong>{" "}
-								<button className="line-edit" onClick={c.clearDiscount}>
-									Remove
-								</button>
-							</>
-						) : (
-							"No discount applied."
-						)}
-					</div>
-				</div>
+				</form>
 			)}
+			<div className="plan-settings-note" id="discount-note" style={{ marginTop: 8 }} role="status">
+				{amount ? (
+					<>
+						{applied || "Discount"}
+						{c.discount.type === "percent" ? " (" + c.discount.value + "%)" : ""}: <strong>-{money(amount)}</strong>
+						{c.discount.approvedBy ? " · approved by " + c.discount.approvedBy : ""}{" "}
+						<button
+							type="button"
+							className="line-edit"
+							onClick={() => {
+								setPicked("");
+								c.clearDiscount();
+							}}
+						>
+							Remove
+						</button>
+					</>
+				) : (
+					"No discount applied."
+				)}
+			</div>
 		</div>
 	);
-}
-
-function useDiscountDraft(c) {
-	const [type, setType] = useState(c.discount.type || "percent");
-	const [value, setValue] = useState(c.discount.value ? String(c.discount.value) : "");
-	useEffect(() => {
-		setType(c.discount.type || "percent");
-		setValue(c.discount.value ? String(c.discount.value) : "");
-	}, [c.discount.type, c.discount.value]);
-	return [{ type, value }, { type: setType, value: setValue }];
 }
 
 function ReferenceSection() {

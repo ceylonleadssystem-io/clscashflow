@@ -4,6 +4,7 @@
  */
 /** Order numbering (ORD-0001) and open-order helpers. */
 import { discountAmount } from "./cart";
+import { reasonOf } from "./discounts";
 
 export const orderSequenceFrom = (value) => {
 	const m = String(value || "").match(/^ORD-(\d+)$/);
@@ -95,7 +96,7 @@ export function mergeOrders(target, source, now = new Date().toISOString()) {
 		else lines.push({ ...l });
 	}
 	const base = +target.discount?.value > 0 ? target.discount : +source.discount?.value > 0 ? source.discount : target.discount || { type: "percent", value: 0 };
-	const discount = { type: base.type, value: base.value, amount: discountAmount(lines, base) };
+	const discount = { type: base.type, value: base.value, ...reasonOf(base), amount: discountAmount(lines, base) };
 	return {
 		target: { ...target, lines, discount, customerId: target.customerId || source.customerId || "", updatedAt: now },
 		source: { ...source, status: "merged", mergedInto: target.id, closedAt: now },
