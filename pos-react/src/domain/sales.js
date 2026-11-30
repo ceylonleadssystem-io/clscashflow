@@ -145,6 +145,12 @@ export function applyReversal(sale, { type, reason, userId, cashShiftId, refundT
 }
 
 // ---------------------------------------------------------- cash drawer -----
+/** The cash to collect for an order: a split bill's cash shares only (the selected method does not count then), otherwise the total when paying by cash. */
+export function cashPortion(payment, splitPayments = [], total = 0) {
+	if (splitPayments.length) return splitPayments.filter((p) => p.method === "Cash").reduce((a, p) => a + (+p.amount || 0), 0);
+	return payment === "Cash" ? total : 0;
+}
+
 /** Expected cash in the drawer for a shift (final legacy formula). */
 export function expectedCash(shift, sales) {
 	const cashSales = sales

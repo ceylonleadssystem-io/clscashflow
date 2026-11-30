@@ -7,6 +7,7 @@ vi.mock("../services/platform.service", async (orig) => ({ ...(await orig()), se
 import { sendOrderEmail } from "../services/platform.service";
 import { addProduct, createHarness, line, noDiscount, openShift } from "./harness";
 import { kotEscPos, kotTicketsHtml } from "../services/printing/documents";
+import { cashPortion } from "../domain/sales";
 
 const cash = (h, p, o = {}) => h.svc.sales.completeSale({ cart: [line(p, 2)], discount: noDiscount, payment: "Cash", cashTendered: "1000", ...o });
 
@@ -164,6 +165,25 @@ describe("checkout workflow", () => {
 			expect(res.sale.payment).toBe("Split");
 			expect(res.sale.payments).toHaveLength(2);
 			expect(res.sale.cashAmount).toBe(125);
+			expect(res.sale.cashDue).toBe(125);
+		});
+		it("asks for and records no cash when no share is cash, even with Cash still selected", async () => {
+			await openShift(h);
+			const split = [{ method: "Card", amount: 125, paid: true }, { method: "Bank Transfer", amount: 125, paid: true }];
+			// cashTendered is left over from before the bill was split
+			const res = await h.svc.sales.completeSale({ cart: [line(tea)], discount: noDiscount, payment: "Cash", splitPayments: split, cashTendered: "250" });
+			expect(res.sale.payment).toBe("Split");
+			expect(res.sale.cashDue).toBeUndefined();
+			expect(res.sale.cashTendered).toBeUndefined();
+			expect(h.data().cashShifts[0].netCashSales || 0).toBe(0);
+			expect((await h.svc.sales.completeSale({ cart: [line(tea)], discount: noDiscount, payment: "Cash", splitPayments: split, cashTendered: "" })).sale).toBeTruthy();
+		});
+		it("works out the cash to collect", () => {
+			const shares = [{ method: "Cash", amount: 40 }, { method: "Card", amount: 60 }];
+			expect(cashPortion("Cash", [], 100)).toBe(100);
+			expect(cashPortion("Card", [], 100)).toBe(0);
+			expect(cashPortion("Card", shares, 100)).toBe(40);
+			expect(cashPortion("Cash", [shares[1]], 100)).toBe(0);
 		});
 	});
 

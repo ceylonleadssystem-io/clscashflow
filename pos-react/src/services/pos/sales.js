@@ -9,6 +9,7 @@ import { cartTotals, discountAmount, serviceChargeAmount } from "../../domain/ca
 import {
 	applyReversal,
 	currentCashShift,
+	cashPortion,
 	makeDiscountLine,
 	makeServiceLine,
 	makeTaxLine,
@@ -37,11 +38,6 @@ const log = createLogger("sales");
 const activeLocation = (ctx) => {
 	const s = ctx.session();
 	return s.locationId && s.locationId !== "all" ? ctx.data().locations.find((l) => l.id === s.locationId) : null;
-};
-
-const cashPortion = (payment, splitPayments, total) => {
-	const split = splitPayments.filter((p) => p.method === "Cash").reduce((a, p) => a + (+p.amount || 0), 0);
-	return split || payment === "Cash" ? split || total : 0;
 };
 
 /**
