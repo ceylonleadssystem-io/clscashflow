@@ -21,8 +21,9 @@ export function makeCtx({ store, getData, getSession, getFeatures, ui }) {
 }
 
 let idCounter = 0;
+/** A new record id: the time, a counter for this device, and random digits so two registers creating a record at the same moment differ. */
 export const newId = (prefix) =>
-	prefix + Date.now().toString() + String(idCounter++ % 1000).padStart(3, "0");
+	prefix + Date.now().toString() + String(idCounter++ % 1000).padStart(3, "0") + String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 
 /** Legacy `stampRecords`: tag new operational rows with location/device metadata. */
 export function stamp(record, session) {
