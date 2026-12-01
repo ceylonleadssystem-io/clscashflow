@@ -31,8 +31,8 @@ function ConnectButton({ name, label, className = "btn", onClick }) {
 	);
 }
 
-/** USB receipt printer, label printer and barcode scanner connection controls. */
-export function HardwarePanel() {
+/** USB receipt printer, label printer and barcode scanner connection controls. `parts` picks which of them are shown. */
+export function HardwarePanel({ parts = ["receipt", "label", "scanner"] }) {
 	const data = useData();
 	const { svc, currentUser } = usePos();
 	const ui = useUi();
@@ -81,7 +81,7 @@ export function HardwarePanel() {
 
 	return (
 		<div className="usb-printer-controls">
-			{usb && (
+			{usb && parts.includes("receipt") && (
 				<div className="hw-section" id="hw-receipt-printer">
 					<div>
 						<strong>USB receipt printer</strong>
@@ -93,7 +93,7 @@ export function HardwarePanel() {
 					</div>
 				</div>
 			)}
-			{label && (
+			{label && parts.includes("label") && (
 				<div className="hw-section" id="hw-label-printer">
 					<div>
 						<strong>USB barcode label printer</strong>
@@ -135,7 +135,7 @@ export function HardwarePanel() {
 					ui.notice(name + " will print barcode labels through the print helper. Press Calibrate Label Gap, then print a test label.");
 				}}
 			/>
-			{scanner && (
+			{scanner && parts.includes("scanner") && (
 				<div className="hw-section" id="hw-scanner">
 					<div>
 						<strong>USB barcode scanner</strong>

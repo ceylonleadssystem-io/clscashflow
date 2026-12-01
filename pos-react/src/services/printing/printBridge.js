@@ -54,14 +54,23 @@ const toBase64 = (bytes) => {
 	return btoa(binary);
 };
 
-/** Sends printer commands as they are to the named printer. Throws an Error with a plain explanation. */
-export async function sendRaw(printerName, bytes, load) {
+/**
+ * Sends printer commands as they are to a printer: the name Windows gave it, or { host, port } for a Wi-Fi or Ethernet printer.
+ * Throws an Error with a plain explanation.
+ */
+export async function sendRaw(printer, bytes, load) {
 	const qz = await connectHelper(load);
+	const network = typeof printer === "object";
+	const name = network ? `${printer.host}:${printer.port}` : printer;
 	try {
-		await qz.print(qz.configs.create(printerName), [{ type: "raw", format: "command", flavor: "base64", data: toBase64(bytes) }]);
+		await qz.print(qz.configs.create(network ? { host: printer.host, port: printer.port } : printer), [{ type: "raw", format: "command", flavor: "base64", data: toBase64(bytes) }]);
 	} catch (error) {
-		log.error("print helper rejected the job", error, { printer: printerName, bytes: bytes.length });
+		log.error("print helper rejected the job", error, { printer: name, bytes: bytes.length });
+		const text = String(error?.message || error || "");
+		// the helper is running by now, so a network failure is between it and the printer
+		if (network && !/not allowed|denied|blocked|certificate|untrusted/i.test(text))
+			throw new Error(`The printer at ${name} could not be reached. Check that it is switched on, on the same network, and that the address is right.`);
 		throw helperError(error);
 	}
-	log.info("job sent through the print helper", { printer: printerName, bytes: bytes.length });
+	log.info("job sent through the print helper", { printer: name, bytes: bytes.length });
 }

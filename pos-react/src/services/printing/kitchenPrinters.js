@@ -6,6 +6,8 @@
 import { claimUsbOutput, transferChunks } from "./usb";
 import { receiptPrinter } from "./receiptPrinter";
 import { kotEscPos, kotHtml } from "./documents";
+import { sendRaw } from "./printBridge";
+import { isNetworkKind } from "../../domain/devices";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
 import { createLogger } from "../../utils/logger";
 
@@ -37,8 +39,13 @@ async function endpointFor(saved) {
 	return { device, endpoint: claimed.get(device) };
 }
 
-/** Prints one kitchen ticket on the station's USB printer. Throws an Error with a message for the staff. */
+/** Prints one kitchen ticket on the station's USB or network printer. Throws an Error with a message for the staff. */
 export async function printKitchenTicket(station, ticket) {
+	if (isNetworkKind(station.printer?.kind)) {
+		if (localPrintPreview()) return void showPrintPreview({ title: `Kitchen ticket for ${station.name} (network printer ${station.printer.host}:${station.printer.port})`, html: kotHtml(ticket, { station: station.name, autoPrint: false }) });
+		await sendRaw(station.printer, kotEscPos(ticket));
+		return void log.info("kitchen ticket printed on network printer", { station: station.name, order: ticket.orderNumber });
+	}
 	const saved = station.printer?.usb;
 	if (localPrintPreview()) return void showPrintPreview({ title: "Kitchen ticket for " + station.name + " (USB printer)", html: kotHtml(ticket, { station: station.name, autoPrint: false }) });
 	if (!saved) throw new Error("No USB printer is chosen for " + station.name + ". Choose one on the Stations page.");
