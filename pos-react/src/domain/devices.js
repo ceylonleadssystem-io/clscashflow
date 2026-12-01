@@ -233,6 +233,22 @@ export function stationsWithoutPrinter(settings, stations = []) {
 	return stations.filter((s) => s.type === "printer" && (s.printer?.kind || "none") === "none" && !served.has(s.id));
 }
 
+/**
+ * What to tell staff when a receipt fell back to USB because this device has no setup of its own ("" when it has one): which device
+ * they are on, where a network printer is set, and where to change it.
+ */
+export function receiptSetupHint(settings, deviceId) {
+	if (receiptPlan(settings, deviceId).kind !== "default") return "";
+	const devices = devicesOf(settings);
+	const me = devices.find((d) => d.id === deviceId)?.name || "this device";
+	const others = devices.filter((d) => d.id !== deviceId && isNetworkKind(receiptPlan(settings, d.id).kind)).map((d) => d.name);
+	return (
+		`\n\nThis device (${me}) is not set to print on a network printer` +
+		(others.length ? `: a network receipt printer is set on ${others.join(", ")} only.` : ".") +
+		` To use one here, open Settings > Device Manager > Printers, choose ${me}, edit Receipt printer, pick Xprinter Wireless or Ethernet, enter the address and press Save.`
+	);
+}
+
 /** One line saying how a printer is connected. */
 export function connectionLabel(p) {
 	const c = p.connection;

@@ -37,7 +37,8 @@ export function Printers() {
 	const labelOn = useFeature("hardware.labelPrinter");
 	const scannerOn = useFeature("hardware.barcodeScanner");
 	const stations = useMemo(() => kitchenStations(settings, kdsOn).filter((s) => s.type === "printer"), [settings, kdsOn]);
-	const devices = devicesOf(settings, locationId);
+	// the device in use is always listed, also when it was first used at another location: otherwise another device is picked without notice
+	const devices = devicesOf(settings).filter((x) => x.id === deviceId || devicesOf(settings, locationId).some((y) => y.id === x.id));
 	const [picked, setPicked] = useState("");
 	const [edit, setEdit] = useState(null);
 	const [touched, setTouched] = useState(false);
@@ -261,6 +262,11 @@ export function Printers() {
 				}
 			>
 				{edit?.adding && <SelectRow id="device-hardware" label="Device type" value={edit.role} options={HARDWARE.filter((h) => h.value !== "label" || labelOn)} onChange={startAdd} />}
+				{edit && !isLabel && !mine && (
+					<p className="sk-error" role="note" id="other-device-note">
+						You are setting up {current?.name}, which is not the device you are using. Receipts and tickets printed from this device will not use it.
+					</p>
+				)}
 				{isLabel && (mine ? <HardwarePanel parts={["label"]} /> : <p className="muted">A label printer is set up on the device itself. Open the POS on {current?.name}.</p>)}
 				{edit?.role === "kitchen" && !stations.length && <p className="muted">Kitchen printers serve a station. Add a kitchen printer station on the Stations page first.</p>}
 				{edit && !isLabel && !(edit.role === "kitchen" && !stations.length) && (
