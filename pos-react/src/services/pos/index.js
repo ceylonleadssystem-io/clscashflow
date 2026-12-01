@@ -115,6 +115,7 @@ export function bindServices(ctx) {
 			reorderZones: settings.reorderZones,
 			deleteZone: settings.deleteZone,
 			registerDevice: settings.registerDevice,
+			assignDeviceLetters: settings.assignDeviceLetters,
 			seedRoleJobs: settings.seedRoleJobs,
 			saveDevice: settings.saveDevice,
 			deleteDevice: settings.deleteDevice,

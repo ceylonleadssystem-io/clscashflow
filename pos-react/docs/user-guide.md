@@ -139,6 +139,9 @@ If the browser says "Access denied" when you connect a USB label printer (for ex
 this device**, run it with Node.js (`node ceylonry-print.js`, add `--lan` so other devices can use it), and enter the address and key it shows on every device that prints.
 Then add the printer with its IP address (port 9100) and press **Test print**. Use Chrome or Edge; iPad and iPhone cannot use it. Full steps: `print-service/README.md`.
 
+**Receipt letters:** the first device keeps plain numbers (ORD-0001) and every other device is given a letter automatically (ORD-B-0125), so two registers never issue the
+same number. Change a letter under **Name, type and receipt letter**; remove devices you no longer use.
+
 **Copy setup from** another device saves retyping. A device you have not set up keeps using Receipt Printing and the Stations page.
 
 ## Where things are in Settings
