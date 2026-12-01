@@ -10,7 +10,7 @@ import { cleanStations, kitchenStations } from "../../domain/kitchenStations";
 import { cleanTax, cleanTaxRules, taxError, taxUses } from "../../domain/taxes";
 import { businessTypeLocked } from "../../domain/businessType";
 import { PAGES as MENU_PAGES, PAGE_KEYS as MENU_KEYS, SALES_DEFAULTS, assignItems, cleanGlobalModifier, cleanItemSetting, cleanLimit, cleanMenu, cleanPrefixes, globalModifierError, itemSettingBlank, limitBlank, limitError, cleanSalesCategory, draftChanges, menuError, nextDrafts, salesCategoryError, workingOf } from "../../domain/menuAdmin";
-import { copyPrinters, deviceNameError, devicesOf, normalizePrinter, printerError, printersOf, receiptPrinterId } from "../../domain/devices";
+import { copyPrinters, deviceNameError, devicesOf, normalizePrinter, printerError, printersOf, receiptPrinterId, cleanSeries, seriesError } from "../../domain/devices";
 import { ROLE_JOBS, PERMISSION_KEYS, accessFromKeys, accessOf, jobError, jobsOf } from "../../domain/access";
 import { MAIN_FLOOR, floorLayout, floorLayoutKey, floorsFor, floorsKey } from "../../domain/tables";
 import { discountSetup, reasonErrors } from "../../domain/discounts";
@@ -433,11 +433,12 @@ export async function registerDevice(ctx) {
 /** Renames a device or changes its kind ({ id, name, kind }). Returns true when saved. */
 export async function saveDevice(ctx, form) {
 	const { settings } = ctx.data();
-	const error = deviceNameError(settings, form);
+	const error = deviceNameError(settings, form) || seriesError(settings, form);
 	if (error) return void (await ctx.ui.alert(error));
 	const name = String(form.name).trim().slice(0, 40);
-	await patchSettings(ctx, { posDevices: (settings.posDevices || []).map((x) => (x.id === form.id ? { ...x, name, kind: form.kind === "orderpad" ? "orderpad" : "register" } : x)) });
-	await settingsAudit(ctx, "device-saved", name);
+	const series = form.series === undefined ? {} : { series: cleanSeries(form.series) }; // the receipt letter, when the form has it
+	await patchSettings(ctx, { posDevices: (settings.posDevices || []).map((x) => (x.id === form.id ? { ...x, name, kind: form.kind === "orderpad" ? "orderpad" : "register", ...series } : x)) });
+	await settingsAudit(ctx, "device-saved", name + (series.series ? " · receipt letter " + series.series : ""));
 	ctx.ui.notice("Device saved.");
 	return true;
 }

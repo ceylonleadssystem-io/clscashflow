@@ -6,7 +6,7 @@
 import { useMemo, useState } from "react";
 import { DetailDrawer, EmptyState, StatusBadge } from "../../components/settings/kit/entities";
 import { NumberRow, PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
-import { DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, printerError, printersOf, receiptPlan, stationsWithoutPrinter } from "../../domain/devices";
+import { DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
 import { kitchenStations } from "../../domain/kitchenStations";
 import { chooseKitchenPrinter, usbSupported } from "../../services/printing/kitchenPrinters";
 import { receiptPrinter } from "../../services/printing/receiptPrinter";
@@ -28,6 +28,7 @@ export function Printers() {
 	const usbReceipt = useFeature("hardware.usbPrinter");
 	const stations = useMemo(() => kitchenStations(settings, kdsOn).filter((s) => s.type === "printer"), [settings, kdsOn]);
 	const devices = devicesOf(settings, locationId);
+	const unlettered = devicesOf(settings).filter((x) => !x.series); // receipt numbers are shared across the business, so every location counts
 	const [picked, setPicked] = useState("");
 	const [edit, setEdit] = useState(null);
 	const [touched, setTouched] = useState(false);
@@ -88,6 +89,11 @@ export function Printers() {
 				description="Set up the receipt and kitchen printers of each register or order pad. A device without a setup keeps using Receipt Printing and the Stations page."
 				note={locationId && locationId !== "all" ? "Devices at " + (locationName(locationId) || "this location") + "." : "Devices of every location."}
 			/>
+			{unlettered.length > 1 && (
+				<p className="sk-error" role="alert" id="series-warning">
+					{unlettered.length} devices have no receipt letter ({unlettered.map((x) => x.name).join(", ")}), so they can give two sales the same number. Set a letter on all of them except one.
+				</p>
+			)}
 			<PrintWhenCard />
 			{!devices.length ? (
 				<SectionCard>
@@ -99,7 +105,7 @@ export function Printers() {
 						{devices.map((x) => (
 							<button key={x.id} type="button" className={x.id === current.id ? "active" : ""} onClick={() => setPicked(x.id)} data-device={x.id}>
 								<strong>{x.name}</strong>
-								<span>{DEVICE_KINDS.find((k) => k.value === x.kind)?.label}{x.id === deviceId ? " · This device" : ""}</span>
+								<span>{DEVICE_KINDS.find((k) => k.value === x.kind)?.label}{x.series ? " · Letter " + x.series : ""}{x.id === deviceId ? " · This device" : ""}</span>
 							</button>
 						))}
 					</nav>
@@ -109,8 +115,8 @@ export function Printers() {
 							description={mine ? "You are on this device, so you can connect and test its printers." : "To connect or test a printer, open the POS on " + current.name + "."}
 						>
 							<div className="sk-list-line" style={{ padding: "8px 0" }}>
-								<button type="button" className="btn out" onClick={() => setRenaming({ id: current.id, name: current.name, kind: current.kind })}>
-									Rename or change type
+								<button type="button" className="btn out" onClick={() => setRenaming({ id: current.id, name: current.name, kind: current.kind, series: current.series })}>
+									Name, type and receipt letter
 								</button>
 								{!mine && (
 									<button type="button" className="btn danger" onClick={() => svc.settings.deleteDevice(current.id)}>
@@ -276,6 +282,8 @@ export function Printers() {
 					<>
 						<TextRow id="device-name" label="Name" help="For example Front counter or Patio order pad." value={renaming.name} max={40} autoFocus onChange={(name) => setRenaming((x) => ({ ...x, name }))} />
 						<SelectRow id="device-kind" label="Type" value={renaming.kind} options={DEVICE_KINDS} onChange={(kind) => setRenaming((x) => ({ ...x, kind }))} />
+						<TextRow id="device-series" label="Receipt letter" help="For example ORD-B-0125. Leave only one device empty." value={renaming.series} max={2} onChange={(v) => setRenaming((x) => ({ ...x, series: v.toUpperCase().replace(/[^A-Z]/g, "") }))} error={seriesError(settings, renaming)} />
+						<p className="muted">Before you set a letter, reload the POS on every device so that all of them run the latest version.</p>
 					</>
 				)}
 			</DetailDrawer>
