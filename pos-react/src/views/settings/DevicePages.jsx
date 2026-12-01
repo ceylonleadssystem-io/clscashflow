@@ -89,11 +89,23 @@ export function Printers() {
 			await ui.alert("Could not connect the printer. " + (e.message || ""));
 		}
 	};
-	const testPrint = async () => {
-		if (edit.role === "receipt") return void (await svc.printing.printTestReceipt({ ...receiptPlan({ devicePrinters: [{ ...edit, receiptCopies: Number(edit.receiptCopies) || 1 }] }, edit.deviceId), print: true }));
-		const station = stations.find((s) => s.id === edit.stationId);
+	const printTest = async (p) => {
+		if (p.role === "receipt") return void (await svc.printing.printTestReceipt({ ...receiptPlan({ devicePrinters: [{ ...p, receiptCopies: Number(p.receiptCopies) || 1 }] }, p.deviceId), print: true }));
+		const station = stations.find((s) => s.id === p.stationId);
 		if (!station) return void (await ui.alert("Choose a station first."));
-		await svc.printing.testStation({ ...station, printer: edit.connection });
+		await svc.printing.testStation({ ...station, printer: p.connection });
+	};
+	// one test at a time: a network printer can take a few seconds to answer
+	const [testing, setTesting] = useState("");
+	const test = async (p) => {
+		setTesting(p.id || "new");
+		try {
+			await printTest(p);
+		} catch (e) {
+			await ui.alert("Test print failed. " + (e.message || ""));
+		} finally {
+			setTesting("");
+		}
 	};
 
 	const connections = edit?.role === "receipt" ? RECEIPT_CONNECTIONS.filter((c) => c.value !== "usb" || usbReceipt) : KITCHEN_CONNECTIONS;
@@ -181,6 +193,11 @@ export function Printers() {
 												</div>
 											</div>
 											<span className="sk-list-actions">
+												{mine && p.connection.kind !== "none" && (p.role === "receipt" || stationName(p.stationId)) && (
+													<button type="button" className="btn gold" data-test-print={p.id} disabled={!!testing} aria-label={"Test print on " + printerName(p)} onClick={() => test(p)}>
+														{testing === p.id ? "Printing…" : "Test print"}
+													</button>
+												)}
 												<button type="button" className="btn out" onClick={() => open(p)}>
 													Edit
 												</button>
@@ -300,8 +317,8 @@ export function Printers() {
 						)}
 						{mine && (
 							<SettingRow label="Test print" help="Prints a sample on this setup, so you can check it before saving." wide>
-								<button type="button" className="btn out" id="test-print" disabled={testBlocked} onClick={testPrint}>
-									Test print
+								<button type="button" className="btn out" id="test-print" disabled={testBlocked || !!testing} onClick={() => test(edit)}>
+									{testing ? "Printing…" : "Test print"}
 								</button>
 							</SettingRow>
 						)}
