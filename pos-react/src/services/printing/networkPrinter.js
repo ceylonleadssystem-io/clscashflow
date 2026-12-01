@@ -1,8 +1,9 @@
 /**
  * Wi-Fi and Ethernet receipt printers, printed straight from the browser with nothing to install. These printers (Xprinter and others
  * with the same network module) serve a small web page whose "Printer Test" form prints whatever it is given, also raw ESC/POS bytes
- * written in hex. The POS sends a job through that form in small parts. Text only: pictures (logo, QR) stop the printer's network
- * module answering until it is switched off and on, so receipts for these printers leave them out. The printer answers without CORS headers, so the browser can tell
+ * written in hex. The POS sends a job through that form in small parts. No pictures are sent: picture data stops the printer's network
+ * module answering until it is switched off and on. A logo is instead stored in the printer once (scripts/load-printer-logo.mjs) and
+ * printed with a few bytes. The printer answers without CORS headers, so the browser can tell
  * that it could not reach the printer, but not whether paper came out. Chrome and Edge ask once to allow devices on the local network;
  * Safari (iPad, iPhone) does not let a secure website reach a printer.
  */

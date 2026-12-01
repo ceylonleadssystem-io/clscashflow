@@ -60,6 +60,19 @@ describe("printing to a network printer", () => {
 		expect(bytes.some((b, i) => b === 29 && bytes[i + 1] === 118 && bytes[i + 2] === 48)).toBe(false); // no GS v 0 picture
 		expect(bytes.length).toBeLessThan(900);
 	});
+	it("asks the printer for its stored logo when that is switched on, and only then", async () => {
+		const stored = [27, 64, 27, 97, 1, 28, 112, 1, 0];
+		const print = async (connection) => {
+			sendToPrinter.mockClear();
+			const h = await createHarness({ settings: { logo: "data:image/png;base64,AAAA", devicePrinters: [receipt(connection)] } });
+			await h.svc.printing.printReceipt({ receipt: "ORD-0001", lines: [{ name: "Tea", price: 100, qty: 1 }], total: 100 });
+			return [...sendToPrinter.mock.calls[0][1]];
+		};
+		expect((await print(net("ethernet", { storedLogo: true }))).slice(0, stored.length)).toEqual(stored);
+		const off = await print(net());
+		expect(off.some((b, i) => b === 28 && off[i + 1] === 112)).toBe(false);
+		expect(normalizePrinter(receipt(net("wifi", { storedLogo: true }))).connection).toEqual({ kind: "wifi", host: "192.168.1.50", storedLogo: true });
+	});
 	it("says why when the printer cannot be reached, and keeps the ticket", async () => {
 		const h = await setup();
 		const p = await addProduct(h);

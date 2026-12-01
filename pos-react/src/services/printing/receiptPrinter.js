@@ -18,7 +18,10 @@ const AZURE_PRINTER_PRODUCT = 20497;
  * Direct 80 mm ESC/POS printing over WebUSB (Android tablets in Chrome).
  * The device identity is persisted by the caller through `onRemember`.
  */
-/** The ESC/POS bytes of a sale's receipt (USB and network printers print the same ones). */
+/** "Print the picture stored in the printer's memory" (FS p 1 0), centred: a few bytes instead of a picture. */
+const STORED_LOGO = new Uint8Array([27, 64, 27, 97, 1, 28, 112, 1, 0, 27, 97, 0]);
+
+/** The ESC/POS bytes of a sale's receipt (USB and network printers print the same ones). ctx.storedLogo uses the printer's own logo. */
 export async function receiptBytes(sale, ctx) {
 		// Byte order matters: logo raster, ESC @ (init) + the receipt lines (each with its own alignment), QR raster, then
 		// "Powered by Ceylonry POS", then feed + GS V B 0 (feed + partial cut).
@@ -30,7 +33,7 @@ export async function receiptBytes(sale, ctx) {
 		const head = new Uint8Array([27, 64, ...lines(main)]);
 		const tail = new Uint8Array([...lines(powered), 27, 97, 0, 10, 10, 10]);
 		const cut = new Uint8Array([29, 86, 66, 0]);
-		const logo = await escPosRaster(ctx.settings.logo, { size: 240, threshold: 160 });
+		const logo = ctx.storedLogo ? STORED_LOGO : await escPosRaster(ctx.settings.logo, { size: 240, threshold: 160 });
 		const qr = await escPosRaster(ctx.settings.receiptSocialQr, { size: 320, threshold: 170, leadingFeed: true, qr: true });
 		const parts = [logo, head, qr, tail, cut];
 		const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
@@ -42,11 +45,11 @@ export async function receiptBytes(sale, ctx) {
 	return bytes;
 }
 
-/** Prints a receipt on a Wi-Fi or Ethernet printer ({ host }), without the logo and QR pictures (see networkPrinter.js). */
+/** Prints a receipt on a Wi-Fi or Ethernet printer ({ host, storedLogo }): no pictures are sent (see networkPrinter.js). */
 export async function printNetworkReceipt(printer, sale, ctx) {
 	// local test mode: no printer needed, show the receipt that would be printed
 	if (localPrintPreview()) return void showPrintPreview({ title: `Receipt ${sale.receipt} (network printer ${printer.host})`, html: receiptHtml(sale, ctx) });
-	await sendToPrinter(printer, await receiptBytes(sale, { ...ctx, settings: { ...ctx.settings, logo: "", receiptSocialQr: "" } }));
+	await sendToPrinter(printer, await receiptBytes(sale, { ...ctx, storedLogo: !!printer.storedLogo, settings: { ...ctx.settings, logo: "", receiptSocialQr: "" } }));
 }
 
 class ReceiptPrinter {
