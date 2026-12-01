@@ -8,13 +8,13 @@ import { downloadBlob, whatsappPhone } from "../../domain/format";
 import { kotHtml, kotTicketsHtml, receiptHtml, receiptMessage } from "../printing/documents";
 import { printKitchenTicket } from "../printing/kitchenPrinters";
 import { printHtmlInFrame, printHtmlInWindow } from "../printing/printDocument";
-import { receiptPrinter } from "../printing/receiptPrinter";
+import { printNetworkReceipt, receiptPrinter } from "../printing/receiptPrinter";
 import { createLogger } from "../../utils/logger";
 import { KDS_DESTINATION } from "../../KDS/kds";
 import { kdsLink } from "../../KDS/link";
 import { kitchenMode, newId, stamp } from "./common";
 import { kitchenStations, routeKitchenLines } from "../../domain/kitchenStations";
-import { receiptPlan, ticketPlan } from "../../domain/devices";
+import { isDirectKind, isNetworkKind, receiptPlan, ticketPlan } from "../../domain/devices";
 import { prepName } from "../../domain/menuAdmin";
 
 const log = createLogger("printing");
@@ -41,6 +41,18 @@ export async function printReceipt(ctx, sale, plan) {
 		log.info("receipt not printed: this device is log only", { receipt: sale.receipt });
 		ctx.ui.notice("This device is set to log only, so receipt " + sale.receipt + " was not printed.");
 		return false;
+	}
+	if (isNetworkKind(setup.kind)) {
+		try {
+			for (let i = 0; i < setup.copies; i++) await printNetworkReceipt(setup, sale, docCtx(ctx, sale));
+			log.info("receipt printed", { receipt: sale.receipt, method: setup.kind, copies: setup.copies });
+			ctx.ui.notice("Receipt " + sale.receipt + " sent to the network receipt printer" + (setup.copies > 1 ? " (" + setup.copies + " copies)." : "."));
+			return true;
+		} catch (error) {
+			log.error("receipt print failed", error, { receipt: sale.receipt, method: setup.kind });
+			await ctx.ui.alert("Receipt was not printed. " + error.message);
+			return false;
+		}
 	}
 	const type = setup.kind === "usb" ? "usb-direct" : setup.kind === "system" ? "system" : d.settings.printerType || "system";
 	if (type === "usb-direct" && ctx.features()["hardware.usbPrinter"]) {
@@ -133,17 +145,17 @@ async function queueTicket(ctx, order, lines, destination, station, systemPrints
 	if (plan && !plan.print) {
 		ticket.status = "logged";
 		log.info("kitchen ticket logged only: this device does not print it", { station: station.name, order: ticket.orderNumber });
-	} else if (kind === "usb") {
+	} else if (isDirectKind(kind)) {
 		try {
 			await printKitchenTicket(target, ticket);
 			ticket.status = "printed";
 		} catch (error) {
-			const backedUp = plan?.backup?.printer?.kind === "usb" && (await printKitchenTicket(plan.backup, ticket).then(() => true, () => false));
+			const backedUp = isDirectKind(plan?.backup?.printer?.kind) && (await printKitchenTicket(plan.backup, ticket).then(() => true, () => false));
 			if (backedUp) {
 				ticket.status = "printed";
 				ctx.ui.notice(target.name + " failed, so the ticket went to " + plan.backup.name + ".");
 			} else {
-				log.warn("USB kitchen printer failed; ticket kept in the Order Queue", error, { station: station.name, order: ticket.orderNumber });
+				log.warn("kitchen printer failed; ticket kept in the Order Queue", error, { station: station.name, order: ticket.orderNumber });
 				ticket.status = "printer-unavailable";
 				ctx.ui.notice(target.name + ": " + error.message);
 			}
@@ -163,7 +175,7 @@ async function queueTicket(ctx, order, lines, destination, station, systemPrints
 	}
 	// a copy for another printer of this device (for example kitchen to expo)
 	if (plan?.print && plan.duplicate) {
-		if (plan.duplicate.printer.kind === "usb") await printKitchenTicket(plan.duplicate, ticket).catch((error) => ctx.ui.notice(plan.duplicate.name + ": " + error.message));
+		if (isDirectKind(plan.duplicate.printer.kind)) await printKitchenTicket(plan.duplicate, ticket).catch((error) => ctx.ui.notice(plan.duplicate.name + ": " + error.message));
 		else if (plan.duplicate.printer.kind === "system") systemPrints.push({ ...ticket, station: plan.duplicate.name });
 	}
 	await ctx.store.write((tx) => tx.put(T.kitchenTickets, ticket));
@@ -199,7 +211,7 @@ export async function testStation(ctx, station) {
 		return ctx.ui.notice(kdsLink.station(station.id).state().connected ? "Test ticket sent to " + station.name + "." : station.name + " is not connected. The test ticket is sent when it connects.");
 	}
 	const kind = station.printer?.kind;
-	if (kind === "usb") {
+	if (isDirectKind(kind)) {
 		try {
 			await printKitchenTicket(station, ticket);
 			ctx.ui.notice("Test ticket printed on " + station.name + ".");

@@ -1,15 +1,17 @@
 /**
- * Settings > Device Manager > Printers. Left: the POS devices (registers and order pads) of the chosen location. Right: that device's
- * printers: its Receipt printer, then kitchen printers (each serving a station). Printers are connected from the device itself,
- * because USB access belongs to the browser it was granted in; from another device they can be set up but not connected.
+ * Settings > Device Manager > Printers, in three sections: (1) printing settings for every device; (2) register printer configuration:
+ * the POS devices (registers and order pads) of the chosen location and the chosen device's hardware (its Receipt printer, kitchen
+ * printers that each serve a station, and the label printer of this browser); (3) the barcode scanner of this browser. USB printers
+ * and scanners are connected from the device itself, because access belongs to the browser it was granted in.
  */
 import { useMemo, useState } from "react";
 import { DetailDrawer, EmptyState, StatusBadge } from "../../components/settings/kit/entities";
 import { NumberRow, PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
-import { DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
+import { DEFAULT_PRINTER_PORT, DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, isNetworkKind, networkError, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
 import { kitchenStations } from "../../domain/kitchenStations";
 import { chooseKitchenPrinter, usbSupported } from "../../services/printing/kitchenPrinters";
 import { receiptPrinter } from "../../services/printing/receiptPrinter";
+import { PrintServiceCard } from "../../components/settings/PrintServiceCard";
 import { useData } from "../../store/DataProvider";
 import { useFeature } from "../../store/FeatureProvider";
 import { usePos } from "../../store/PosProvider";
@@ -18,6 +20,12 @@ import { PrintWhenCard } from "../../components/settings/PrintingExtras";
 import { useUi } from "../../store/UiProvider";
 
 const none = { value: "", label: "None" };
+/** What "Add device" can add to a register or order pad. */
+const HARDWARE = [
+	{ value: "receipt", label: "Receipt printer" },
+	{ value: "kitchen", label: "Kitchen printer" },
+	{ value: "label", label: "Label printer" },
+];
 
 export function Printers() {
 	const data = useData();
@@ -26,6 +34,8 @@ export function Printers() {
 	const ui = useUi();
 	const kdsOn = useFeature("checkout.kds");
 	const usbReceipt = useFeature("hardware.usbPrinter");
+	const labelOn = useFeature("hardware.labelPrinter");
+	const scannerOn = useFeature("hardware.barcodeScanner");
 	const stations = useMemo(() => kitchenStations(settings, kdsOn).filter((s) => s.type === "printer"), [settings, kdsOn]);
 	const devices = devicesOf(settings, locationId);
 	const unlettered = devicesOf(settings).filter((x) => !x.series); // receipt numbers are shared across the business, so every location counts
@@ -43,12 +53,20 @@ export function Printers() {
 	const locationName = (id) => locations.find((l) => l.id === id)?.name || "";
 
 	const siblings = edit ? printers.filter((x) => x.id !== edit.id) : [];
-	const error = edit ? printerError({ ...edit, receiptCopies: edit.role === "receipt" ? Number(edit.receiptCopies) : 1 }, siblings, stations) : "";
+	const isLabel = edit?.role === "label";
+	const error = edit && !isLabel ? printerError({ ...edit, receiptCopies: edit.role === "receipt" ? Number(edit.receiptCopies) : 1 }, siblings, stations) : "";
 	const close = () => (setEdit(null), setTouched(false));
 	const patch = (next) => setEdit((x) => ({ ...x, ...next }));
-	const setConn = (kind) => patch({ connection: { kind } });
+	const setConn = (kind) => patch({ connection: isNetworkKind(kind) ? { kind, host: edit.connection.host || "", port: edit.connection.port || DEFAULT_PRINTER_PORT } : { kind } });
+	const setAddress = (next) => patch({ connection: { ...edit.connection, ...next } });
 	const open = (p) => setEdit({ ...p, isNew: false });
-	const add = () => setEdit({ isNew: true, id: "", deviceId: current.id, role: "kitchen", name: "", connection: { kind: "none" }, stationId: stations[0]?.id || "", receiptCopies: 1, printFromThisDevice: true, backupPrinterId: "", duplicateToPrinterId: "" });
+	// Add device: the form starts on a type and shows that type's options. A device has one receipt printer, so choosing it opens that one.
+	const blank = (role) => {
+		if (role === "receipt") return { ...printers[0], isNew: false, adding: true };
+		if (role === "label") return { role, adding: true };
+		return { isNew: true, adding: true, id: "", deviceId: current.id, role: "kitchen", name: "", connection: { kind: "none" }, stationId: stations[0]?.id || "", receiptCopies: 1, printFromThisDevice: true, backupPrinterId: "", duplicateToPrinterId: "" };
+	};
+	const startAdd = (role) => (setTouched(false), setEdit(blank(role)));
 	const save = async () => {
 		setTouched(true);
 		if (error) return;
@@ -80,147 +98,196 @@ export function Printers() {
 
 	const connections = edit?.role === "receipt" ? RECEIPT_CONNECTIONS.filter((c) => c.value !== "usb" || usbReceipt) : KITCHEN_CONNECTIONS;
 	const conn = edit?.connection || {};
+	const addressWrong = isNetworkKind(conn.kind) ? networkError(conn) : "";
+	const testBlocked = conn.kind === "none" || (conn.kind === "usb" && !conn.usb) || !!addressWrong;
 	const linkChoices = (self) => [none, ...siblings.filter((x) => x.role === "kitchen" && x.id !== self).map((x) => ({ value: x.id, label: printerName(x) + " · " + connectionLabel(x) }))];
 
 	return (
 		<>
 			<PageHeader
-				title="Printers"
-				description="Set up the receipt and kitchen printers of each register or order pad. A device without a setup keeps using Receipt Printing and the Stations page."
+				title="Printers and scanners"
+				description="Printing settings, the printers of each register or order pad, and the barcode scanner. A device without a setup keeps using Receipt Printing and the Stations page."
 				note={locationId && locationId !== "all" ? "Devices at " + (locationName(locationId) || "this location") + "." : "Devices of every location."}
 			/>
-			{unlettered.length > 1 && (
-				<p className="sk-error" role="alert" id="series-warning">
-					{unlettered.length} devices have no receipt letter ({unlettered.map((x) => x.name).join(", ")}), so they can give two sales the same number. Set a letter on all of them except one.
-				</p>
-			)}
-			<PrintWhenCard />
-			{!devices.length ? (
-				<SectionCard>
-					<EmptyState title="No devices yet">A register appears here the first time someone signs in to the POS on it.</EmptyState>
-				</SectionCard>
-			) : (
-				<div className="sk-devices">
-					<nav className="sk-device-list" aria-label="Devices">
-						{devices.map((x) => (
-							<button key={x.id} type="button" className={x.id === current.id ? "active" : ""} onClick={() => setPicked(x.id)} data-device={x.id}>
-								<strong>{x.name}</strong>
-								<span>{DEVICE_KINDS.find((k) => k.value === x.kind)?.label}{x.series ? " · Letter " + x.series : ""}{x.id === deviceId ? " · This device" : ""}</span>
-							</button>
-						))}
-					</nav>
-					<div className="sk-device-main">
-						<SectionCard
-							title={current.name}
-							description={mine ? "You are on this device, so you can connect and test its printers." : "To connect or test a printer, open the POS on " + current.name + "."}
-						>
-							<div className="sk-list-line" style={{ padding: "8px 0" }}>
-								<button type="button" className="btn out" onClick={() => setRenaming({ id: current.id, name: current.name, kind: current.kind, series: current.series })}>
-									Name, type and receipt letter
+
+			<section className="sk-block" aria-labelledby="dm-printing">
+				<h2 className="sk-block-title" id="dm-printing">1. Printing settings</h2>
+				<PrintWhenCard />
+			</section>
+
+			<section className="sk-block" aria-labelledby="dm-hardware">
+				<h2 className="sk-block-title" id="dm-hardware">2. Register printer configuration</h2>
+				{unlettered.length > 1 && (
+					<p className="sk-error" role="alert" id="series-warning">
+						{unlettered.length} devices have no receipt letter ({unlettered.map((x) => x.name).join(", ")}), so they can give two sales the same number. Set a letter on all of them except one.
+					</p>
+				)}
+				{!devices.length ? (
+					<SectionCard>
+						<EmptyState title="No devices yet">A register appears here the first time someone signs in to the POS on it.</EmptyState>
+					</SectionCard>
+				) : (
+					<div className="sk-devices">
+						<nav className="sk-device-list" aria-label="Devices">
+							{devices.map((x) => (
+								<button key={x.id} type="button" className={x.id === current.id ? "active" : ""} onClick={() => setPicked(x.id)} data-device={x.id}>
+									<strong>{x.name}</strong>
+									<span>{DEVICE_KINDS.find((k) => k.value === x.kind)?.label}{x.series ? " · Letter " + x.series : ""}{x.id === deviceId ? " · This device" : ""}</span>
 								</button>
-								{!mine && (
-									<button type="button" className="btn danger" onClick={() => svc.settings.deleteDevice(current.id)}>
-										Remove device
+							))}
+						</nav>
+						<div className="sk-device-main">
+							<SectionCard
+								title={current.name}
+								description={mine ? "You are on this device, so you can connect and test its printers." : "To connect or test a printer, open the POS on " + current.name + "."}
+							>
+								<div className="sk-list-line" style={{ padding: "8px 0" }}>
+									<button type="button" className="btn out" onClick={() => setRenaming({ id: current.id, name: current.name, kind: current.kind, series: current.series })}>
+										Name, type and receipt letter
 									</button>
-								)}
-								{devices.length > 1 && (
-									<label className="sk-inline">
-										<span className="muted">Copy setup from</span>
-										<select
-											className="input"
-											aria-label="Copy setup from another device"
-											value=""
-											onChange={(e) => e.target.value && svc.settings.copyDevicePrinters(e.target.value, current.id)}
-										>
-											<option value="">Choose a device</option>
-											{devices.filter((x) => x.id !== current.id).map((x) => (
-												<option key={x.id} value={x.id}>
-													{x.name}
-												</option>
-											))}
-										</select>
-									</label>
-								)}
-							</div>
-						</SectionCard>
-						<SectionCard title="Printers">
-							<ul className="sk-list">
-								{printers.map((p) => (
-									<li key={p.id} className="sk-list-row" data-printer={p.id}>
-										<div className="sk-list-main">
-											<div className="sk-list-line">
-												<strong>{printerName(p)}</strong>
-												<span className="muted">
-													{p.role === "receipt" ? "Receipts" : "Station: " + (stationName(p.stationId) || "none")} · {connectionLabel(p)}
-													{p.role === "receipt" && p.receiptCopies > 1 ? " · " + p.receiptCopies + " copies" : ""}
-												</span>
-												{!p.printFromThisDevice && <span className="sk-badge">Log only</span>}
-												{p.role === "receipt" && p.connection.kind === "usb" && mine && <StatusBadge status={receiptPrinter.connected ? "online" : "offline"} />}
+									{!mine && (
+										<button type="button" className="btn danger" onClick={() => svc.settings.deleteDevice(current.id)}>
+											Remove device
+										</button>
+									)}
+									{devices.length > 1 && (
+										<label className="sk-inline">
+											<span className="muted">Copy setup from</span>
+											<select
+												className="input"
+												aria-label="Copy setup from another device"
+												value=""
+												onChange={(e) => e.target.value && svc.settings.copyDevicePrinters(e.target.value, current.id)}
+											>
+												<option value="">Choose a device</option>
+												{devices.filter((x) => x.id !== current.id).map((x) => (
+													<option key={x.id} value={x.id}>
+														{x.name}
+													</option>
+												))}
+											</select>
+										</label>
+									)}
+								</div>
+							</SectionCard>
+							<SectionCard title="Hardware">
+								<ul className="sk-list">
+									{printers.map((p) => (
+										<li key={p.id} className="sk-list-row" data-printer={p.id}>
+											<div className="sk-list-main">
+												<div className="sk-list-line">
+													<strong>{printerName(p)}</strong>
+													<span className="muted">
+														{p.role === "receipt" ? "Receipts" : "Station: " + (stationName(p.stationId) || "none")} · {connectionLabel(p)}
+														{p.role === "receipt" && p.receiptCopies > 1 ? " · " + p.receiptCopies + " copies" : ""}
+													</span>
+													{!p.printFromThisDevice && <span className="sk-badge">Log only</span>}
+													{p.role === "receipt" && p.connection.kind === "usb" && mine && <StatusBadge status={receiptPrinter.connected ? "online" : "offline"} />}
+												</div>
 											</div>
-										</div>
-										<span className="sk-list-actions">
-											<button type="button" className="btn out" onClick={() => open(p)}>
-												Edit
-											</button>
-										</span>
-									</li>
-								))}
-							</ul>
-							<div className="sk-list-line" style={{ padding: "12px 0 4px" }}>
-								<button type="button" className="btn gold" id="add-printer" onClick={add} disabled={!stations.length} title={stations.length ? "" : "Add a kitchen printer station on the Stations page first"}>
-									Add printer
-								</button>
-								{!stations.length && <span className="muted">Kitchen printers serve a station. Add one on the Stations page first.</span>}
-							</div>
-						</SectionCard>
+											<span className="sk-list-actions">
+												<button type="button" className="btn out" onClick={() => open(p)}>
+													Edit
+												</button>
+											</span>
+										</li>
+									))}
+									{mine && labelOn && (
+										<li className="sk-list-row" data-printer="label">
+											<div className="sk-list-main">
+												<div className="sk-list-line">
+													<strong>Label printer</strong>
+													<span className="muted">Barcode labels from this device</span>
+												</div>
+											</div>
+											<span className="sk-list-actions">
+												<button type="button" className="btn out" id="edit-label-printer" onClick={() => setEdit({ role: "label" })}>
+													Set up
+												</button>
+											</span>
+										</li>
+									)}
+								</ul>
+								<div className="sk-list-line" style={{ padding: "12px 0 4px" }}>
+									<button type="button" className="btn gold" id="add-device" onClick={() => startAdd("receipt")}>
+										Add device
+									</button>
+								</div>
+							</SectionCard>
+						</div>
 					</div>
-				</div>
-			)}
-			{current && mine && (
-				<SectionCard title="USB devices on this device" description="Connect a USB receipt printer, label printer or barcode scanner plugged into this device. Access is remembered on this device only.">
-					<HardwarePanel />
+				)}
+				{mine && <PrintServiceCard />}
+				{gaps.length > 0 && (
+					<SectionCard title="Stations without a printer" description="Tickets for these stations stay in the Order Queue because no printer serves them.">
+						<ul className="sk-list">
+							{gaps.map((s) => (
+								<li key={s.id} className="sk-list-row">
+									{s.name}
+								</li>
+							))}
+						</ul>
+					</SectionCard>
+				)}
+			</section>
+
+			<section className="sk-block" aria-labelledby="dm-scanner">
+				<h2 className="sk-block-title" id="dm-scanner">3. Barcode scanner connection</h2>
+				<SectionCard title="Barcode scanner" description="The scanner of the device you are using now. Access is remembered on this device only.">
+					{scannerOn ? <HardwarePanel parts={["scanner"]} /> : <p className="muted">Barcode scanning is switched off for this business.</p>}
 				</SectionCard>
-			)}
-			{gaps.length > 0 && (
-				<SectionCard title="Stations without a printer" description="Tickets for these stations stay in the Order Queue because no printer serves them.">
-					<ul className="sk-list">
-						{gaps.map((s) => (
-							<li key={s.id} className="sk-list-row">
-								{s.name}
-							</li>
-						))}
-					</ul>
-				</SectionCard>
-			)}
+			</section>
 
 			<DetailDrawer
 				open={!!edit}
-				title={edit?.isNew ? "Add printer" : printerName(edit || {}) }
+				title={edit?.adding ? "Add device" : isLabel ? "Label printer" : printerName(edit || {})}
 				wide
 				subtitle={edit && current ? "On " + current.name : ""}
 				onClose={close}
 				footer={
-					<>
-						{edit && !edit.isNew && settings.devicePrinters?.some((x) => x.id === edit.id) && (
-							<button type="button" className="btn danger" style={{ marginRight: "auto" }} onClick={async () => (await svc.settings.deleteDevicePrinter(edit.id)) && close()}>
-								{edit.role === "receipt" ? "Reset to default" : "Delete"}
+					isLabel ? (
+						<button type="button" className="btn gold" onClick={close}>
+							Done
+						</button>
+					) : (
+						<>
+							{edit && !edit.isNew && settings.devicePrinters?.some((x) => x.id === edit.id) && (
+								<button type="button" className="btn danger" style={{ marginRight: "auto" }} onClick={async () => (await svc.settings.deleteDevicePrinter(edit.id)) && close()}>
+									{edit.role === "receipt" ? "Reset to default" : "Delete"}
+								</button>
+							)}
+							<button type="button" className="btn out" onClick={close}>
+								Cancel
 							</button>
-						)}
-						<button type="button" className="btn out" onClick={close}>
-							Cancel
-						</button>
-						<button type="button" className="btn gold" id="save-printer" onClick={save}>
-							Save
-						</button>
-					</>
+							<button type="button" className="btn gold" id="save-printer" onClick={save} disabled={edit?.role === "kitchen" && !stations.length}>
+								Save
+							</button>
+						</>
+					)
 				}
 			>
-				{edit && (
+				{edit?.adding && <SelectRow id="device-hardware" label="Device type" value={edit.role} options={HARDWARE.filter((h) => h.value !== "label" || labelOn)} onChange={startAdd} />}
+				{isLabel && (mine ? <HardwarePanel parts={["label"]} /> : <p className="muted">A label printer is set up on the device itself. Open the POS on {current?.name}.</p>)}
+				{edit?.role === "kitchen" && !stations.length && <p className="muted">Kitchen printers serve a station. Add a kitchen printer station on the Stations page first.</p>}
+				{edit && !isLabel && !(edit.role === "kitchen" && !stations.length) && (
 					<>
 						{edit.role === "kitchen" && (
 							<SelectRow id="printer-station" label="Station" help="The tickets this printer prints. Items are assigned to stations in the item form." value={edit.stationId} options={[{ value: "", label: "Choose a station" }, ...stations.map((s) => ({ value: s.id, label: s.name }))]} onChange={(stationId) => patch({ stationId })} error={touched && !edit.stationId ? "Choose the station this printer serves." : ""} />
 						)}
 						<SelectRow id="printer-connection" label="Connection" value={conn.kind} options={connections} onChange={setConn} />
+						{isNetworkKind(conn.kind) && (
+							<>
+								<TextRow id="printer-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={conn.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => setAddress({ host: host.trim() })} error={touched && addressWrong.startsWith("Enter the printer") ? addressWrong : ""} />
+								<NumberRow id="printer-port" label="Port" help="Usually 9100." value={conn.port ?? DEFAULT_PRINTER_PORT} min={1} max={65535} onChange={(port) => setAddress({ port })} error={touched && addressWrong.startsWith("Enter a port") ? addressWrong : ""} />
+								<p className="muted" id="network-note">
+									{conn.kind === "wifi"
+										? "Connect the Xprinter to the shop Wi-Fi, give it a fixed address, and type the address from its self-test page."
+										: "Plug the Xprinter into the router with a network cable, give it a fixed address, and type the address from its self-test page."}{" "}
+									It prints through the Ceylonry Print Service, set up under Print service on this device. Not available on iPad or iPhone: use the System print dialog there.
+								</p>
+							</>
+						)}
+						{edit.role === "receipt" && conn.kind === "default" && mine && usbReceipt && <HardwarePanel parts={["receipt"]} />}
 						{conn.kind === "usb" && (
 							<SettingRow label="USB printer" help={mine ? (usbSupported() ? "Choose the printer in the browser's list. Access is remembered on this device." : "USB printing is not available in this browser. Use Chrome on Android, Windows or macOS.") : "USB printers are connected on the device itself."} wide>
 								<div className="sk-list-line">
@@ -233,7 +300,7 @@ export function Printers() {
 						)}
 						{mine && (
 							<SettingRow label="Test print" help="Prints a sample on this setup, so you can check it before saving." wide>
-								<button type="button" className="btn out" id="test-print" disabled={conn.kind === "none" || (conn.kind === "usb" && !conn.usb)} onClick={testPrint}>
+								<button type="button" className="btn out" id="test-print" disabled={testBlocked} onClick={testPrint}>
 									Test print
 								</button>
 							</SettingRow>
@@ -258,7 +325,7 @@ export function Printers() {
 								<SelectRow id="printer-duplicate" label="Duplicate to" help="Also print a copy here, for example kitchen to expo." value={edit.duplicateToPrinterId} options={linkChoices(edit.id)} onChange={(duplicateToPrinterId) => patch({ duplicateToPrinterId })} />
 							</>
 						)}
-						{touched && error && !error.startsWith("Receipt copies") && !error.startsWith("Choose the station") && <p className="sk-error" role="alert">{error}</p>}
+						{touched && error && error !== addressWrong && !error.startsWith("Receipt copies") && !error.startsWith("Choose the station") && <p className="sk-error" role="alert">{error}</p>}
 					</>
 				)}
 			</DetailDrawer>

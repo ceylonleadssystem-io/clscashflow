@@ -5,6 +5,7 @@
 import { claimUsbOutput, createEmitter, transferChunks } from "./usb";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
 import { receiptHtml, receiptLayout } from "./documents";
+import { sendToPrinter } from "./printService";
 import { escPosRaster } from "./imageTools";
 import { createLogger } from "../../utils/logger";
 
@@ -17,6 +18,37 @@ const AZURE_PRINTER_PRODUCT = 20497;
  * Direct 80 mm ESC/POS printing over WebUSB (Android tablets in Chrome).
  * The device identity is persisted by the caller through `onRemember`.
  */
+/** The ESC/POS bytes of a sale's receipt (USB and network printers print the same ones). */
+export async function receiptBytes(sale, ctx) {
+		// Byte order matters: logo raster, ESC @ (init) + the receipt lines (each with its own alignment), QR raster, then
+		// "Powered by Ceylonry POS", then feed + GS V B 0 (feed + partial cut).
+		const encoder = new TextEncoder();
+		const { main, powered } = receiptLayout(sale, ctx);
+		// left-aligned lines get one blank column on the left (the text is 46 columns of the 48), centred lines are centred
+		const lines = (list) =>
+			list.flatMap((l) => [27, 97, l.align === "center" ? 1 : 0, ...encoder.encode((l.align === "center" ? "" : " ") + l.text), 10]);
+		const head = new Uint8Array([27, 64, ...lines(main)]);
+		const tail = new Uint8Array([...lines(powered), 27, 97, 0, 10, 10, 10]);
+		const cut = new Uint8Array([29, 86, 66, 0]);
+		const logo = await escPosRaster(ctx.settings.logo, { size: 240, threshold: 160 });
+		const qr = await escPosRaster(ctx.settings.receiptSocialQr, { size: 320, threshold: 170, leadingFeed: true, qr: true });
+		const parts = [logo, head, qr, tail, cut];
+		const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+		let at = 0;
+		parts.forEach((p) => {
+			bytes.set(p, at);
+			at += p.length;
+		});
+	return bytes;
+}
+
+/** Prints a receipt on a Wi-Fi or Ethernet printer ({ host, port }) through the print service. */
+export async function printNetworkReceipt(printer, sale, ctx) {
+	// local test mode: no printer needed, show the receipt that would be printed
+	if (localPrintPreview()) return void showPrintPreview({ title: `Receipt ${sale.receipt} (network printer ${printer.host}:${printer.port})`, html: receiptHtml(sale, ctx) });
+	await sendToPrinter(printer, await receiptBytes(sale, ctx));
+}
+
 class ReceiptPrinter {
 	constructor() {
 		this.device = null;
@@ -122,25 +154,7 @@ class ReceiptPrinter {
 			if (!restored)
 				throw new Error("USB printer is not connected. Tap Printer, select the receipt printer, and allow USB access.");
 		}
-		// Byte order matters: logo raster, ESC @ (init) + the receipt lines (each with its own alignment), QR raster, then
-		// "Powered by Ceylonry POS", then feed + GS V B 0 (feed + partial cut).
-		const encoder = new TextEncoder();
-		const { main, powered } = receiptLayout(sale, ctx);
-		// left-aligned lines get one blank column on the left (the text is 46 columns of the 48), centred lines are centred
-		const lines = (list) =>
-			list.flatMap((l) => [27, 97, l.align === "center" ? 1 : 0, ...encoder.encode((l.align === "center" ? "" : " ") + l.text), 10]);
-		const head = new Uint8Array([27, 64, ...lines(main)]);
-		const tail = new Uint8Array([...lines(powered), 27, 97, 0, 10, 10, 10]);
-		const cut = new Uint8Array([29, 86, 66, 0]);
-		const logo = await escPosRaster(ctx.settings.logo, { size: 240, threshold: 160 });
-		const qr = await escPosRaster(ctx.settings.receiptSocialQr, { size: 320, threshold: 170, leadingFeed: true, qr: true });
-		const parts = [logo, head, qr, tail, cut];
-		const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-		let at = 0;
-		parts.forEach((p) => {
-			bytes.set(p, at);
-			at += p.length;
-		});
+		const bytes = await receiptBytes(sale, ctx);
 		await transferChunks(this.device, this.endpoint, bytes);
 		log.info("receipt bytes sent to USB printer", { receipt: sale.receipt, bytes: bytes.length, device: this.device.productName || "USB receipt printer" });
 		this._set(`${this.device.productName || "USB receipt printer"} connected and ready.`, true);
