@@ -135,8 +135,9 @@ export async function completeSale(ctx, input) {
 	const openOrder = input.openOrderId ? d.openOrders.find((o) => o.id === input.openOrderId) : null;
 	const seq = nextSequence(d.meta, d.sales, d.openOrders);
 	const receipt = openOrder?.orderNumber || formatOrderNumber(seq);
-	let id = String(Date.now());
-	while (d.sales.some((x) => x.id === id)) id += "1";
+	// digits only: the time, then random digits so two registers completing a sale at the same moment differ (the cloud keeps one sale per id)
+	let id = Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+	while (d.sales.some((x) => x.id === id)) id = String(Number(id) + 1);
 	const kitchen = kitchenMode(settings);
 	const sale = stamp(
 		{
