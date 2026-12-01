@@ -30,7 +30,10 @@ const list = (v) => (Array.isArray(v) ? v : []);
 export const receiptPrinterId = (deviceId) => "rcpt-" + deviceId;
 
 // ------------------------------------------------------------------------------------------ devices ----
-const device = (d) => ({ id: String(d.id), name: text(d.name), kind: d.kind === "orderpad" ? "orderpad" : "register", locationId: String(d.locationId || "") });
+/** A receipt letter as stored: one or two capital letters, or "" for the plain ORD numbers. */
+const SERIES = /^[A-Z]{1,2}$/;
+export const cleanSeries = (v) => String(v ?? "").trim().toUpperCase();
+const device = (d) => ({ id: String(d.id), name: text(d.name), kind: d.kind === "orderpad" ? "orderpad" : "register", locationId: String(d.locationId || ""), series: SERIES.test(cleanSeries(d.series)) ? cleanSeries(d.series) : "" });
 
 /** The devices of a location (all of them for "all" / no location). A device saved without a location shows everywhere. */
 export function devicesOf(settings = {}, locationId = "") {
@@ -38,6 +41,18 @@ export function devicesOf(settings = {}, locationId = "") {
 		.filter((d) => d && d.id && text(d.name))
 		.map(device)
 		.filter((d) => !locationId || locationId === "all" || !d.locationId || d.locationId === locationId);
+}
+
+/** The receipt letter of a device ("" when it has none). */
+export const seriesFor = (settings, deviceId) => devicesOf(settings).find((d) => d.id === deviceId)?.series || "";
+
+/** Message for a receipt letter that cannot be used ("" when fine; no letter is allowed). */
+export function seriesError(settings, { id, series }) {
+	const letter = cleanSeries(series);
+	if (!letter) return "";
+	if (!SERIES.test(letter)) return "Use one or two letters, for example B.";
+	const other = devicesOf(settings).find((d) => d.id !== id && d.series === letter);
+	return other ? other.name + " already uses the letter " + letter + "." : "";
 }
 
 export function deviceNameError(settings, { id, name }) {

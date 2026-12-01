@@ -11,7 +11,7 @@ import { markSent } from "../../domain/deleteApproval";
 import { firstShortIngredient, saleStockNeeds, stockProblem } from "../../domain/inventory";
 import { completeSale } from "./sales";
 import { nowIso } from "../../domain/format";
-import { formatOrderNumber, nextSequence } from "../../domain/orders";
+import { formatOrderNumber, nextOrderNumber } from "../../domain/orders";
 import { inboxToOpenOrder, openOrderIdOf } from "../../domain/shopifyOrder";
 import { thirdPartyList } from "../../domain/thirdPartyPayments";
 import { ensureOnlineCustomer } from "./customers";
@@ -89,7 +89,7 @@ export async function storeOnlineOrders(ctx, rows) {
 	const d = ctx.data();
 	const s = ctx.session();
 	const have = new Set(d.openOrders.map((o) => o.id));
-	let seq = nextSequence(d.meta, d.sales, d.openOrders);
+	let { seq, series } = nextOrderNumber(d, s.deviceId);
 	const fresh = [];
 	for (const row of rows) {
 		if (have.has(openOrderIdOf(row.id))) continue;
@@ -104,13 +104,13 @@ export async function storeOnlineOrders(ctx, rows) {
 		}
 		const who = row.order?.customer || {};
 		const customer = await ensureOnlineCustomer(ctx, { name: who.name, phone: who.phone, email: who.email, address: row.order?.delivery?.address, orderName: row.order?.name }); // the CRM customer, when Shopify shared enough to make one
-		fresh.push(stamp(inboxToOpenOrder(row, { products: d.products, inventory: ctx.data().inventory, number: past ? "" : formatOrderNumber(seq), staffId: s.userId, now: nowIso(), customerId: customer?.id || "", rate }), s));
+		fresh.push(stamp(inboxToOpenOrder(row, { products: d.products, inventory: ctx.data().inventory, number: past ? "" : formatOrderNumber(seq, series), staffId: s.userId, now: nowIso(), customerId: customer?.id || "", rate }), s));
 		if (!past) seq += 1;
 	}
 	if (!fresh.length) return [];
 	await ctx.store.write((tx) => {
 		fresh.forEach((o) => tx.put(T.openOrders, o));
-		tx.setMeta("nextOrderSequence", seq);
+		if (!series) tx.setMeta("nextOrderSequence", seq);
 	});
 	return fresh.map((o) => o.orderNumber);
 }

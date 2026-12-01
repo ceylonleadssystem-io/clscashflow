@@ -5,24 +5,48 @@
 /** Order numbering (ORD-0001) and open-order helpers. */
 import { discountAmount } from "./cart";
 import { reasonOf } from "./discounts";
+import { seriesFor } from "./devices";
 
-export const orderSequenceFrom = (value) => {
-	const m = String(value || "").match(/^ORD-(\d+)$/);
-	return m ? +m[1] : 0;
+const NUMBER = /^ORD-(?:([A-Z]{1,2})-)?(\d+)$/;
+
+/** { series, n } of a POS number, or null. The series is the register's receipt letter ("" for plain ORD-0001). */
+export const parseOrderNumber = (value) => {
+	const m = String(value || "").match(NUMBER);
+	return m ? { series: m[1] || "", n: +m[2] } : null;
 };
 
-export const isSequential = (value) => /^ORD-\d{4,}$/.test(String(value || ""));
+/** The number's place in `series` (0 when it belongs to another series or is not a POS number). */
+export const orderSequenceFrom = (value, series = "") => {
+	const parsed = parseOrderNumber(value);
+	return parsed && parsed.series === series ? parsed.n : 0;
+};
 
-export const formatOrderNumber = (n) => "ORD-" + String(n).padStart(4, "0");
+export const isSequential = (value) => /^ORD-(?:[A-Z]{1,2}-)?\d{4,}$/.test(String(value || ""));
 
-/** Next sequence for the current data (never reuses a number). */
-export function nextSequence(meta, sales, openOrders) {
-	const used = [
+export const formatOrderNumber = (n, series = "") => "ORD-" + (series ? series + "-" : "") + String(n).padStart(4, "0");
+
+/**
+ * Next place in a series (never reuses a number, also not one of a deleted sale). A lettered series counts on its own; its first
+ * number carries on from the highest number in use. meta.nextOrderSequence belongs to the plain series.
+ */
+export function nextSequence(meta, sales, openOrders, series = "") {
+	const numbers = [
 		...sales.flatMap((s) => [s.orderNumber, s.receipt]),
 		...openOrders.map((o) => o.orderNumber),
-	].reduce((max, v) => Math.max(max, orderSequenceFrom(v)), 0);
+		...(meta.deletedIds?.saleReceipts || []),
+	];
+	const highest = (place) => numbers.reduce((max, v) => Math.max(max, place(v)), 0);
+	const own = highest((v) => orderSequenceFrom(v, series));
 	const saved = Math.max(1, Math.floor(+meta.nextOrderSequence || 1));
-	return Math.max(saved, used + 1);
+	if (!series) return Math.max(saved, own + 1);
+	return own ? own + 1 : Math.max(saved, highest((v) => parseOrderNumber(v)?.n || 0) + 1);
+}
+
+/** The next number for this device: { seq, series, number }. */
+export function nextOrderNumber(data, deviceId) {
+	const series = seriesFor(data.settings, deviceId);
+	const seq = nextSequence(data.meta, data.sales, data.openOrders, series);
+	return { seq, series, number: formatOrderNumber(seq, series) };
 }
 
 const orderTime = (item) => {
@@ -48,7 +72,7 @@ export function migrateOrderNumbers(sales, openOrders, meta) {
 		const current = r.item.orderNumber || r.item.receipt;
 		if (isSequential(current) && !used.has(current)) {
 			used.add(current);
-			sequence = Math.max(sequence, Number(current.slice(4)) + 1);
+			sequence = Math.max(sequence, orderSequenceFrom(current) + 1);
 			return;
 		}
 		while (used.has(formatOrderNumber(sequence))) sequence++;

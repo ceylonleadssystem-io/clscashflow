@@ -23,7 +23,7 @@ import { can } from "../../domain/access";
 import { resolveOptions } from "../../domain/systemOptions";
 import { markSent } from "../../domain/deleteApproval";
 import { availableProductStock, firstShortIngredient, saleStockNeeds, stockProblem, stockRowForLine } from "../../domain/inventory";
-import { formatOrderNumber, mergeOrders, nextSequence } from "../../domain/orders";
+import { mergeOrders, nextOrderNumber } from "../../domain/orders";
 import { sendOrderEmail } from "../platform.service";
 import { orderEmailHtml, orderEmailSubject, orderEmailVariables } from "../printing/orderEmail";
 import { applyStockChange, audit, kitchenMode, markDeleted, movementRow, newId, serviceChargeSupported, stamp } from "./common";
@@ -133,10 +133,11 @@ export async function completeSale(ctx, input) {
 	const total = lines.reduce((a, l) => a + l.price * l.qty, 0);
 	const cost = lines.reduce((a, l) => a + (+l.cost || 0) * l.qty, 0);
 	const openOrder = input.openOrderId ? d.openOrders.find((o) => o.id === input.openOrderId) : null;
-	const seq = nextSequence(d.meta, d.sales, d.openOrders);
-	const receipt = openOrder?.orderNumber || formatOrderNumber(seq);
-	let id = String(Date.now());
-	while (d.sales.some((x) => x.id === id)) id += "1";
+	const next = nextOrderNumber(d, s.deviceId);
+	const receipt = openOrder?.orderNumber || next.number;
+	// digits only: the time, then random digits so two registers completing a sale at the same moment differ (the cloud keeps one sale per id)
+	let id = Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+	while (d.sales.some((x) => x.id === id)) id = String(Number(id) + 1);
 	const kitchen = kitchenMode(settings);
 	const sale = stamp(
 		{
@@ -217,7 +218,7 @@ export async function completeSale(ctx, input) {
 		touched.forEach((itemId) => tx.put(T.inventoryItems, items.get(itemId)));
 		movements.forEach((m) => tx.put(T.stockMovements, m));
 		tx.putSale(sale);
-		if (!openOrder) tx.setMeta("nextOrderSequence", seq + 1);
+		if (!openOrder && !next.series) tx.setMeta("nextOrderSequence", next.seq + 1);
 		if (cashDue > 0 && register)
 			tx.put(T.cashShifts, {
 				...register,
@@ -449,13 +450,13 @@ export async function saveOpenOrder(ctx, input) {
 		return void (await ctx.ui.alert("Kitchen tickets are available only in Restaurant or Café / Bakery mode."));
 	const now = nowIso();
 	const existing = d.openOrders.find((o) => o.id === input.openOrderId);
-	const seq = nextSequence(d.meta, d.sales, d.openOrders);
+	const next = nextOrderNumber(d, s.deviceId);
 	const order = {
-		...(existing || { id: newId("ord"), orderNumber: formatOrderNumber(seq), openedAt: now }),
+		...(existing || { id: newId("ord"), orderNumber: next.number, openedAt: now }),
 		updatedAt: now,
 		staffId: s.userId,
 		customerId: input.customerId || "",
-		orderReference: input.reference || (existing || {}).orderNumber || formatOrderNumber(seq),
+		orderReference: input.reference || (existing || {}).orderNumber || next.number,
 		lines: JSON.parse(JSON.stringify(input.cart)),
 		discount: { ...input.discount, amount: discountAmount(input.cart, input.discount) },
 		status: "open",
@@ -471,7 +472,7 @@ export async function saveOpenOrder(ctx, input) {
 	const stamped = stamp(order, s);
 	await ctx.store.write((tx) => {
 		tx.put(T.openOrders, stamped);
-		if (!existing) tx.setMeta("nextOrderSequence", seq + 1);
+		if (!existing && !next.series) tx.setMeta("nextOrderSequence", next.seq + 1);
 	});
 	log.info(existing ? "open order updated" : "open order saved", { order: stamped.orderNumber, items: input.cart.length, sentToKitchen: !!input.sendKitchen });
 	if (input.sendKitchen) await queueKitchenTicket(ctx, { ...stamped, receipt: stamped.orderNumber });

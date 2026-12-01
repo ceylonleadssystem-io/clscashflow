@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from "react";
 import { money } from "../domain/format";
-import { formatOrderNumber, nextSequence } from "../domain/orders";
+import { nextOrderNumber } from "../domain/orders";
 import { customerName } from "../domain/names";
 import { categoryKey, subcategoriesFor, visibleProductCategories } from "../domain/catalog";
 import { useBranchMenu } from "../hooks/useBranchMenu";
@@ -42,7 +42,7 @@ const ToolBox = ({ icon, label, onClick, danger, disabled, id }) => (
 export function Checkout() {
 	const data = useData();
 	const c = useCheckout();
-	const { kitchen, currentUser, can } = usePos();
+	const { kitchen, currentUser, can, deviceId } = usePos();
 	const { openProduct } = useModals();
 	const openOrders = useFeature("checkout.openOrders");
 	const kitchenTickets = useFeature("checkout.kitchenTickets");
@@ -83,7 +83,7 @@ export function Checkout() {
 	const rate = +settings.serviceChargeRate || 0;
 	// Order details: a saved order keeps its number (it becomes the receipt number on payment), a new one gets the next.
 	const saved = data.openOrders.find((o) => o.id === c.openOrderId && o.status === "open");
-	const orderNo = saved?.orderNumber || formatOrderNumber(nextSequence(data.meta, data.sales, data.openOrders));
+	const orderNo = saved?.orderNumber || nextOrderNumber(data, deviceId).number;
 	const ref = c.orderReference.trim();
 	const isTable = /^table\b/i.test(ref);
 	const info = [
