@@ -433,3 +433,6 @@ FodyWeavers.xsd
 .DS_Store
 .DS_Store
 *.DS_Store
+
+# the print service writes its key beside itself
+print-service/ceylonry-print.config.json

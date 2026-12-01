@@ -5,7 +5,7 @@
 import { claimUsbOutput, createEmitter, transferChunks } from "./usb";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
 import { receiptHtml, receiptLayout } from "./documents";
-import { sendRaw } from "./printBridge";
+import { sendToPrinter } from "./printService";
 import { escPosRaster } from "./imageTools";
 import { createLogger } from "../../utils/logger";
 
@@ -42,11 +42,11 @@ export async function receiptBytes(sale, ctx) {
 	return bytes;
 }
 
-/** Prints a receipt on a Wi-Fi or Ethernet printer ({ host, port }) through the print helper. */
+/** Prints a receipt on a Wi-Fi or Ethernet printer ({ host, port }) through the print service. */
 export async function printNetworkReceipt(printer, sale, ctx) {
 	// local test mode: no printer needed, show the receipt that would be printed
 	if (localPrintPreview()) return void showPrintPreview({ title: `Receipt ${sale.receipt} (network printer ${printer.host}:${printer.port})`, html: receiptHtml(sale, ctx) });
-	await sendRaw(printer, await receiptBytes(sale, ctx));
+	await sendToPrinter(printer, await receiptBytes(sale, ctx));
 }
 
 class ReceiptPrinter {

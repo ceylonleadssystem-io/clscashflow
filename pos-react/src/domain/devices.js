@@ -14,20 +14,20 @@ export const DEVICE_KINDS = [
 export const RECEIPT_CONNECTIONS = [
 	{ value: "default", label: "As set in Receipt Printing" },
 	{ value: "system", label: "System print dialog" },
-	{ value: "usb", label: "USB printing (ESC/POS)" },
-	{ value: "wifi", label: "Wireless (Wi-Fi) printer" },
-	{ value: "ethernet", label: "Ethernet (LAN) printer" },
+	{ value: "usb", label: "USB print" },
+	{ value: "wifi", label: "Xprinter Wireless (Wi-Fi)" },
+	{ value: "ethernet", label: "Xprinter Ethernet (LAN)" },
 ];
 export const KITCHEN_CONNECTIONS = [
 	{ value: "none", label: "No printer (tickets stay in the Order Queue)" },
 	{ value: "system", label: "System print dialog" },
-	{ value: "usb", label: "USB printing (ESC/POS)" },
-	{ value: "wifi", label: "Wireless (Wi-Fi) printer" },
-	{ value: "ethernet", label: "Ethernet (LAN) printer" },
+	{ value: "usb", label: "USB print" },
+	{ value: "wifi", label: "Xprinter Wireless (Wi-Fi)" },
+	{ value: "ethernet", label: "Xprinter Ethernet (LAN)" },
 ];
 /** The port network receipt printers listen on unless their manual says otherwise. */
 export const DEFAULT_PRINTER_PORT = 9100;
-/** A Wi-Fi or Ethernet printer, reached by its address through the print helper (services/printing/printBridge.js). */
+/** A Wi-Fi or Ethernet printer, reached by its address through the Ceylonry Print Service (services/printing/printService.js). */
 export const isNetworkKind = (kind) => kind === "wifi" || kind === "ethernet";
 /** A connection the POS sends the printer commands to itself, without the print dialog. */
 export const isDirectKind = (kind) => kind === "usb" || isNetworkKind(kind);
@@ -204,6 +204,6 @@ export function connectionLabel(p) {
 	const c = p.connection;
 	if (c.kind === "usb") return c.usb?.productName || "USB printer";
 	if (c.kind === "system") return "System print dialog";
-	if (isNetworkKind(c.kind)) return (c.kind === "wifi" ? "Wi-Fi " : "Ethernet ") + c.host + ":" + c.port;
+	if (isNetworkKind(c.kind)) return (c.kind === "wifi" ? "Xprinter Wireless " : "Xprinter Ethernet ") + c.host + ":" + c.port;
 	return p.role === "receipt" ? "As set in Receipt Printing" : "Not connected";
 }

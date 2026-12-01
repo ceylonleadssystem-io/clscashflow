@@ -123,20 +123,21 @@ A business of type **Restaurant (OGF)** works like a restaurant and lives at `og
 ## Barcode label window
 The preview in the Product Barcode Labels window is the label the printer prints (the same picture: name, Code 128 barcode, price), at the chosen label size, so what you see is what comes out, on the USB printer and through the browser print alike. **Download PNG** saves that label as a picture named after the item (for example `Wide Leg Trouser.png`; an item with sizes gets one file per size, `Item - M.png`). The PNG is one label at its real size and 812 dpi, so it prints at the right size from any program; print it as many times as needed.
 
-## Label printer through the print helper (Windows)
-If the browser says "Access denied" when you connect a USB label printer (for example an Xprinter XP-365B), Windows is keeping it for its own printer driver and a web page may not open it. Instead of changing the driver, use the print helper: 1) install the printer's Windows driver so it shows under Printers & scanners; 2) install the free **QZ Tray** app from qz.io/download and start it (it sits in the system tray); 3) in Settings > Device Manager > Printers, Label printer > **Set up**, press **Connect via Print Helper**, choose the printer and press **Use this printer**. The first time, QZ Tray asks to allow the site: choose Allow and tick Remember this decision. Press **Calibrate Label Gap**, then print a test label. The choice is remembered on this computer; labels, calibration and the alignment test then go through the helper (receipt and kitchen printers still use USB or the browser dialog). The helper must be running when you print. Direct USB (Connect Label Printer) and the helper replace each other: connecting one forgets the other.
+## Label printer on Windows
+If the browser says "Access denied" when you connect a USB label printer (for example an Xprinter XP-365B), Windows is keeping it for its own printer driver and a web page may not open it. Install the printer's Windows driver and print the labels through the browser print option, or ask support to switch the driver to WinUSB.
 
 ## Printers by device (Settings > Device Manager)
 **Printers** has three sections.
 1. **Printing settings**: when receipts and kitchen tickets print, for every device.
 2. **Register printer configuration**: each register or order pad appears the first time someone signs in on it. Pick one to see its hardware, and press **Add device** to
    set up a **Receipt printer**, a **Kitchen printer** (each serves a station) or a **Label printer**. For receipt and kitchen printers choose the connection: the system
-   print dialog, **USB printing**, a **Wireless (Wi-Fi)** printer or an **Ethernet (LAN)** printer, and set the receipt copies, whether this device prints at all
+   print dialog, **USB print**, **Xprinter Wireless (Wi-Fi)** or **Xprinter Ethernet (LAN)**, and set the receipt copies, whether this device prints at all
    (off = log only), a **backup printer** and a **duplicate to** printer. Connect and test printers on the device that uses them.
 3. **Barcode scanner connection**: connect and test the scanner of the device you are using.
 
-**Wi-Fi and Ethernet printers** need the printer's IP address (port 9100 unless its manual says otherwise) and the free **QZ Tray** app running on that Windows, Mac or Linux
-computer; allow the site the first time. They do not work from Android tablets or iPad: use the system print dialog there.
+**Xprinter Wireless and Ethernet printers** print through the **Ceylonry Print Service**, a small program one computer in the shop runs. Download it under **Print service on
+this device**, run it with Node.js (`node ceylonry-print.js`, add `--lan` so other devices can use it), and enter the address and key it shows on every device that prints.
+Then add the printer with its IP address (port 9100) and press **Test print**. Use Chrome or Edge; iPad and iPhone cannot use it. Full steps: `print-service/README.md`.
 
 **Copy setup from** another device saves retyping. A device you have not set up keeps using Receipt Printing and the Stations page.
 

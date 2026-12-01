@@ -11,7 +11,7 @@ import { DEFAULT_PRINTER_PORT, DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RE
 import { kitchenStations } from "../../domain/kitchenStations";
 import { chooseKitchenPrinter, usbSupported } from "../../services/printing/kitchenPrinters";
 import { receiptPrinter } from "../../services/printing/receiptPrinter";
-import { HELPER_NAME, HELPER_URL } from "../../services/printing/printBridge";
+import { PrintServiceCard } from "../../components/settings/PrintServiceCard";
 import { useData } from "../../store/DataProvider";
 import { useFeature } from "../../store/FeatureProvider";
 import { usePos } from "../../store/PosProvider";
@@ -217,6 +217,7 @@ export function Printers() {
 						</div>
 					</div>
 				)}
+				{mine && <PrintServiceCard />}
 				{gaps.length > 0 && (
 					<SectionCard title="Stations without a printer" description="Tickets for these stations stay in the Order Queue because no printer serves them.">
 						<ul className="sk-list">
@@ -279,11 +280,10 @@ export function Printers() {
 								<TextRow id="printer-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={conn.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => setAddress({ host: host.trim() })} error={touched && addressWrong.startsWith("Enter the printer") ? addressWrong : ""} />
 								<NumberRow id="printer-port" label="Port" help="Usually 9100." value={conn.port ?? DEFAULT_PRINTER_PORT} min={1} max={65535} onChange={(port) => setAddress({ port })} error={touched && addressWrong.startsWith("Enter a port") ? addressWrong : ""} />
 								<p className="muted" id="network-note">
-									Prints through the free {HELPER_NAME} app, which must be running on this Windows, Mac or Linux computer (
-									<a href={HELPER_URL} target="_blank" rel="noreferrer">
-										download
-									</a>
-									). It does not run on Android tablets or iPad: use the System print dialog there.
+									{conn.kind === "wifi"
+										? "Connect the Xprinter to the shop Wi-Fi, give it a fixed address, and type the address from its self-test page."
+										: "Plug the Xprinter into the router with a network cable, give it a fixed address, and type the address from its self-test page."}{" "}
+									It prints through the Ceylonry Print Service, set up under Print service on this device. Not available on iPad or iPhone: use the System print dialog there.
 								</p>
 							</>
 						)}
