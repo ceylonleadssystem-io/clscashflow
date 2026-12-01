@@ -135,9 +135,10 @@ If the browser says "Access denied" when you connect a USB label printer (for ex
    (off = log only), a **backup printer** and a **duplicate to** printer. Connect and test printers on the device that uses them.
 3. **Barcode scanner connection**: connect and test the scanner of the device you are using.
 
-**Xprinter Wireless and Ethernet printers** print through the **Ceylonry Print Service**, a small program one computer in the shop runs. Download it under **Print service on
-this device**, run it with Node.js (`node ceylonry-print.js`, add `--lan` so other devices can use it), and enter the address and key it shows on every device that prints.
-Then add the printer with its IP address (port 9100) and press **Test print**. Use Chrome or Edge; iPad and iPhone cannot use it. Full steps: `print-service/README.md`.
+**Xprinter Wireless and Ethernet printers** are printed straight from the browser, with nothing to install. Give the printer a fixed IP address, add it with that address
+and press **Test print**; choose **Allow** if the browser asks about devices on your local network. Use Chrome or Edge on Windows, Mac or Android: iPad and iPhone cannot print
+this way. Their receipts are text only, without the logo and QR picture. It works with printers whose own web page (open the address in a browser) has a **Printer Test** tab. The POS can tell when the printer cannot be reached, but not
+whether paper came out.
 
 **Receipt letters:** the first device keeps plain numbers (ORD-0001) and every other device is given a letter automatically (ORD-B-0125), so two registers never issue the
 same number. Change a letter under **Name, type and receipt letter**; remove devices you no longer use.

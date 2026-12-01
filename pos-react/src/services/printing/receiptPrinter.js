@@ -5,7 +5,7 @@
 import { claimUsbOutput, createEmitter, transferChunks } from "./usb";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
 import { receiptHtml, receiptLayout } from "./documents";
-import { sendToPrinter } from "./printService";
+import { sendToPrinter } from "./networkPrinter";
 import { escPosRaster } from "./imageTools";
 import { createLogger } from "../../utils/logger";
 
@@ -42,11 +42,11 @@ export async function receiptBytes(sale, ctx) {
 	return bytes;
 }
 
-/** Prints a receipt on a Wi-Fi or Ethernet printer ({ host, port }) through the print service. */
+/** Prints a receipt on a Wi-Fi or Ethernet printer ({ host }), without the logo and QR pictures (see networkPrinter.js). */
 export async function printNetworkReceipt(printer, sale, ctx) {
 	// local test mode: no printer needed, show the receipt that would be printed
-	if (localPrintPreview()) return void showPrintPreview({ title: `Receipt ${sale.receipt} (network printer ${printer.host}:${printer.port})`, html: receiptHtml(sale, ctx) });
-	await sendToPrinter(printer, await receiptBytes(sale, ctx));
+	if (localPrintPreview()) return void showPrintPreview({ title: `Receipt ${sale.receipt} (network printer ${printer.host})`, html: receiptHtml(sale, ctx) });
+	await sendToPrinter(printer, await receiptBytes(sale, { ...ctx, settings: { ...ctx.settings, logo: "", receiptSocialQr: "" } }));
 }
 
 class ReceiptPrinter {

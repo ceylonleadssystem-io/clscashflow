@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-vi.mock("../services/printing/printService", async (orig) => ({ ...(await orig()), sendToPrinter: vi.fn(async () => {}) }));
-import { sendToPrinter } from "../services/printing/printService";
+vi.mock("../services/printing/networkPrinter", async (orig) => ({ ...(await orig()), sendToPrinter: vi.fn(async () => {}) }));
+import { sendToPrinter } from "../services/printing/networkPrinter";
 import { addProduct, createHarness, line, noDiscount } from "./harness";
 import { KITCHEN_CONNECTIONS, RECEIPT_CONNECTIONS, connectionLabel, copyPrinters, networkError, normalizePrinter, printerError, receiptPlan, receiptPrinterId, receiptSetupHint, ticketPlan } from "../domain/devices";
 
-const net = (kind = "ethernet", extra = {}) => ({ kind, host: "192.168.1.50", port: 9100, ...extra });
+const net = (kind = "ethernet", extra = {}) => ({ kind, host: "192.168.1.50", ...extra });
 const receipt = (connection) => ({ id: receiptPrinterId("dev1"), deviceId: "dev1", role: "receipt", connection, receiptCopies: 2 });
 const kitchen = (connection) => ({ id: "k1", deviceId: "dev1", role: "kitchen", stationId: "st-k", connection });
 
@@ -12,23 +12,21 @@ describe("network printer settings", () => {
 	it("offers USB, Wi-Fi and Ethernet for receipt and kitchen printers", () => {
 		for (const list of [RECEIPT_CONNECTIONS, KITCHEN_CONNECTIONS]) expect(list.map((c) => c.value)).toEqual(expect.arrayContaining(["system", "usb", "wifi", "ethernet"]));
 	});
-	it("checks the address and the port", () => {
-		for (const host of ["192.168.1.50", "10.0.0.7", "printer.local", "kitchen-1"]) expect(networkError({ host, port: 9100 })).toBe("");
-		for (const host of ["", "192.168.1", "300.1.1.1", "http://192.168.1.50", "a b", "-x"]) expect(networkError({ host, port: 9100 })).toMatch(/IP address/);
-		for (const port of [0, 70000, 1.5, "abc"]) expect(networkError({ host: "10.0.0.7", port })).toMatch(/port/);
-		expect(networkError({ host: "10.0.0.7" })).toBe("");
+	it("only takes an address on the shop network", () => {
+		for (const host of ["192.168.1.50", "10.0.0.7", "172.20.1.4", "169.254.3.3", "kitchen-1.local"]) expect(networkError({ host })).toBe("");
+		for (const host of ["", "192.168.1", "300.1.1.1", "8.8.8.8", "172.32.0.1", "127.0.0.1", "example.com", "192.168.1.50/x", "http://192.168.1.50", "192.168.1.50:80", "a b"]) expect(networkError({ host })).toMatch(/IP address/);
 	});
-	it("stores the address with port 9100 by default, and refuses to save a wrong one", () => {
-		const p = normalizePrinter(receipt({ kind: "wifi", host: " 10.0.0.7 " }));
-		expect(p.connection).toEqual({ kind: "wifi", host: "10.0.0.7", port: 9100 });
-		expect(connectionLabel(p)).toBe("Xprinter Wireless 10.0.0.7:9100");
+	it("stores just the address, and refuses to save a wrong one", () => {
+		const p = normalizePrinter(receipt({ kind: "wifi", host: " 10.0.0.7 ", port: 9100 }));
+		expect(p.connection).toEqual({ kind: "wifi", host: "10.0.0.7" });
+		expect(connectionLabel(p)).toBe("Xprinter Wireless 10.0.0.7");
 		expect(printerError(p)).toBe("");
 		expect(printerError(normalizePrinter(receipt({ kind: "wifi", host: "nope.." })))).toMatch(/IP address/);
 	});
 	it("passes the address to the print plans and keeps it when the setup is copied", () => {
 		const settings = { devicePrinters: [receipt(net()), kitchen(net("wifi", { host: "10.0.0.8" }))] };
-		expect(receiptPlan(settings, "dev1")).toMatchObject({ kind: "ethernet", host: "192.168.1.50", port: 9100, copies: 2 });
-		expect(ticketPlan(settings, "dev1", { id: "st-k", name: "Kitchen" }).primary.printer).toEqual({ kind: "wifi", host: "10.0.0.8", port: 9100 });
+		expect(receiptPlan(settings, "dev1")).toMatchObject({ kind: "ethernet", host: "192.168.1.50", copies: 2 });
+		expect(ticketPlan(settings, "dev1", { id: "st-k", name: "Kitchen" }).primary.printer).toEqual({ kind: "wifi", host: "10.0.0.8" });
 		expect(copyPrinters(settings.devicePrinters.map(normalizePrinter), "dev2", () => "k2")[0].connection).toEqual(net());
 	});
 });
@@ -48,12 +46,19 @@ describe("printing to a network printer", () => {
 		expect(await h.svc.printing.printReceipt(sale)).toBe(true);
 		expect(sendToPrinter).toHaveBeenCalledTimes(2);
 		const [printer, bytes] = sendToPrinter.mock.calls[0];
-		expect(printer).toMatchObject({ host: "192.168.1.50", port: 9100 });
+		expect(printer).toMatchObject({ host: "192.168.1.50" });
 		expect(new TextDecoder().decode(bytes)).toContain(sale.receipt);
 		sendToPrinter.mockClear();
 		await h.svc.sales.saveOpenOrder({ cart: [line(p)], discount: noDiscount, sendKitchen: true, orderChannel: "Takeaway" });
 		expect(sendToPrinter.mock.calls[0][0]).toMatchObject({ host: "10.0.0.8" });
 		expect(h.data().kitchenTickets.at(-1).status).toBe("printed");
+	});
+	it("leaves the logo and QR pictures off a network receipt", async () => {
+		const h = await createHarness({ settings: { logo: "data:image/png;base64,AAAA", receiptSocialQr: "data:image/png;base64,AAAA", devicePrinters: [receipt(net())] } });
+		await h.svc.printing.printReceipt({ receipt: "ORD-0001", lines: [{ name: "Tea", price: 100, qty: 1 }], total: 100 });
+		const bytes = [...sendToPrinter.mock.calls[0][1]];
+		expect(bytes.some((b, i) => b === 29 && bytes[i + 1] === 118 && bytes[i + 2] === 48)).toBe(false); // no GS v 0 picture
+		expect(bytes.length).toBeLessThan(900);
 	});
 	it("says why when the printer cannot be reached, and keeps the ticket", async () => {
 		const h = await setup();
@@ -84,39 +89,49 @@ describe("a network printer set on another device", () => {
 	});
 });
 
-describe("talking to the print service", () => {
-	const settings = { url: "http://192.168.1.10:9321/", key: " k3y " };
-	const printer = { kind: "wifi", host: "10.0.0.8", port: 9100 };
-	const real = async () => vi.importActual("../services/printing/printService");
+describe("printing through the printer's web page", () => {
+	const real = () => vi.importActual("../services/printing/networkPrinter");
+	const job = Uint8Array.from({ length: 701 }, (_, i) => i % 256);
+	const bytesOf = (url) => new URL(url).searchParams.get("content").split(" ").map((h) => parseInt(h, 16));
 	afterEach(() => vi.unstubAllGlobals());
 
-	it("posts the job with the key to the service", async () => {
-		const { sendToPrinter: send } = await real();
-		const fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ok: true }) }));
-		vi.stubGlobal("fetch", fetch);
-		await send(printer, new Uint8Array([27, 64, 65]), settings);
-		const [url, init] = fetch.mock.calls[0];
-		expect(url).toBe("http://192.168.1.10:9321/print");
-		expect(init.headers["X-Print-Key"]).toBe("k3y");
-		expect(JSON.parse(init.body)).toEqual({ host: "10.0.0.8", port: 9100, data: Buffer.from([27, 64, 65]).toString("base64") });
-	});
-	it("explains a missing key, an unreachable service and the service's own message", async () => {
-		const { sendToPrinter: send } = await real();
-		await expect(send(printer, new Uint8Array([1]), { url: settings.url, key: "" })).rejects.toThrow(/Set up the print service/);
-		vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
-		await expect(send(printer, new Uint8Array([1]), settings)).rejects.toThrow(/could not be reached/);
-		vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 502, json: async () => ({ ok: false, error: "The printer at 10.0.0.8:9100 could not be reached." }) })));
-		await expect(send(printer, new Uint8Array([1]), settings)).rejects.toThrow(/10\.0\.0\.8:9100/);
-	});
-	it("never sends the key outside this computer or the shop network", async () => {
-		const { sendToPrinter: send, serviceUrlError } = await real();
-		for (const url of ["http://127.0.0.1:9321", "http://localhost:9321", "http://192.168.1.10:9321", "http://10.1.2.3:9000", "http://172.20.0.4:9321", "http://shop-pc.local:9321"]) expect(serviceUrlError(url)).toBe("");
-		const fetch = vi.fn();
-		vi.stubGlobal("fetch", fetch);
-		for (const url of ["http://example.com:9321", "http://8.8.8.8:9321", "https://192.168.1.10:9321", "http://192.168.1.10", "http://192.168.1.10:9321/x", ""]) {
-			expect(serviceUrlError(url)).not.toBe("");
-			await expect(send(printer, new Uint8Array([1]), { url, key: "k" })).rejects.toThrow();
+	it("sends the whole job in order, in parts the form accepts", async () => {
+		const { printUrls, PART_BYTES } = await real();
+		const urls = printUrls("192.168.1.17", job);
+		expect(urls).toHaveLength(Math.ceil(job.length / PART_BYTES));
+		for (const url of urls) {
+			const q = new URL(url);
+			expect(q.origin + q.pathname).toBe("http://192.168.1.17/prt_test.htm");
+			expect(q.searchParams.get("hex_mode")).toBe("on");
+			expect(q.searchParams.get("Send")).toBe(" Print Test ");
+			expect(q.searchParams.get("content").length).toBeLessThanOrEqual(1024);
 		}
-		expect(fetch).not.toHaveBeenCalled();
+		expect(urls.flatMap(bytesOf)).toEqual([...job]);
+	});
+	it("asks without reading the answer, one part at a time, and one job at a time per printer", async () => {
+		const { sendToPrinter: send } = await real();
+		const seen = [];
+		let open = 0;
+		vi.stubGlobal("fetch", vi.fn(async (url, init) => {
+			expect(++open).toBe(1);
+			expect(init).toMatchObject({ mode: "no-cors", cache: "no-store", targetAddressSpace: "local" });
+			await new Promise((r) => setTimeout(r, 1));
+			seen.push(...bytesOf(url));
+			open -= 1;
+		}));
+		const second = Uint8Array.from({ length: 400 }, () => 7);
+		await Promise.all([send({ host: "192.168.1.17" }, job), send({ host: "192.168.1.17" }, second)]);
+		expect(seen).toEqual([...job, ...second]);
+	});
+	it("says when the printer cannot be reached or stops part way, and carries on with the next job", async () => {
+		const { sendToPrinter: send } = await real();
+		const fetch = vi.fn(async () => Promise.reject(new TypeError("Failed to fetch")));
+		vi.stubGlobal("fetch", fetch);
+		await expect(send({ host: "192.168.1.9" }, job)).rejects.toThrow(/could not be reached[\s\S]*Allow/);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		fetch.mockResolvedValueOnce({}).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+		await expect(send({ host: "192.168.1.9" }, job)).rejects.toThrow(/part way/);
+		fetch.mockResolvedValue({});
+		await expect(send({ host: "192.168.1.9" }, job)).resolves.toBeUndefined();
 	});
 });
