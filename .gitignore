@@ -434,5 +434,5 @@ FodyWeavers.xsd
 .DS_Store
 *.DS_Store
 
-# the print service writes its key beside itself
+# key written by the former print service; never commit it
 print-service/ceylonry-print.config.json

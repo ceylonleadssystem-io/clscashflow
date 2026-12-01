@@ -7,11 +7,10 @@
 import { useMemo, useState } from "react";
 import { DetailDrawer, EmptyState, StatusBadge } from "../../components/settings/kit/entities";
 import { NumberRow, PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
-import { DEFAULT_PRINTER_PORT, DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, isNetworkKind, networkError, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
+import { DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, isNetworkKind, networkError, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
 import { kitchenStations } from "../../domain/kitchenStations";
 import { chooseKitchenPrinter, usbSupported } from "../../services/printing/kitchenPrinters";
 import { receiptPrinter } from "../../services/printing/receiptPrinter";
-import { PrintServiceCard } from "../../components/settings/PrintServiceCard";
 import { useData } from "../../store/DataProvider";
 import { useFeature } from "../../store/FeatureProvider";
 import { usePos } from "../../store/PosProvider";
@@ -57,8 +56,7 @@ export function Printers() {
 	const error = edit && !isLabel ? printerError({ ...edit, receiptCopies: edit.role === "receipt" ? Number(edit.receiptCopies) : 1 }, siblings, stations) : "";
 	const close = () => (setEdit(null), setTouched(false));
 	const patch = (next) => setEdit((x) => ({ ...x, ...next }));
-	const setConn = (kind) => patch({ connection: isNetworkKind(kind) ? { kind, host: edit.connection.host || "", port: edit.connection.port || DEFAULT_PRINTER_PORT } : { kind } });
-	const setAddress = (next) => patch({ connection: { ...edit.connection, ...next } });
+	const setConn = (kind) => patch({ connection: isNetworkKind(kind) ? { kind, host: edit.connection.host || "" } : { kind } });
 	const open = (p) => setEdit({ ...p, isNew: false });
 	// Add device: the form starts on a type and shows that type's options. A device has one receipt printer, so choosing it opens that one.
 	const blank = (role) => {
@@ -229,7 +227,6 @@ export function Printers() {
 						</div>
 					</div>
 				)}
-				{mine && <PrintServiceCard />}
 				{gaps.length > 0 && (
 					<SectionCard title="Stations without a printer" description="Tickets for these stations stay in the Order Queue because no printer serves them.">
 						<ul className="sk-list">
@@ -294,13 +291,17 @@ export function Printers() {
 						<SelectRow id="printer-connection" label="Connection" value={conn.kind} options={connections} onChange={setConn} />
 						{isNetworkKind(conn.kind) && (
 							<>
-								<TextRow id="printer-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={conn.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => setAddress({ host: host.trim() })} error={touched && addressWrong.startsWith("Enter the printer") ? addressWrong : ""} />
-								<NumberRow id="printer-port" label="Port" help="Usually 9100." value={conn.port ?? DEFAULT_PRINTER_PORT} min={1} max={65535} onChange={(port) => setAddress({ port })} error={touched && addressWrong.startsWith("Enter a port") ? addressWrong : ""} />
+								<TextRow id="printer-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={conn.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => patch({ connection: { ...conn, host: host.trim() } })} error={touched ? addressWrong : ""} />
 								<p className="muted" id="network-note">
-									{conn.kind === "wifi"
-										? "Connect the Xprinter to the shop Wi-Fi, give it a fixed address, and type the address from its self-test page."
-										: "Plug the Xprinter into the router with a network cable, give it a fixed address, and type the address from its self-test page."}{" "}
-									It prints through the Ceylonry Print Service, set up under Print service on this device. Not available on iPad or iPhone: use the System print dialog there.
+									{conn.kind === "wifi" ? "Connect the Xprinter to the shop Wi-Fi" : "Plug the Xprinter into the router with a network cable"} and give it a fixed address. The POS prints straight to it, with nothing to install; receipts are text only, without the logo and QR picture. Press Test print, and choose Allow if the browser asks about devices on your local network. Use Chrome or Edge; on iPad and iPhone choose the System print dialog.
+									{!addressWrong && (
+										<>
+											{" "}
+											<a href={"http://" + conn.host + "/"} target="_blank" rel="noreferrer">
+												Open the printer's page
+											</a>
+										</>
+									)}
 								</p>
 							</>
 						)}

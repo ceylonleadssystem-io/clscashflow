@@ -25,24 +25,21 @@ export const KITCHEN_CONNECTIONS = [
 	{ value: "wifi", label: "Xprinter Wireless (Wi-Fi)" },
 	{ value: "ethernet", label: "Xprinter Ethernet (LAN)" },
 ];
-/** The port network receipt printers listen on unless their manual says otherwise. */
-export const DEFAULT_PRINTER_PORT = 9100;
-/** A Wi-Fi or Ethernet printer, reached by its address through the Ceylonry Print Service (services/printing/printService.js). */
+/** A Wi-Fi or Ethernet printer, printed through its own web page (services/printing/networkPrinter.js). */
 export const isNetworkKind = (kind) => kind === "wifi" || kind === "ethernet";
 /** A connection the POS sends the printer commands to itself, without the print dialog. */
 export const isDirectKind = (kind) => kind === "usb" || isNetworkKind(kind);
 
-const HOST_PART = "[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?";
-const HOST = new RegExp(`^${HOST_PART}(\\.${HOST_PART})*$`);
-
-/** Message for a network printer address that cannot be used ("" when fine). */
-export function networkError({ host, port } = {}) {
-	const address = String(host ?? "").trim();
-	const dotted = /^[\d.]+$/.test(address);
-	const ip = /^(\d{1,3}\.){3}\d{1,3}$/.test(address) && address.split(".").every((n) => Number(n) <= 255);
-	if (!address || address.length > 253 || (dotted ? !ip : !HOST.test(address))) return "Enter the printer's IP address, for example 192.168.1.50.";
-	const n = String(port ?? "").trim() === "" ? DEFAULT_PRINTER_PORT : Number(port);
-	return Number.isInteger(n) && n >= 1 && n <= 65535 ? "" : "Enter a port from 1 to 65535 (usually 9100).";
+/**
+ * Message for a network printer address that cannot be used ("" when fine). Only an address on the shop network (or a .local name):
+ * browsers let the website reach those, and receipts must never be sent anywhere else.
+ */
+export function networkError({ host } = {}) {
+	const address = String(host ?? "").trim().toLowerCase();
+	const p = address.split(".").map(Number);
+	const ip = /^(\d{1,3}\.){3}\d{1,3}$/.test(address) && p.every((n) => n <= 255);
+	const shop = ip && (p[0] === 10 || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) || (p[0] === 169 && p[1] === 254));
+	return shop || /^[a-z0-9-]{1,63}\.local$/.test(address) ? "" : "Enter the printer's IP address on your network, for example 192.168.1.50.";
 }
 
 export const MAX_COPIES = 5;
@@ -127,7 +124,7 @@ function connection(role, c = {}) {
 	if (kind === "usb") return stationPrinter({ printer: { kind, usb: c.usb } });
 	if (!isNetworkKind(kind)) return { kind };
 	// an address that cannot be used is kept as typed (cut to size) so the form can show what is wrong
-	return { kind, host: String(c.host ?? "").trim().slice(0, 253), port: String(c.port ?? "").trim() === "" ? DEFAULT_PRINTER_PORT : Number(c.port) || 0 };
+	return { kind, host: String(c.host ?? "").trim().slice(0, 253) };
 }
 
 /** A printer as stored: known fields only, values kept inside their limits. */
@@ -203,11 +200,11 @@ export function copyPrinters(printers, toDeviceId, newId) {
 }
 
 // ---------------------------------------------------------------------------------------- printing ----
-/** How receipts print on this device: { kind: "default" | "system" | "usb" | "wifi" | "ethernet", usb?, host?, port?, copies, print }. "default" = the Receipt Printing settings. */
+/** How receipts print on this device: { kind: "default" | "system" | "usb" | "wifi" | "ethernet", usb?, host?, copies, print }. "default" = the Receipt Printing settings. */
 export function receiptPlan(settings, deviceId) {
 	const p = printersOf(settings, deviceId)[0];
 	const { kind, usb, host, port } = p.connection;
-	return { kind, usb, ...(isNetworkKind(kind) ? { host, port } : {}), copies: p.receiptCopies, print: p.printFromThisDevice };
+	return { kind, usb, ...(isNetworkKind(kind) ? { host } : {}), copies: p.receiptCopies, print: p.printFromThisDevice };
 }
 
 const asStation = (p, station) => ({ ...station, type: "printer", printer: p.connection });
@@ -254,6 +251,6 @@ export function connectionLabel(p) {
 	const c = p.connection;
 	if (c.kind === "usb") return c.usb?.productName || "USB printer";
 	if (c.kind === "system") return "System print dialog";
-	if (isNetworkKind(c.kind)) return (c.kind === "wifi" ? "Xprinter Wireless " : "Xprinter Ethernet ") + c.host + ":" + c.port;
+	if (isNetworkKind(c.kind)) return (c.kind === "wifi" ? "Xprinter Wireless " : "Xprinter Ethernet ") + c.host;
 	return p.role === "receipt" ? "As set in Receipt Printing" : "Not connected";
 }

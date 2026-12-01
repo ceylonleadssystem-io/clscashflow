@@ -6,7 +6,7 @@
 import { claimUsbOutput, transferChunks } from "./usb";
 import { receiptPrinter } from "./receiptPrinter";
 import { kotEscPos, kotHtml } from "./documents";
-import { sendToPrinter } from "./printService";
+import { sendToPrinter } from "./networkPrinter";
 import { isNetworkKind } from "../../domain/devices";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
 import { createLogger } from "../../utils/logger";
@@ -42,7 +42,7 @@ async function endpointFor(saved) {
 /** Prints one kitchen ticket on the station's USB or network printer. Throws an Error with a message for the staff. */
 export async function printKitchenTicket(station, ticket) {
 	if (isNetworkKind(station.printer?.kind)) {
-		if (localPrintPreview()) return void showPrintPreview({ title: `Kitchen ticket for ${station.name} (network printer ${station.printer.host}:${station.printer.port})`, html: kotHtml(ticket, { station: station.name, autoPrint: false }) });
+		if (localPrintPreview()) return void showPrintPreview({ title: `Kitchen ticket for ${station.name} (network printer ${station.printer.host})`, html: kotHtml(ticket, { station: station.name, autoPrint: false }) });
 		await sendToPrinter(station.printer, kotEscPos(ticket));
 		return void log.info("kitchen ticket printed on network printer", { station: station.name, order: ticket.orderNumber });
 	}
