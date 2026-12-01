@@ -10,7 +10,7 @@ import { cleanStations, kitchenStations } from "../../domain/kitchenStations";
 import { cleanTax, cleanTaxRules, taxError, taxUses } from "../../domain/taxes";
 import { businessTypeLocked } from "../../domain/businessType";
 import { PAGES as MENU_PAGES, PAGE_KEYS as MENU_KEYS, SALES_DEFAULTS, assignItems, cleanGlobalModifier, cleanItemSetting, cleanLimit, cleanMenu, cleanPrefixes, globalModifierError, itemSettingBlank, limitBlank, limitError, cleanSalesCategory, draftChanges, menuError, nextDrafts, salesCategoryError, workingOf } from "../../domain/menuAdmin";
-import { copyPrinters, deviceNameError, devicesOf, normalizePrinter, printerError, printersOf, receiptPrinterId, cleanSeries, seriesError } from "../../domain/devices";
+import { copyPrinters, deviceNameError, devicesOf, normalizePrinter, printerError, printersOf, receiptPrinterId, cleanSeries, seriesError, withReceiptLetters } from "../../domain/devices";
 import { ROLE_JOBS, PERMISSION_KEYS, accessFromKeys, accessOf, jobError, jobsOf } from "../../domain/access";
 import { MAIN_FLOOR, floorLayout, floorLayoutKey, floorsFor, floorsKey } from "../../domain/tables";
 import { discountSetup, reasonErrors } from "../../domain/discounts";
@@ -425,8 +425,22 @@ export async function registerDevice(ctx) {
 	const all = devicesOf(settings);
 	if (!deviceId || all.some((x) => x.id === deviceId)) return false;
 	const device = { id: deviceId, name: "Register " + (all.length + 1), kind: "register", locationId: locationId && locationId !== "all" ? locationId : "" };
-	await patchSettings(ctx, { posDevices: [...(Array.isArray(settings.posDevices) ? settings.posDevices : []), device] });
+	await patchSettings(ctx, { posDevices: withReceiptLetters([...(Array.isArray(settings.posDevices) ? settings.posDevices : []), device]) });
 	log.info("device registered", { device: device.name });
+	return true;
+}
+
+/**
+ * Gives devices that need one a default receipt letter (see withReceiptLetters). Waits until this device is in the list, so it never
+ * writes a list that is missing the device being registered. Returns true when letters were saved.
+ */
+export async function assignDeviceLetters(ctx) {
+	const devices = ctx.data().settings.posDevices;
+	if (!Array.isArray(devices) || !devices.some((d) => d.id === ctx.session().deviceId)) return false;
+	const next = withReceiptLetters(devices);
+	if (next === devices) return false;
+	await patchSettings(ctx, { posDevices: next });
+	log.info("receipt letters assigned", { letters: next.map((d) => d.series || "-").join(",") });
 	return true;
 }
 

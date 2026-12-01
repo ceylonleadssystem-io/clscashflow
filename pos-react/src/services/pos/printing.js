@@ -14,7 +14,7 @@ import { KDS_DESTINATION } from "../../KDS/kds";
 import { kdsLink } from "../../KDS/link";
 import { kitchenMode, newId, stamp } from "./common";
 import { kitchenStations, routeKitchenLines } from "../../domain/kitchenStations";
-import { isDirectKind, isNetworkKind, receiptPlan, ticketPlan } from "../../domain/devices";
+import { isDirectKind, isNetworkKind, receiptPlan, receiptSetupHint, ticketPlan } from "../../domain/devices";
 import { prepName } from "../../domain/menuAdmin";
 
 const log = createLogger("printing");
@@ -65,7 +65,7 @@ export async function printReceipt(ctx, sale, plan) {
 			console.error("Direct USB receipt print failed", error);
 			log.error("receipt print failed", error, { receipt: sale.receipt, method: "usb-direct" });
 			await ctx.ui.alert(
-				"Receipt was not printed. " + (error.message || "Reconnect the USB receipt printer and try again.") + " The POS will not open Save as PDF.",
+				"Receipt was not printed. " + (error.message || "Reconnect the USB receipt printer and try again.") + " The POS will not open Save as PDF." + (plan ? "" : receiptSetupHint(d.settings, ctx.session().deviceId)),
 			);
 			return false;
 		}

@@ -199,6 +199,11 @@ export function PosProvider({ children }) {
 			svc.settings.seedRoleJobs().catch((e) => log.warn("seeding jobs failed", e)); // one job per role, the first time
 		}
 	}, [currentUser?.id, data.ready, support, assist, svc]); // eslint-disable-line react-hooks/exhaustive-deps
+	// receipt letters: every device but one gets its own number series, also devices added before letters existed or synced from elsewhere
+	const deviceLetters = JSON.stringify((settings.posDevices || []).map((x) => [x.id, x.series || ""]));
+	useEffect(() => {
+		if (currentUser && data.ready && !support && !assist) svc.settings.assignDeviceLetters().catch((e) => log.warn("receipt letters not assigned", e));
+	}, [currentUser?.id, data.ready, support, assist, svc, deviceLetters]); // eslint-disable-line react-hooks/exhaustive-deps
 	// one link per Kitchen Display station, each paired with its own kitchen screen
 	const kdsIds = kdsOn ? kitchenStations(settings, true).filter((st) => st.type === "kds").map((st) => st.id).join("|") : "";
 	// the pairings are business settings, so every register connects to every paired screen

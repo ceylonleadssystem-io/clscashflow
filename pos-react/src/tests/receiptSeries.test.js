@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addProduct, createHarness, line, noDiscount } from "./harness";
 import { formatOrderNumber, isSequential, migrateOrderNumbers, nextSequence, orderSequenceFrom, parseOrderNumber } from "../domain/orders";
-import { devicesOf, seriesError, seriesFor } from "../domain/devices";
+import { devicesOf, seriesError, seriesFor, withReceiptLetters } from "../domain/devices";
 import { mergePayload } from "../services/sync/merge";
 
 const sale = (receipt) => ({ id: receipt, receipt, orderNumber: receipt });
@@ -93,5 +93,44 @@ describe("receipt numbers per register", () => {
 		const empty = { settings: {}, categories: [] };
 		const after = mergePayload({ ...empty, sales: [], deletedIds: { sales: [a.id], saleReceipts: [a.receipt] } }, { ...empty, sales: [b], deletedIds: {} });
 		expect(after.sales.map((s) => s.receipt)).toEqual([b.receipt]);
+	});
+});
+
+describe("default receipt letters", () => {
+	const device = (id, series) => ({ id, name: "Register " + id, kind: "register", ...(series === undefined ? {} : { series }) });
+	const letters = (list) => list.map((d) => d.series || "");
+
+	it("leaves the first device plain and letters the others from B", () => {
+		const four = [device("1"), device("2"), device("3"), device("4")];
+		expect(letters(withReceiptLetters(four))).toEqual(["", "B", "C", "D"]);
+		expect(letters(withReceiptLetters(four))).toEqual(letters(withReceiptLetters(four))); // two devices working it out agree
+	});
+	it("keeps letters the owner chose and fills the gaps", () => {
+		expect(letters(withReceiptLetters([device("1", "B"), device("2"), device("3"), device("4", "D")]))).toEqual(["B", "", "C", "D"]);
+		expect(letters(withReceiptLetters([device("1", "C"), device("2", "C"), device("3", "C")]))).toEqual(["C", "", "B"]);
+	});
+	it("changes nothing when every device is already apart", () => {
+		for (const list of [[], [device("1")], [device("1"), device("2", "B")], [device("1", "X"), device("2", "Y")]]) expect(withReceiptLetters(list)).toBe(list);
+	});
+	it("goes on to two letters after Z", () => {
+		const many = withReceiptLetters(Array.from({ length: 29 }, (_, i) => device(String(i + 1))));
+		expect(letters(many).slice(25)).toEqual(["Z", "AA", "AB", "AC"]);
+		expect(new Set(letters(many)).size).toBe(29);
+	});
+	it("letters a new device as it registers, and older devices on the next look", async () => {
+		const h = await createHarness({ settings: { posDevices: [device("a"), device("b")] } });
+		expect(await h.svc.settings.assignDeviceLetters()).toBe(false); // waits until this device is in the list
+		await h.svc.settings.registerDevice();
+		expect(letters(h.data().settings.posDevices)).toEqual(["", "B", "C"]);
+		expect(seriesFor(h.data().settings, "dev1")).toBe("C");
+		expect(await h.svc.settings.assignDeviceLetters()).toBe(false);
+		await h.svc.settings.saveDevice({ id: "b", name: "Register b", kind: "register", series: "" });
+		expect(await h.svc.settings.assignDeviceLetters()).toBe(true);
+		expect(letters(h.data().settings.posDevices)).toEqual(["", "B", "C"]);
+	});
+	it("keeps a single register on plain numbers", async () => {
+		const h = await createHarness();
+		await h.svc.settings.registerDevice();
+		expect(seriesFor(h.data().settings, "dev1")).toBe("");
 	});
 });

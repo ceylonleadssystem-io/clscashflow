@@ -37,8 +37,8 @@ export function Printers() {
 	const labelOn = useFeature("hardware.labelPrinter");
 	const scannerOn = useFeature("hardware.barcodeScanner");
 	const stations = useMemo(() => kitchenStations(settings, kdsOn).filter((s) => s.type === "printer"), [settings, kdsOn]);
-	const devices = devicesOf(settings, locationId);
-	const unlettered = devicesOf(settings).filter((x) => !x.series); // receipt numbers are shared across the business, so every location counts
+	// the device in use is always listed, also when it was first used at another location: otherwise another device is picked without notice
+	const devices = devicesOf(settings).filter((x) => x.id === deviceId || devicesOf(settings, locationId).some((y) => y.id === x.id));
 	const [picked, setPicked] = useState("");
 	const [edit, setEdit] = useState(null);
 	const [touched, setTouched] = useState(false);
@@ -117,11 +117,6 @@ export function Printers() {
 
 			<section className="sk-block" aria-labelledby="dm-hardware">
 				<h2 className="sk-block-title" id="dm-hardware">2. Register printer configuration</h2>
-				{unlettered.length > 1 && (
-					<p className="sk-error" role="alert" id="series-warning">
-						{unlettered.length} devices have no receipt letter ({unlettered.map((x) => x.name).join(", ")}), so they can give two sales the same number. Set a letter on all of them except one.
-					</p>
-				)}
 				{!devices.length ? (
 					<SectionCard>
 						<EmptyState title="No devices yet">A register appears here the first time someone signs in to the POS on it.</EmptyState>
@@ -267,6 +262,11 @@ export function Printers() {
 				}
 			>
 				{edit?.adding && <SelectRow id="device-hardware" label="Device type" value={edit.role} options={HARDWARE.filter((h) => h.value !== "label" || labelOn)} onChange={startAdd} />}
+				{edit && !isLabel && !mine && (
+					<p className="sk-error" role="note" id="other-device-note">
+						You are setting up {current?.name}, which is not the device you are using. Receipts and tickets printed from this device will not use it.
+					</p>
+				)}
 				{isLabel && (mine ? <HardwarePanel parts={["label"]} /> : <p className="muted">A label printer is set up on the device itself. Open the POS on {current?.name}.</p>)}
 				{edit?.role === "kitchen" && !stations.length && <p className="muted">Kitchen printers serve a station. Add a kitchen printer station on the Stations page first.</p>}
 				{edit && !isLabel && !(edit.role === "kitchen" && !stations.length) && (
@@ -349,8 +349,7 @@ export function Printers() {
 					<>
 						<TextRow id="device-name" label="Name" help="For example Front counter or Patio order pad." value={renaming.name} max={40} autoFocus onChange={(name) => setRenaming((x) => ({ ...x, name }))} />
 						<SelectRow id="device-kind" label="Type" value={renaming.kind} options={DEVICE_KINDS} onChange={(kind) => setRenaming((x) => ({ ...x, kind }))} />
-						<TextRow id="device-series" label="Receipt letter" help="For example ORD-B-0125. Leave only one device empty." value={renaming.series} max={2} onChange={(v) => setRenaming((x) => ({ ...x, series: v.toUpperCase().replace(/[^A-Z]/g, "") }))} error={seriesError(settings, renaming)} />
-						<p className="muted">Before you set a letter, reload the POS on every device so that all of them run the latest version.</p>
+						<TextRow id="device-series" label="Receipt letter" help="Set automatically, for example ORD-B-0125. Only one device has no letter." value={renaming.series} max={2} onChange={(v) => setRenaming((x) => ({ ...x, series: v.toUpperCase().replace(/[^A-Z]/g, "") }))} error={seriesError(settings, renaming)} />
 					</>
 				)}
 			</DetailDrawer>

@@ -70,6 +70,40 @@ export function devicesOf(settings = {}, locationId = "") {
 /** The receipt letter of a device ("" when it has none). */
 export const seriesFor = (settings, deviceId) => devicesOf(settings).find((d) => d.id === deviceId)?.series || "";
 
+/** 1 = B, 2 = C ... 25 = Z, then AA, AB ... (A is left for the owner: it reads like "the first register", which keeps plain numbers). */
+const letterAt = (n) => (n < 26 ? String.fromCharCode(65 + n) : String.fromCharCode(64 + Math.floor(n / 26)) + String.fromCharCode(65 + (n % 26)));
+
+/**
+ * The saved devices with default receipt letters, so no two share a number series: letters already chosen are kept (the first holder
+ * of a repeated one), one device stays without a letter (the first, in the order they were added) and the others get the next free
+ * letter. The same list always gives the same result. Returns `devices` itself when nothing needs a letter.
+ */
+export function withReceiptLetters(devices) {
+	const real = (d) => d && d.id && text(d.name);
+	const holder = new Map(); // letter -> id of the device that keeps it
+	for (const d of list(devices).filter(real)) {
+		const letter = cleanSeries(d.series);
+		if (SERIES.test(letter) && !holder.has(letter)) holder.set(letter, d.id);
+	}
+	let plain = false;
+	let n = 1;
+	let changed = false;
+	const next = list(devices).map((d) => {
+		if (!real(d) || holder.get(cleanSeries(d.series)) === d.id) return d;
+		if (!plain) {
+			plain = true;
+			if (!d.series) return d;
+			changed = true;
+			return { ...d, series: "" };
+		}
+		while (holder.has(letterAt(n))) n++;
+		holder.set(letterAt(n), d.id);
+		changed = true;
+		return { ...d, series: letterAt(n) };
+	});
+	return changed ? next : devices;
+}
+
 /** Message for a receipt letter that cannot be used ("" when fine; no letter is allowed). */
 export function seriesError(settings, { id, series }) {
 	const letter = cleanSeries(series);
@@ -197,6 +231,22 @@ export function ticketPlan(settings, deviceId, station) {
 export function stationsWithoutPrinter(settings, stations = []) {
 	const served = new Set(list(settings.devicePrinters).filter((p) => p && p.role === "kitchen" && normalizePrinter(p).connection.kind !== "none").map((p) => p.stationId));
 	return stations.filter((s) => s.type === "printer" && (s.printer?.kind || "none") === "none" && !served.has(s.id));
+}
+
+/**
+ * What to tell staff when a receipt fell back to USB because this device has no setup of its own ("" when it has one): which device
+ * they are on, where a network printer is set, and where to change it.
+ */
+export function receiptSetupHint(settings, deviceId) {
+	if (receiptPlan(settings, deviceId).kind !== "default") return "";
+	const devices = devicesOf(settings);
+	const me = devices.find((d) => d.id === deviceId)?.name || "this device";
+	const others = devices.filter((d) => d.id !== deviceId && isNetworkKind(receiptPlan(settings, d.id).kind)).map((d) => d.name);
+	return (
+		`\n\nThis device (${me}) is not set to print on a network printer` +
+		(others.length ? `: a network receipt printer is set on ${others.join(", ")} only.` : ".") +
+		` To use one here, open Settings > Device Manager > Printers, choose ${me}, edit Receipt printer, pick Xprinter Wireless or Ethernet, enter the address and press Save.`
+	);
 }
 
 /** One line saying how a printer is connected. */

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../services/printing/printService", async (orig) => ({ ...(await orig()), sendToPrinter: vi.fn(async () => {}) }));
 import { sendToPrinter } from "../services/printing/printService";
 import { addProduct, createHarness, line, noDiscount } from "./harness";
-import { KITCHEN_CONNECTIONS, RECEIPT_CONNECTIONS, connectionLabel, copyPrinters, networkError, normalizePrinter, printerError, receiptPlan, receiptPrinterId, ticketPlan } from "../domain/devices";
+import { KITCHEN_CONNECTIONS, RECEIPT_CONNECTIONS, connectionLabel, copyPrinters, networkError, normalizePrinter, printerError, receiptPlan, receiptPrinterId, receiptSetupHint, ticketPlan } from "../domain/devices";
 
 const net = (kind = "ethernet", extra = {}) => ({ kind, host: "192.168.1.50", port: 9100, ...extra });
 const receipt = (connection) => ({ id: receiptPrinterId("dev1"), deviceId: "dev1", role: "receipt", connection, receiptCopies: 2 });
@@ -64,6 +64,23 @@ describe("printing to a network printer", () => {
 		expect(await h.svc.printing.printReceipt({ receipt: "ORD-0001", lines: [], total: 0 })).toBe(false);
 		expect(h.lastAlert()).toMatch(/Receipt was not printed.*could not be reached/);
 		sendToPrinter.mockResolvedValue();
+	});
+});
+
+describe("a network printer set on another device", () => {
+	const settings = {
+		printerType: "usb-direct",
+		posDevices: [{ id: "other", name: "Register 1" }, { id: "dev1", name: "Register 2" }],
+		devicePrinters: [{ id: "rcpt-other", deviceId: "other", role: "receipt", connection: { kind: "ethernet", host: "192.168.1.17", port: 9100 } }],
+	};
+	it("says which device is printing and where the network printer is set", async () => {
+		const h = await createHarness({ settings });
+		expect(await h.svc.printing.printReceipt({ receipt: "ORD-0001", lines: [], total: 0 })).toBe(false);
+		expect(h.lastAlert()).toMatch(/USB printer is not connected[\s\S]*This device \(Register 2\)[\s\S]*set on Register 1 only[\s\S]*choose Register 2/);
+	});
+	it("adds nothing once the device has its own setup", () => {
+		expect(receiptSetupHint(settings, "other")).toBe("");
+		expect(receiptSetupHint({ ...settings, devicePrinters: [] }, "dev1")).not.toMatch(/set on/);
 	});
 });
 
