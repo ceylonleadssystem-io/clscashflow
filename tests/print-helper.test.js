@@ -102,3 +102,30 @@ test('the POS download links name the files and release the build workflow publi
     .concat(['arm64', 'x64'].map((a) => build.mac.artifactName.replace('${arch}', a).replace('${ext}', 'dmg')));
   assert.deepEqual(names, expected);
 });
+
+test('when the Mac blocks the shop network the job goes through the system print queue; other failures are not retried', async () => {
+  const blocked = Object.assign(new Error('The printer at 10.0.0.5 could not be reached (EHOSTUNREACH).'), {});
+  const refused = new Error('The printer at 10.0.0.5 could not be reached (ECONNREFUSED).');
+  const via = [];
+  const bytes = Buffer.from([27, 64, 1, 2, 3]);
+  const post = (port) => call(port, '/print', { method: 'POST', body: { host: '10.0.0.5', bytes: bytes.toString('base64') } });
+
+  const a = await start(1, { send: async () => { throw blocked; }, fallback: async (host, b) => { via.push([host, b]); } });
+  assert.equal((await post(a.port)).status, 200);
+  assert.deepEqual(via, [['10.0.0.5', bytes]]);
+  assert.equal(a.jobs[0].ok, true);
+  a.real.close();
+
+  via.length = 0;
+  const b = await start(1, { send: async () => { throw refused; }, fallback: async (host, x) => { via.push(host); } });
+  const res = await post(b.port);
+  assert.equal(res.status, 502);
+  assert.deepEqual(via, [], 'a printer that is off or refusing is not retried through the system');
+  b.real.close();
+
+  const c = await start(1, { send: async () => { throw blocked; }, fallback: async () => { throw new Error('no queue'); } });
+  const both = await post(c.port);
+  assert.equal(both.status, 502);
+  assert.match((await both.json()).error, /EHOSTUNREACH.*Mac print system could not print either: no queue/);
+  c.real.close();
+});

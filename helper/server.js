@@ -11,6 +11,7 @@
  */
 const http = require("node:http");
 const net = require("node:net");
+const { execFile, spawn } = require("node:child_process");
 
 const PORT = 9199;
 const PRINTER_PORT = 9100;
@@ -67,9 +68,32 @@ function writeToPrinter(host, bytes, { port = PRINTER_PORT, timeout = 20000 } = 
 	});
 }
 
+/**
+ * Mac fallback. macOS 15 and later can block an app opened from the Dock from the shop network without ever asking, so a direct
+ * connection fails (EHOSTUNREACH). The Mac's own print system is not blocked: the bytes go to a print queue for the printer (made once,
+ * no password needed for an administrator) and its background service sends them on, unchanged ("lp -o raw").
+ */
+function printViaSystem(host, bytes, { printerPort = PRINTER_PORT } = {}) {
+	const queue = "Ceylonry_" + host.replace(/[^A-Za-z0-9]/g, "_");
+	const run = (cmd, args) => new Promise((resolve, reject) => execFile(cmd, args, (error, out, err) => (error ? reject(new Error((err || error.message).trim())) : resolve(out))));
+	return run("lpstat", ["-p", queue])
+		.catch(() => run("lpadmin", ["-p", queue, "-E", "-v", `socket://${host}:${printerPort}`, "-m", "drv:///sample.drv/generic.ppd", "-D", `Ceylonry receipt printer ${host}`]))
+		.then(
+			() =>
+				new Promise((resolve, reject) => {
+					const lp = spawn("lp", ["-d", queue, "-o", "raw"]);
+					let err = "";
+					lp.stderr.on("data", (d) => (err += d));
+					lp.on("error", reject);
+					lp.on("close", (code) => (code === 0 ? resolve() : reject(new Error(err.trim() || "lp exited with " + code))));
+					lp.stdin.end(bytes);
+				}),
+		);
+}
+
 const queues = new Map(); // one job at a time per printer, so two receipts never mix
 
-function createHelper({ port = PORT, printerPort = PRINTER_PORT, origins = [], version = "0", onJob = () => {}, isPrinterAddress = shopAddress } = {}) {
+function createHelper({ port = PORT, printerPort = PRINTER_PORT, origins = [], version = "0", onJob = () => {}, isPrinterAddress = shopAddress, fallback = process.platform === "darwin" ? printViaSystem : null, send = writeToPrinter } = {}) {
 	const listenHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
 	const reply = (res, status, body, origin) => {
 		const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
@@ -105,7 +129,15 @@ function createHelper({ port = PORT, printerPort = PRINTER_PORT, origins = [], v
 			if (!isPrinterAddress(job.host)) return reply(res, 400, { error: "The printer address must be on your shop network, for example 192.168.1.50." }, origin);
 			if (!bytes || !bytes.length || bytes.length > MAX_BYTES) return reply(res, 400, { error: "There was nothing to print, or it was too large." }, origin);
 			const host = job.host.trim();
-			const run = (queues.get(host) || Promise.resolve()).catch(() => {}).then(() => writeToPrinter(host, bytes, { port: printerPort }));
+			const run = (queues.get(host) || Promise.resolve()).catch(() => {}).then(() =>
+				send(host, bytes, { port: printerPort }).catch((error) => {
+					// only when the shop network itself was off limits; a printer that is off or refusing is reported as it is
+					if (!fallback || !/EHOSTUNREACH|EPERM|ENETUNREACH/.test(error.message)) throw error;
+					return fallback(host, bytes, { printerPort }).catch((again) => {
+						throw new Error(error.message + " The Mac print system could not print either: " + again.message);
+					});
+				}),
+			);
 			queues.set(host, run);
 			try {
 				await run;
@@ -120,4 +152,4 @@ function createHelper({ port = PORT, printerPort = PRINTER_PORT, origins = [], v
 	return server;
 }
 
-module.exports = { PORT, PRINTER_PORT, NAME, allowedOrigin, shopAddress, writeToPrinter, createHelper };
+module.exports = { PORT, PRINTER_PORT, NAME, allowedOrigin, shopAddress, writeToPrinter, printViaSystem, createHelper };
