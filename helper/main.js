@@ -1,5 +1,6 @@
 /** The Ceylonry print helper: a tray icon (Windows notification area, Mac menu bar) that runs the local print service in server.js. */
 const { app, Menu, Tray, nativeImage } = require("electron");
+const fs = require("node:fs");
 const path = require("node:path");
 const { PORT, createHelper } = require("./server");
 
@@ -20,6 +21,14 @@ else {
 			menu();
 		},
 	});
+
+	// the first run turns "start when I sign in" on; after that it stays as the person set it in the menu
+	const startAtLoginOnce = () => {
+		const marker = path.join(app.getPath("userData"), "login-item-set");
+		if (!app.isPackaged || fs.existsSync(marker)) return;
+		app.setLoginItemSettings({ openAtLogin: true });
+		fs.writeFileSync(marker, "1");
+	};
 
 	const menu = () => {
 		if (!tray) return;
@@ -46,9 +55,9 @@ else {
 	});
 
 	app.whenReady().then(() => {
-		tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "assets", "trayTemplate.png")));
+		tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "assets", "tray.png")));
 		menu();
-		if (app.isPackaged && !app.getLoginItemSettings().wasOpenedAtLogin) app.setLoginItemSettings({ openAtLogin: true });
+		startAtLoginOnce();
 		server.listen(PORT, "127.0.0.1");
 	});
 	app.on("window-all-closed", () => {}); // there is no window; the tray keeps the app alive
