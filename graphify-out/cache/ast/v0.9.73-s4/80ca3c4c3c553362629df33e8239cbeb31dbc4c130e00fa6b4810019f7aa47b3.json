@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_xprinter_android_sdk_3_5_8_printerdemo_app_build_gradle", "label": "build.gradle", "file_type": "code", "source_file": "Xprinter/Android SDK 3.5.8/PrinterDemo/app/build.gradle", "source_location": "L1"}], "edges": [], "raw_calls": [], "parse_errors": {"first_error_line": 1, "multiline_error": true}}
