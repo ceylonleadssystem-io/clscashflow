@@ -179,6 +179,65 @@ header nav a[style*="min-height"],section a[style*="border-radius: 999px"][style
   header nav[aria-label="Main"]>div:first-of-type::-webkit-scrollbar{display:none}
   header nav[aria-label="Main"] img{height:36px!important}
 }
+/* ===== Ceylonry POS × OnePay — Payment Partner section =====
+   Matches the live #pricing section: Outfit 700 headings, DM Sans body,
+   8px card radius, 1px #E6E1DA card borders, flat cards (no shadow),
+   2px dashed section divider, sentence-case eyebrow in #A8430A.
+   Place directly AFTER #pricing and BEFORE #hardware.                 */
+.cyp{--orange:#FD690A;--brand:#E9651B;--eyebrow:#A8430A;--ink:#1B1A18;--sand:#F6F3EF;--peach:#FBE1D0;
+  --line:#E6E1DA;--op:#059669;
+  background:#fff;color:var(--ink);font-family:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  border-top:2px dashed var(--ink);padding:clamp(48px,5vw,72px) max(4vw,20px)}
+.cyp *{box-sizing:border-box;min-width:0}
+.cyp-in{max-width:1128px;margin:0 auto}
+
+.cyp-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:center}
+.cyp-eyebrow{font-weight:700;font-size:16px;color:var(--eyebrow);margin:0 0 14px}
+.cyp h2{font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,45px);line-height:1.04;letter-spacing:-.025em;
+  margin:0 0 16px;text-wrap:balance}
+.cyp h2 span{color:var(--op)} /* OnePay Green */
+.cyp-lead{font-size:17px;line-height:1.6;color:#000;margin:0 0 22px;max-width:540px}
+.cyp-pill{display:inline-flex;align-items:center;gap:10px;background:var(--peach);border-radius:999px;padding:10px 18px;
+  font-size:15px;font-weight:600;line-height:1.35}
+.cyp-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+.cyp-pill b{color:var(--orange);font-family:Outfit,sans-serif;font-weight:700;white-space:nowrap}
+
+.cyp-lockup{background:#fff;border:1px solid var(--line);border-radius:8px;padding:clamp(24px,3vw,36px);
+  display:flex;align-items:center;justify-content:center;gap:clamp(16px,2.6vw,30px)}
+.cyp-lockup .cy{height:clamp(40px,4.6vw,54px);width:auto;display:block}
+.cyp-lockup .op{height:clamp(28px,3.4vw,40px);width:auto;display:block}
+.cyp-x{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sand);
+  font-family:Outfit,sans-serif;font-weight:600;font-size:22px;line-height:1;color:var(--ink);flex:none}
+.cyp-lockup-wrap{display:flex;flex-direction:column;gap:12px}
+.cyp-tag{align-self:flex-start;background:var(--brand);color:#fff;font-size:12px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;border-radius:999px;padding:5px 12px}
+
+.cyp-panel{margin-top:clamp(36px,4vw,52px);background:var(--sand);border-radius:8px;padding:28px}
+.cyp-panel-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 20px;margin:0 0 20px}
+.cyp-panel h3{font-family:Outfit,sans-serif;font-weight:700;font-size:22px;letter-spacing:-.02em;margin:0}
+.cyp-count{font-family:Outfit,sans-serif;font-weight:700;color:var(--orange);font-size:15px}
+.cyp-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cyp-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 10px 16px;display:flex;flex-direction:column;
+  align-items:center;gap:12px;text-align:center;transition:border-color .2s}
+.cyp-card:hover{border-color:var(--orange)}
+.cyp-card img{height:40px;width:auto;display:block}
+.cyp-card span{font-weight:600;font-size:14px;line-height:1.3}
+.cyp-also{margin:18px 0 0;font-size:14px;color:#000}
+.cyp-also b{font-weight:600}
+
+.cyp-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.cyp-pt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;gap:14px;align-items:flex-start}
+.cyp-ic{flex:none;width:40px;height:40px;border-radius:8px;background:var(--peach);color:var(--orange);display:grid;place-items:center}
+.cyp-ic svg{width:20px;height:20px}
+.cyp-pt b{display:block;font-family:Outfit,sans-serif;font-weight:700;font-size:17px;letter-spacing:-.01em;margin:1px 0 4px}
+.cyp-pt p{margin:0;color:#000;font-size:15px;line-height:1.5}
+
+@media (max-width:900px){.cyp-top{grid-template-columns:1fr}.cyp-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cyp-points{grid-template-columns:1fr}}
+@media (max-width:480px){.cyp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cyp-panel{padding:20px}
+  .cyp-pill{border-radius:16px}}
+@media (prefers-reduced-motion:reduce){.cyp-card{transition:none}}
+/* ===== END ===== */
 </style>
 </helmet>
 
@@ -818,6 +877,59 @@ header nav a[style*="min-height"],section a[style*="border-radius: 999px"][style
 </div>
 </details>
 </sc-if>
+</section>
+
+<!-- PAYMENT PARTNER -->
+<section class="cyp" id="payment-partner" aria-labelledby="cyp-title">
+  <div class="cyp-in">
+    <div class="cyp-top">
+      <div data-reveal="l">
+        <p class="cyp-eyebrow">Our payment partner · Subscription payments</p>
+        <h2 id="cyp-title">We run our payments with <span>OnePay.</span></h2>
+        <p class="cyp-lead">Ceylonry POS has partnered with OnePay. Right now, merchants can pay their monthly or annual Ceylonry POS subscription online, quickly and securely, with the card they already carry.</p>
+        <p class="cyp-pill"><span>Pay monthly, or save up to <b>LKR 24,000</b> a year with annual billing</span></p>
+      </div>
+      <div class="cyp-lockup-wrap" data-reveal="r">
+        <span class="cyp-tag">Payment partner</span>
+        <div class="cyp-lockup" role="img" aria-label="Ceylonry POS and OnePay">
+          <img class="cy" src="assets/onepay/ceylonry-pos-logo.png" alt="Ceylonry POS">
+          <span class="cyp-x" aria-hidden="true">&times;</span>
+          <img class="op" src="assets/onepay/onepay-logo.webp" alt="OnePay" loading="lazy">
+        </div>
+      </div>
+    </div>
+
+    <div class="cyp-panel">
+      <div class="cyp-panel-top">
+        <h3>Cards we accept</h3>
+        <span class="cyp-count">6 card networks</span>
+      </div>
+      <ul class="cyp-cards">
+          <li class="cyp-card" data-reveal="1"><img src="assets/onepay/card-visa.webp" alt="" width="58" height="40" loading="lazy"><span>Visa</span></li>
+          <li class="cyp-card" data-reveal="1"><img src="assets/onepay/card-mastercard.webp" alt="" width="58" height="40" loading="lazy"><span>Mastercard</span></li>
+          <li class="cyp-card" data-reveal="1"><img src="assets/onepay/card-amex.webp" alt="" width="58" height="40" loading="lazy"><span>American Express</span></li>
+          <li class="cyp-card" data-reveal="1"><img src="assets/onepay/card-diners.webp" alt="" width="58" height="40" loading="lazy"><span>Diners Club</span></li>
+          <li class="cyp-card" data-reveal="1"><img src="assets/onepay/card-discover.webp" alt="" width="58" height="40" loading="lazy"><span>Discover</span></li>
+          <li class="cyp-card" data-reveal="1"><img src="assets/onepay/card-unionpay.webp" alt="" width="58" height="40" loading="lazy"><span>UnionPay</span></li>
+      </ul>
+      <p class="cyp-also">Also accepted through OnePay: <b>Google Pay, FriMi, Qplus and HelaPay</b>.</p>
+
+      <div class="cyp-points">
+        <div class="cyp-pt" data-reveal="1">
+          <span class="cyp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <div><b>Secure by OnePay</b><p>Card details are handled by OnePay, never stored by Ceylonry POS.</p></div>
+        </div>
+        <div class="cyp-pt" data-reveal="1">
+          <span class="cyp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+          <div><b>Local and foreign cards</b><p>Sri Lankan and international cards both work.</p></div>
+        </div>
+        <div class="cyp-pt" data-reveal="1">
+          <span class="cyp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+          <div><b>Monthly or annual subscription</b><p>Pay your Ceylonry POS plan monthly or annually through OnePay.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- HARDWARE -->
