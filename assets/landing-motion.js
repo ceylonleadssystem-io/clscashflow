@@ -2,7 +2,7 @@
    Reveals themselves are done by the page's own observer (they replay every time a block re-enters the screen). */
 (function () {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var secs = [['top', 'Home'], ['before-after', 'The difference'], ['industries', 'Industries'], ['features', 'Features'], ['onboarding', 'How it works'], ['pricing', 'Pricing'], ['hardware', 'Hardware'], ['faq', 'FAQ'], ['contact', 'Contact']];
+  var secs = [['top', 'Home'], ['before-after', 'The difference'], ['industries', 'Industries'], ['features', 'Features'], ['onboarding', 'How it works'], ['pricing', 'Pricing'], ['payment-partner', 'Payment partner'], ['hardware', 'Hardware'], ['faq', 'FAQ'], ['contact', 'Contact']];
   var dots = [], last = -1, ticking = false;
   var nativeBar = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
 
