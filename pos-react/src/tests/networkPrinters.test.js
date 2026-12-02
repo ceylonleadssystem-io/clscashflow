@@ -153,35 +153,24 @@ describe("printing through the printer's web page", () => {
 
 describe("printing through the Ceylonry Print Helper", () => {
 	const sale = { receipt: "ORD-0001", lines: [{ name: "Tea", price: 100, qty: 1 }], total: 100 };
-	const print = async (connection, running) => {
+	const print = async (running) => {
 		[sendToPrinter, helperRunning, sendViaHelper].forEach((m) => m.mockClear());
 		helperRunning.mockResolvedValue(running);
-		const h = await createHarness({ settings: { devicePrinters: [receipt(connection)] } });
+		const h = await createHarness({ settings: { devicePrinters: [receipt(net())] } });
 		return h.svc.printing.printReceipt(sale);
 	};
-	it("automatic: uses the helper when it is running, otherwise the browser path", async () => {
-		await print(net(), true);
+	it("uses the helper when it is running, otherwise the browser path", async () => {
+		await print(true);
 		expect(sendViaHelper).toHaveBeenCalledTimes(2);
 		expect(sendViaHelper.mock.calls[0][0]).toMatchObject({ host: "192.168.1.50" });
 		expect(sendToPrinter).not.toHaveBeenCalled();
-		await print(net(), false);
+		await print(false);
 		expect(sendViaHelper).not.toHaveBeenCalled();
 		expect(sendToPrinter).toHaveBeenCalledTimes(2);
 	});
-	it("always: insists on the helper without asking whether it runs; never: does not use it", async () => {
-		await print(net("wifi", { helper: "on" }), false);
-		expect(helperRunning).not.toHaveBeenCalled();
-		expect(sendViaHelper).toHaveBeenCalled();
-		await print(net("wifi", { helper: "off" }), true);
-		expect(helperRunning).not.toHaveBeenCalled();
-		expect(sendViaHelper).not.toHaveBeenCalled();
-		expect(sendToPrinter).toHaveBeenCalled();
-	});
-	it("reports a helper that is not there, and keeps only valid choices", async () => {
-		sendViaHelper.mockRejectedValueOnce(new Error("The Ceylonry Print Helper is not running on this computer."));
-		expect(await print(net("wifi", { helper: "on" }), false)).toBe(false);
-		expect(normalizePrinter(receipt(net("wifi", { helper: "on" }))).connection.helper).toBe("on");
-		expect(normalizePrinter(receipt(net("wifi", { helper: "maybe" }))).connection).toEqual({ kind: "wifi", host: "192.168.1.50" });
-		expect(receiptPlan({ devicePrinters: [receipt(net("wifi", { helper: "off" }))] }, "dev1").helper).toBe("off");
+	it("reports a helper that fails, and no longer keeps a per-printer helper choice", async () => {
+		sendViaHelper.mockRejectedValueOnce(new Error("The printer at 192.168.1.50 could not be reached."));
+		expect(await print(true)).toBe(false);
+		expect(normalizePrinter(receipt(net("wifi", { helper: "off" }))).connection).toEqual({ kind: "wifi", host: "192.168.1.50" });
 	});
 });

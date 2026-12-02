@@ -125,8 +125,7 @@ function connection(role, c = {}) {
 	if (!isNetworkKind(kind)) return { kind };
 	// an address that cannot be used is kept as typed (cut to size) so the form can show what is wrong
 	// storedLogo: support has loaded the business logo into the printer's own memory, so receipts ask the printer to print it
-	// helper: "on" always prints through the Ceylonry Print Helper, "off" never does; left out it is used whenever it is running
-	return { kind, host: String(c.host ?? "").trim().slice(0, 253), ...(c.storedLogo ? { storedLogo: true } : {}), ...(c.helper === "on" || c.helper === "off" ? { helper: c.helper } : {}) };
+	return { kind, host: String(c.host ?? "").trim().slice(0, 253), ...(c.storedLogo ? { storedLogo: true } : {}) };
 }
 
 /** A printer as stored: known fields only, values kept inside their limits. */
@@ -205,8 +204,8 @@ export function copyPrinters(printers, toDeviceId, newId) {
 /** How receipts print on this device: { kind: "default" | "system" | "usb" | "wifi" | "ethernet", usb?, host?, copies, print }. "default" = the Receipt Printing settings. */
 export function receiptPlan(settings, deviceId) {
 	const p = printersOf(settings, deviceId)[0];
-	const { kind, usb, host, storedLogo, helper } = p.connection;
-	return { kind, usb, ...(isNetworkKind(kind) ? { host, ...(storedLogo ? { storedLogo } : {}), ...(helper ? { helper } : {}) } : {}), copies: p.receiptCopies, print: p.printFromThisDevice };
+	const { kind, usb, host, storedLogo } = p.connection;
+	return { kind, usb, ...(isNetworkKind(kind) ? { host, ...(storedLogo ? { storedLogo } : {}) } : {}), copies: p.receiptCopies, print: p.printFromThisDevice };
 }
 
 const asStation = (p, station) => ({ ...station, type: "printer", printer: p.connection });
