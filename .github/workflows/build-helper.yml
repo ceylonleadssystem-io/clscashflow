@@ -65,3 +65,16 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Ceylonry Print Helper" \
             --notes "Installers for the Ceylonry Print Helper, built from commit ${GITHUB_SHA::7}. Unsigned: on Mac open it with right-click, then Open; on Windows choose More info, then Run anyway."
+
+  deploy-site:
+    # The site serves the installers itself: a new Netlify deploy copies the helper-latest release in (scripts/fetch-helper-installers.mjs).
+    # Needs the repository secret NETLIFY_BUILD_HOOK (Netlify > Site configuration > Build hooks); without it the next normal deploy picks them up.
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+    steps:
+      - name: Ask Netlify to redeploy
+        run: |
+          if [ -z "$HOOK" ]; then echo "NETLIFY_BUILD_HOOK is not set; skipping the redeploy"; exit 0; fi
+          curl -fsS -X POST -d '{}' "$HOOK"

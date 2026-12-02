@@ -507,6 +507,14 @@
     X-Robots-Tag = "noindex, nofollow"
 
 
+# Print helper installers (copied in at deploy by scripts/fetch-helper-installers.mjs): downloaded, never cached for long, so a new build is picked up.
+[[headers]]
+  for = "/downloads/print-helper/*"
+  [headers.values]
+    Content-Disposition = "attachment"
+    Cache-Control = "public, max-age=300"
+    X-Content-Type-Options = "nosniff"
+
 # Source, tests and internal docs live in the repo but are not part of the site.
 # These paths used to be downloadable because the publish directory is the repo root.
 [[redirects]]
