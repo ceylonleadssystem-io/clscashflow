@@ -20,7 +20,8 @@
       "target": "dmg",
       "category": "public.app-category.business",
       "extendInfo": {
-        "LSUIElement": true
+        "LSUIElement": true,
+        "NSLocalNetworkUsageDescription": "Ceylonry Print Helper sends receipts to the receipt printer on your shop network."
       },
       "artifactName": "Ceylonry-Print-Helper-mac-${arch}.${ext}"
     },

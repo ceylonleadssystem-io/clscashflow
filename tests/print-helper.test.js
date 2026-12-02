@@ -78,7 +78,7 @@ test('print writes the exact bytes to the printer, and refuses bad requests', as
     const down = await start(1, { isPrinterAddress: () => true });
     const failed = await call(down.port, '/print', { method: 'POST', body: { host: '127.0.0.1', bytes: 'AA==' } });
     assert.equal(failed.status, 502);
-    assert.match((await failed.json()).error, /could not be reached/);
+    assert.match((await failed.json()).error, /could not be reached \(ECONNREFUSED\)/);
     down.real.close();
   } finally {
     local.real.close();

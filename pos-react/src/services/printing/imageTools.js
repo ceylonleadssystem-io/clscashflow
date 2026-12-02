@@ -20,7 +20,8 @@ const loadImage = async (src) => {
 	let url = src;
 	if (/^https?:\/\//i.test(src)) {
 		if (!remoteBlobs.has(src)) {
-			const res = await fetch(src, { mode: "cors" });
+			// no-cache: the same file was already loaded by a plain <img>, and the browser would otherwise reuse that copy, which has no CORS header
+			const res = await fetch(src, { mode: "cors", cache: "no-cache" });
 			if (!res.ok) throw new Error("The image could not be downloaded.");
 			remoteBlobs.set(src, await res.blob());
 		}

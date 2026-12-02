@@ -46,7 +46,11 @@ function writeToPrinter(host, bytes, { port = PRINTER_PORT, timeout = 20000 } = 
 		const socket = net.connect({ host, port });
 		const fail = (error) => {
 			socket.destroy();
-			reject(new Error(error.code === "ECONNREFUSED" || error.code === "EHOSTUNREACH" || error.code === "ETIMEDOUT" || error.message === "timeout" ? `The printer at ${host} could not be reached. Check that it is switched on and on the same network.` : `The printer at ${host} stopped part way: ${error.message}`));
+			const code = error.code || error.message;
+			const reach = `The printer at ${host} could not be reached (${code}). Check that it is switched on and on the same network.`;
+			// on a Mac, a blocked app gets "no route to host" for addresses on the shop network that the shell can reach
+			const mac = process.platform === "darwin" ? " If it is on, open System Settings > Privacy & Security > Local Network and switch Ceylonry Print Helper on." : "";
+			reject(new Error(["ECONNREFUSED", "EHOSTUNREACH", "ENETUNREACH", "EPERM", "ETIMEDOUT", "timeout"].includes(code) ? reach + mac : `The printer at ${host} stopped part way: ${error.message}`));
 		};
 		socket.setTimeout(timeout, () => fail(new Error("timeout")));
 		socket.once("error", fail);
