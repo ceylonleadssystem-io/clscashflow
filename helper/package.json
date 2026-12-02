@@ -7,7 +7,6 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "icon": "node scripts/make-icon.js",
     "dist": "npx electron-builder --mac --win"
   },
   "build": {
@@ -30,6 +29,10 @@
     },
     "nsis": {
       "artifactName": "Ceylonry-Print-Helper-win-${arch}.${ext}"
+    },
+    "afterSign": "scripts/adhoc-sign.js",
+    "directories": {
+      "buildResources": "build"
     }
   },
   "devDependencies": {
