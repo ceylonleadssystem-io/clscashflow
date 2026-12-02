@@ -1,0 +1,67 @@
+# Builds the Ceylonry Print Helper installers (helper/) on GitHub's own Mac and Windows machines and publishes them to the
+# "helper-latest" release, which the POS (Settings > Device Manager) links to. Runs when helper/ changes on main, or by hand.
+name: Build print helper
+
+on:
+  push:
+    branches: [main]
+    paths: ["helper/**", ".github/workflows/build-helper.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: macos-latest
+            args: --mac dmg --x64 --arm64
+          - os: windows-latest
+            args: --win nsis --x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: helper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: helper/package-lock.json
+      - run: npm ci
+      - run: npx electron-builder ${{ matrix.args }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: helper-${{ matrix.os }}
+          path: |
+            helper/dist/*.dmg
+            helper/dist/*.exe
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Replace the helper-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la installers
+          gh release delete helper-latest --yes --cleanup-tag || true
+          gh release create helper-latest installers/* \
+            --target "$GITHUB_SHA" \
+            --title "Ceylonry Print Helper" \
+            --notes "Installers for the Ceylonry Print Helper, built from commit ${GITHUB_SHA::7}. Unsigned: on Mac open it with right-click, then Open; on Windows choose More info, then Run anyway."

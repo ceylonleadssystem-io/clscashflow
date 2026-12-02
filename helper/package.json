@@ -12,9 +12,25 @@
   },
   "build": {
     "appId": "io.ceylonrylabs.printhelper",
-    "files": ["main.js", "server.js", "assets/**"],
-    "mac": { "target": "dmg", "category": "public.app-category.business", "extendInfo": { "LSUIElement": true } },
-    "win": { "target": "nsis" }
+    "files": [
+      "main.js",
+      "server.js",
+      "assets/**"
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.business",
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "artifactName": "Ceylonry-Print-Helper-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "Ceylonry-Print-Helper-win-${arch}.${ext}"
+    }
   },
   "devDependencies": {
     "electron": "^33.0.0"

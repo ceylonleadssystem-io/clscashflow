@@ -8,6 +8,13 @@ import { createLogger } from "../../utils/logger";
 const log = createLogger("print-helper");
 
 export const HELPER_URL = "http://127.0.0.1:9199";
+/** The installers, published by .github/workflows/build-helper.yml to the "helper-latest" release (stable file names). */
+const RELEASE = "https://github.com/ceylonleadssystem-io/clscashflow/releases/download/helper-latest/";
+export const HELPER_DOWNLOADS = [
+	{ id: "win", label: "Windows", url: RELEASE + "Ceylonry-Print-Helper-win-x64.exe" },
+	{ id: "mac-arm64", label: "Mac (Apple chip)", url: RELEASE + "Ceylonry-Print-Helper-mac-arm64.dmg" },
+	{ id: "mac-x64", label: "Mac (Intel)", url: RELEASE + "Ceylonry-Print-Helper-mac-x64.dmg" },
+];
 const SEEN_MS = 5000; // a receipt does not ask again within this time
 let seen = { at: 0, up: false };
 
