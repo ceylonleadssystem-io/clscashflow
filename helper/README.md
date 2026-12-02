@@ -6,11 +6,9 @@ Why it exists: a web page cannot open a raw network connection, and the printer'
 
 ## How the POS uses it
 
-Settings > Device Manager > the receipt printer > **Ceylonry Print Helper**:
+Nothing to set per printer. When the helper is running on the computer, receipts to a Wi-Fi or Ethernet printer print complete (logo and QR code included); when it is not running they print as text only through the printer's own web page, as before. Download links are in Settings > Device Manager.
 
-- **Automatic** (default): the helper is used whenever it is running; otherwise the receipt prints text only, as before.
-- **Always use the helper**: prints through it, and says so if it is not running.
-- **Never use the helper**: the browser-only text printing.
+On a Mac that blocks the app from the shop network (macOS 15 and later can do this without asking), the helper prints through a print queue it creates for the printer instead.
 
 ## Safety
 

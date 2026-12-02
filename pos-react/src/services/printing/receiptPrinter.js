@@ -47,15 +47,13 @@ export async function receiptBytes(sale, ctx) {
 }
 
 /**
- * Prints a receipt on a Wi-Fi or Ethernet printer ({ host, storedLogo, helper }). With the Ceylonry Print Helper running (helper: "auto", or
- * "on" to insist on it) the complete receipt goes through it, logo and QR code included. Otherwise no pictures are sent
- * (see networkPrinter.js). helper: "off" never uses it.
+ * Prints a receipt on a Wi-Fi or Ethernet printer ({ host, storedLogo }). With the Ceylonry Print Helper running, the complete receipt
+ * goes through it, logo and QR code included. Otherwise no pictures are sent (see networkPrinter.js).
  */
 export async function printNetworkReceipt(printer, sale, ctx) {
 	// local test mode: no printer needed, show the receipt that would be printed
 	if (localPrintPreview()) return void showPrintPreview({ title: `Receipt ${sale.receipt} (network printer ${printer.host})`, html: receiptHtml(sale, ctx) });
-	const mode = printer.helper || "auto";
-	if (mode === "on" || (mode === "auto" && (await helperRunning()))) return sendViaHelper(printer, await receiptBytes(sale, { ...ctx, storedLogo: false }));
+	if (await helperRunning()) return sendViaHelper(printer, await receiptBytes(sale, { ...ctx, storedLogo: false }));
 	await sendToPrinter(printer, await receiptBytes(sale, { ...ctx, storedLogo: !!printer.storedLogo, settings: { ...ctx.settings, logo: "", receiptSocialQr: "" } }));
 }
 
