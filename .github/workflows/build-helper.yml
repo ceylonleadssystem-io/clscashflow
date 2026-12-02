@@ -1,11 +1,11 @@
-# Builds the Ceylonry Print Helper installers (helper/) on GitHub's own Mac and Windows machines and publishes them to the
-# "helper-latest" release, which the POS (Settings > Device Manager) links to. Runs when helper/ changes on main, or by hand.
+# Builds the Ceylonry Print Helper installers (printers/xprinter/helper/) on GitHub's own Mac and Windows machines and publishes them to the
+# "helper-latest" release, which the POS (Settings > Device Manager) links to. Runs when printers/xprinter/helper/ changes on main, or by hand.
 name: Build print helper
 
 on:
   push:
     branches: [main]
-    paths: ["helper/**", ".github/workflows/build-helper.yml"]
+    paths: ["printers/xprinter/helper/**", ".github/workflows/build-helper.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,14 +24,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     defaults:
       run:
-        working-directory: helper
+        working-directory: printers/xprinter/helper
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: helper/package-lock.json
+          cache-dependency-path: printers/xprinter/helper/package-lock.json
       - run: npm ci
       - run: npx electron-builder ${{ matrix.args }} --publish never
         env:
@@ -40,8 +40,8 @@ jobs:
         with:
           name: helper-${{ matrix.os }}
           path: |
-            helper/dist/*.dmg
-            helper/dist/*.exe
+            printers/xprinter/helper/dist/*.dmg
+            printers/xprinter/helper/dist/*.exe
           if-no-files-found: error
 
   publish:
@@ -67,7 +67,7 @@ jobs:
             --notes "Installers for the Ceylonry Print Helper, built from commit ${GITHUB_SHA::7}. Unsigned: on Mac open it with right-click, then Open; on Windows choose More info, then Run anyway."
 
   deploy-site:
-    # The site serves the installers itself: a new Netlify deploy copies the helper-latest release in (scripts/fetch-helper-installers.mjs).
+    # The site serves the installers itself: a new Netlify deploy copies the helper-latest release in (printers/xprinter/scripts/fetch-helper-installers.mjs).
     # Needs the repository secret NETLIFY_BUILD_HOOK (Netlify > Site configuration > Build hooks); without it the next normal deploy picks them up.
     needs: publish
     runs-on: ubuntu-latest

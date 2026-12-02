@@ -6,7 +6,7 @@
 import { claimUsbOutput, transferChunks } from "./usb";
 import { receiptPrinter } from "./receiptPrinter";
 import { kotEscPos, kotHtml } from "./documents";
-import { sendToPrinter } from "./networkPrinter";
+import { sendToPrinter } from "../../printers/xprinter/networkPrinter";
 import { isNetworkKind } from "../../domain/devices";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
 import { createLogger } from "../../utils/logger";

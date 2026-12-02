@@ -437,5 +437,8 @@ FodyWeavers.xsd
 # key written by the former print service; never commit it
 print-service/ceylonry-print.config.json
 
-# Print helper installers copied in by scripts/fetch-helper-installers.mjs at deploy time
+# Print helper installers copied in by printers/xprinter/scripts/fetch-helper-installers.mjs at deploy time
 downloads/
+
+# Vendor SDKs and manuals kept locally for reference (not part of the project)
+/Xprinter/

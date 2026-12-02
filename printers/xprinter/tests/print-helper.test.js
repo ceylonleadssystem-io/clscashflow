@@ -90,10 +90,10 @@ test('print writes the exact bytes to the printer, and refuses bad requests', as
 test('the POS download links name the files and release the build workflow publishes', () => {
   const fs = require('node:fs');
   const path = require('node:path');
-  const root = path.join(__dirname, '..');
-  const client = fs.readFileSync(path.join(root, 'pos-react/src/services/printing/helperClient.js'), 'utf8');
+  const root = path.join(__dirname, '..', '..', '..');
+  const client = fs.readFileSync(path.join(root, 'pos-react/src/printers/xprinter/helperClient.js'), 'utf8');
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/build-helper.yml'), 'utf8');
-  const build = JSON.parse(fs.readFileSync(path.join(root, 'helper/package.json'), 'utf8')).build;
+  const build = JSON.parse(fs.readFileSync(path.join(root, 'printers/xprinter/helper/package.json'), 'utf8')).build;
   assert.match(client, /ceylonrylabs\.io\/downloads\/print-helper\//);
   assert.match(workflow, /gh release create helper-latest/);
   const names = [...client.matchAll(/RELEASE \+ "([^"]+)"/g)].map((m) => m[1]);
@@ -101,7 +101,7 @@ test('the POS download links name the files and release the build workflow publi
   const expected = [build.nsis.artifactName.replace('${arch}', 'x64').replace('${ext}', 'exe')]
     .concat(['arm64', 'x64'].map((a) => build.mac.artifactName.replace('${arch}', a).replace('${ext}', 'dmg')));
   assert.deepEqual(names, expected);
-  const fetchScript = fs.readFileSync(path.join(root, 'scripts/fetch-helper-installers.mjs'), 'utf8');
+  const fetchScript = fs.readFileSync(path.join(root, 'printers/xprinter/scripts/fetch-helper-installers.mjs'), 'utf8');
   for (const n of expected) assert.ok(fetchScript.includes(n), n + ' is fetched at deploy');
   assert.match(fs.readFileSync(path.join(root, 'package.json'), 'utf8'), /fetch-helper-installers/);
   assert.match(fs.readFileSync(path.join(root, '.gitignore'), 'utf8'), /^downloads\/$/m);

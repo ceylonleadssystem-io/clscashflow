@@ -1,5 +1,5 @@
 /**
- * The Ceylonry Print Helper, a tray app on the same computer (helper/ in the repository). When it is running, a network receipt goes
+ * The Ceylonry Print Helper, a tray app on the same computer (printers/xprinter/helper/ in the repository). When it is running, a network receipt goes
  * to it complete, pictures included, and it writes the bytes to the printer's print port. Without it, networkPrinter.js prints
  * text only. The helper answers on this computer only, so there is nothing to configure.
  */
@@ -8,7 +8,7 @@ import { createLogger } from "../../utils/logger";
 const log = createLogger("print-helper");
 
 export const HELPER_URL = "http://127.0.0.1:9199";
-/** The installers, built by .github/workflows/build-helper.yml and served by the site itself (scripts/fetch-helper-installers.mjs copies them in at deploy). */
+/** The installers, built by .github/workflows/build-helper.yml and served by the site itself (printers/xprinter/scripts/fetch-helper-installers.mjs copies them in at deploy). */
 const RELEASE = "https://ceylonrylabs.io/downloads/print-helper/";
 export const HELPER_DOWNLOADS = [
 	{ id: "win", label: "Windows", url: RELEASE + "Ceylonry-Print-Helper-win-x64.exe" },

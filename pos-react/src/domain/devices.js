@@ -5,6 +5,7 @@
  * it belongs to: connect it on that device. A device without a setup keeps the existing behaviour (Settings, Receipt Printing and the
  * Stations page), so nothing changes until someone configures its printers.
  */
+import { printerModelId } from "../printers";
 import { stationPrinter } from "./kitchenStations";
 
 export const DEVICE_KINDS = [
@@ -25,7 +26,7 @@ export const KITCHEN_CONNECTIONS = [
 	{ value: "wifi", label: "Xprinter Wireless (Wi-Fi)" },
 	{ value: "ethernet", label: "Xprinter Ethernet (LAN)" },
 ];
-/** A Wi-Fi or Ethernet printer, printed through its own web page (services/printing/networkPrinter.js). */
+/** A Wi-Fi or Ethernet printer, printed through its own web page (printers/xprinter/networkPrinter.js). */
 export const isNetworkKind = (kind) => kind === "wifi" || kind === "ethernet";
 /** A connection the POS sends the printer commands to itself, without the print dialog. */
 export const isDirectKind = (kind) => kind === "usb" || isNetworkKind(kind);
@@ -136,6 +137,7 @@ export function normalizePrinter(p = {}) {
 		id: String(p.id),
 		deviceId: String(p.deviceId),
 		role,
+		model: printerModelId(p.model),
 		name: role === "receipt" ? "Receipt printer" : text(p.name), // a kitchen printer is named after its station
 		connection: connection(role, p.connection),
 		stationId: role === "kitchen" ? String(p.stationId || "") : "",

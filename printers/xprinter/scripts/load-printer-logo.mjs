@@ -3,7 +3,7 @@
  * with a few bytes (Settings > Device Manager > Receipt printer > "Print the logo stored in this printer"). It replaces any logo
  * already stored. Run it on a computer on the same network, with the printer switched on and idle:
  *
- *   node scripts/load-printer-logo.mjs 192.168.1.50 logo.png [width in dots, default 320]
+ *   node printers/xprinter/scripts/load-printer-logo.mjs 192.168.1.50 logo.png [width in dots, default 320]
  *
  * The picture must be an 8-bit PNG (not interlaced). Dark parts print; white margins are cut off.
  */
@@ -86,7 +86,7 @@ export function storeLogoCommand({ width, height, dark }, wide = 320) {
 }
 
 async function main([host, file, wide]) {
-	if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host || "") || !file) throw new Error("Use: node scripts/load-printer-logo.mjs <printer address> <logo.png> [width in dots]");
+	if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host || "") || !file) throw new Error("Use: node printers/xprinter/scripts/load-printer-logo.mjs <printer address> <logo.png> [width in dots]");
 	const command = storeLogoCommand(readPng(readFileSync(file)), Number(wide) || 320);
 	await new Promise((resolve, reject) => {
 		const socket = net.connect({ host, port: 9100 }, () => socket.end(command, () => setTimeout(() => (socket.destroy(), resolve()), 500)));
