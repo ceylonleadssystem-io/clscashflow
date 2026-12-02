@@ -6,7 +6,8 @@
  */
 import { useMemo, useState } from "react";
 import { DetailDrawer, EmptyState, StatusBadge } from "../../components/settings/kit/entities";
-import { HELPER_DOWNLOADS } from "../../services/printing/helperClient";
+import { PRINTER_MODELS, printerModelId } from "../../printers";
+import { HELPER_DOWNLOADS } from "../../printers/xprinter/helperClient";
 import { NumberRow, PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
 import { DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, isNetworkKind, networkError, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
 import { kitchenStations } from "../../domain/kitchenStations";
@@ -289,6 +290,7 @@ export function Printers() {
 						{edit.role === "kitchen" && (
 							<SelectRow id="printer-station" label="Station" help="The tickets this printer prints. Items are assigned to stations in the item form." value={edit.stationId} options={[{ value: "", label: "Choose a station" }, ...stations.map((s) => ({ value: s.id, label: s.name }))]} onChange={(stationId) => patch({ stationId })} error={touched && !edit.stationId ? "Choose the station this printer serves." : ""} />
 						)}
+						<SelectRow id="printer-model" label="Printer model" help="The make of this printer. Xprinter is the only model supported for now." value={printerModelId(edit.model)} options={PRINTER_MODELS.map((m) => ({ value: m.id, label: m.label }))} onChange={(model) => patch({ model })} />
 						<SelectRow id="printer-connection" label="Connection" value={conn.kind} options={connections} onChange={setConn} />
 						{isNetworkKind(conn.kind) && (
 							<>

@@ -507,7 +507,7 @@
     X-Robots-Tag = "noindex, nofollow"
 
 
-# Print helper installers (copied in at deploy by scripts/fetch-helper-installers.mjs): downloaded, never cached for long, so a new build is picked up.
+# Print helper installers (copied in at deploy by printers/xprinter/scripts/fetch-helper-installers.mjs): downloaded, never cached for long, so a new build is picked up.
 [[headers]]
   for = "/downloads/print-helper/*"
   [headers.values]
@@ -530,7 +530,7 @@
   force = true
 
 [[redirects]]
-  from = "/helper/*"
+  from = "/printers/*"
   to = "/404.html"
   status = 404
   force = true

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-vi.mock("../services/printing/networkPrinter", async (orig) => ({ ...(await orig()), sendToPrinter: vi.fn(async () => {}) }));
-import { sendToPrinter } from "../services/printing/networkPrinter";
-vi.mock("../services/printing/helperClient", () => ({ helperRunning: vi.fn(async () => false), sendViaHelper: vi.fn(async () => {}) }));
-import { helperRunning, sendViaHelper } from "../services/printing/helperClient";
+vi.mock("../printers/xprinter/networkPrinter", async (orig) => ({ ...(await orig()), sendToPrinter: vi.fn(async () => {}) }));
+import { sendToPrinter } from "../printers/xprinter/networkPrinter";
+vi.mock("../printers/xprinter/helperClient", () => ({ helperRunning: vi.fn(async () => false), sendViaHelper: vi.fn(async () => {}) }));
+import { helperRunning, sendViaHelper } from "../printers/xprinter/helperClient";
 import { addProduct, createHarness, line, noDiscount } from "./harness";
+import { PRINTER_MODELS } from "../printers";
 import { KITCHEN_CONNECTIONS, RECEIPT_CONNECTIONS, connectionLabel, copyPrinters, networkError, normalizePrinter, printerError, receiptPlan, receiptPrinterId, receiptSetupHint, ticketPlan } from "../domain/devices";
 
 const net = (kind = "ethernet", extra = {}) => ({ kind, host: "192.168.1.50", ...extra });
@@ -105,7 +106,7 @@ describe("a network printer set on another device", () => {
 });
 
 describe("printing through the printer's web page", () => {
-	const real = () => vi.importActual("../services/printing/networkPrinter");
+	const real = () => vi.importActual("../printers/xprinter/networkPrinter");
 	const job = Uint8Array.from({ length: 701 }, (_, i) => i % 256);
 	const bytesOf = (url) => new URL(url).searchParams.get("content").split(" ").map((h) => parseInt(h, 16));
 	afterEach(() => vi.unstubAllGlobals());
@@ -172,5 +173,14 @@ describe("printing through the Ceylonry Print Helper", () => {
 		sendViaHelper.mockRejectedValueOnce(new Error("The printer at 192.168.1.50 could not be reached."));
 		expect(await print(true)).toBe(false);
 		expect(normalizePrinter(receipt(net("wifi", { helper: "off" }))).connection).toEqual({ kind: "wifi", host: "192.168.1.50" });
+	});
+});
+
+describe("printer model", () => {
+	it("is saved on the printer; a missing or unknown model is Xprinter, the only one offered for now", () => {
+		expect(PRINTER_MODELS.map((m) => m.id)).toEqual(["xprinter"]);
+		expect(normalizePrinter(receipt(net())).model).toBe("xprinter");
+		expect(normalizePrinter({ ...receipt(net()), model: "acme" }).model).toBe("xprinter");
+		expect(normalizePrinter({ ...kitchen(net()), model: "xprinter" }).model).toBe("xprinter");
 	});
 });

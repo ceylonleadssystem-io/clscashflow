@@ -5,8 +5,8 @@
 import { claimUsbOutput, createEmitter, transferChunks } from "./usb";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
 import { receiptHtml, receiptLayout } from "./documents";
-import { sendToPrinter } from "./networkPrinter";
-import { helperRunning, sendViaHelper } from "./helperClient";
+import { sendToPrinter } from "../../printers/xprinter/networkPrinter";
+import { helperRunning, sendViaHelper } from "../../printers/xprinter/helperClient";
 import { escPosRaster } from "./imageTools";
 import { createLogger } from "../../utils/logger";
 

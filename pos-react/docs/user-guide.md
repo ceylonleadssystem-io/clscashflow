@@ -137,7 +137,7 @@ If the browser says "Access denied" when you connect a USB label printer (for ex
 
 **Xprinter Wireless and Ethernet printers** are printed straight from the browser, with nothing to install. Give the printer a fixed IP address, add it with that address
 and press **Test print**; choose **Allow** if the browser asks about devices on your local network. Use Chrome or Edge on Windows, Mac or Android: iPad and iPhone cannot print
-this way. Their receipts have no QR picture. For a logo, support loads it into the printer once (`node scripts/load-printer-logo.mjs <printer address> <logo.png>`, from a computer on the same network), then switch on **Print the logo stored in this printer** under the receipt printer. It works with printers whose own web page (open the address in a browser) has a **Printer Test** tab. The POS can tell when the printer cannot be reached, but not
+this way. Their receipts have no QR picture. For a logo, support loads it into the printer once (`node printers/xprinter/scripts/load-printer-logo.mjs <printer address> <logo.png>`, from a computer on the same network), then switch on **Print the logo stored in this printer** under the receipt printer. It works with printers whose own web page (open the address in a browser) has a **Printer Test** tab. The POS can tell when the printer cannot be reached, but not
 whether paper came out.
 
 **Receipt letters:** the first device keeps plain numbers (ORD-0001) and every other device is given a letter automatically (ORD-B-0125), so two registers never issue the
