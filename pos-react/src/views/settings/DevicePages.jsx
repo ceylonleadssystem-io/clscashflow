@@ -20,6 +20,12 @@ import { useUi } from "../../store/UiProvider";
 
 const none = { value: "", label: "None" };
 /** What "Add device" can add to a register or order pad. */
+const HELPER_OPTIONS = [
+	{ value: "auto", label: "Automatic" },
+	{ value: "on", label: "Always use the helper" },
+	{ value: "off", label: "Never use the helper" },
+];
+
 const HARDWARE = [
 	{ value: "receipt", label: "Receipt printer" },
 	{ value: "kitchen", label: "Kitchen printer" },
@@ -293,10 +299,13 @@ export function Printers() {
 							<>
 								<TextRow id="printer-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={conn.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => patch({ connection: { ...conn, host: host.trim() } })} error={touched ? addressWrong : ""} />
 								{edit.role === "receipt" && (
+									<SelectRow id="printer-helper" label="Ceylonry Print Helper" help="A small app in the tray (Windows notification area or Mac menu bar) that prints the complete receipt, logo and QR code included. Automatic uses it whenever it is running and otherwise prints text only." value={conn.helper || "auto"} options={HELPER_OPTIONS} onChange={(helper) => patch({ connection: { ...conn, helper: helper === "auto" ? undefined : helper } })} />
+								)}
+								{edit.role === "receipt" && (
 									<ToggleRow id="printer-stored-logo" label="Print the logo stored in this printer" help="Support loads the business logo into the printer once. Switch this on after that, then press Test print." value={!!conn.storedLogo} onChange={(storedLogo) => patch({ connection: { ...conn, storedLogo } })} />
 								)}
 								<p className="muted" id="network-note">
-									{conn.kind === "wifi" ? "Connect the Xprinter to the shop Wi-Fi" : "Plug the Xprinter into the router with a network cable"} and give it a fixed address. The POS prints straight to it, with nothing to install; receipts have no QR picture. Press Test print, and choose Allow if the browser asks about devices on your local network. Use Chrome or Edge; on iPad and iPhone choose the System print dialog.
+									{conn.kind === "wifi" ? "Connect the Xprinter to the shop Wi-Fi" : "Plug the Xprinter into the router with a network cable"} and give it a fixed address. The POS prints straight to it; without the Ceylonry Print Helper receipts are text only, with the stored logo and no QR picture. Press Test print, and choose Allow if the browser asks about devices on your local network. Use Chrome or Edge; on iPad and iPhone choose the System print dialog.
 									{!addressWrong && (
 										<>
 											{" "}

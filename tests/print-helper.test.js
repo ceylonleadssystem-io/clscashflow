@@ -1,0 +1,88 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const net = require('node:net');
+const { createHelper, allowedOrigin, shopAddress } = require('../helper/server');
+
+const POS = 'https://ceylonrylabs.io';
+
+/** A fake printer on a free port that collects what it is sent. */
+function fakePrinter() {
+  const got = [];
+  const server = net.createServer((s) => s.on('data', (d) => got.push(d)));
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, got, port: server.address().port })));
+}
+async function start(printerPort, options = {}) {
+  const probe = net.createServer();
+  await new Promise((r) => probe.listen(0, '127.0.0.1', r));
+  const port = probe.address().port;
+  await new Promise((r) => probe.close(r));
+  const jobs = [];
+  const real = createHelper({ port, printerPort, onJob: (j) => jobs.push(j), ...options });
+  await new Promise((r) => real.listen(port, '127.0.0.1', r));
+  return { real, port, jobs };
+}
+const call = (port, path, { method = 'GET', origin = POS, body } = {}) =>
+  fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { ...(origin ? { Origin: origin } : {}), 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+
+test('origins: the POS site and localhost may print, other sites may not', () => {
+  assert.ok(allowedOrigin('https://ceylonrylabs.io'));
+  assert.ok(allowedOrigin('https://pos.ceylonrylabs.io'));
+  assert.ok(allowedOrigin('http://eodtest.localhost:5199'));
+  assert.ok(allowedOrigin('http://localhost:5173'));
+  assert.ok(!allowedOrigin('https://ceylonrylabs.io.evil.com'));
+  assert.ok(!allowedOrigin('http://ceylonrylabs.io'));
+  assert.ok(!allowedOrigin('https://evil.com'));
+  assert.ok(!allowedOrigin(undefined));
+  assert.ok(allowedOrigin('https://preview--x.netlify.app', ['https://preview--x.netlify.app']));
+});
+
+test('addresses: only the shop network', () => {
+  for (const ok of ['192.168.1.17', '10.0.0.7', '172.16.0.2', 'printer.local']) assert.ok(shopAddress(ok), ok);
+  for (const bad of ['8.8.8.8', '127.0.0.1', 'example.com', '172.32.0.1', '']) assert.ok(!shopAddress(bad), bad);
+});
+
+test('status and preflight answer the POS site with the private network header', async () => {
+  const { real, port } = await start(1);
+  try {
+    const s = await call(port, '/status');
+    assert.equal(s.status, 200);
+    assert.equal((await s.json()).ok, true);
+    assert.equal(s.headers.get('access-control-allow-origin'), POS);
+    const pre = await call(port, '/print', { method: 'OPTIONS' });
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get('access-control-allow-private-network'), 'true');
+    assert.equal((await call(port, '/status', { origin: 'https://evil.com' })).status, 403);
+    assert.equal((await call(port, '/status', { origin: null })).status, 403);
+  } finally {
+    real.close();
+  }
+});
+
+test('print writes the exact bytes to the printer, and refuses bad requests', async () => {
+  const printer = await fakePrinter();
+  const { real, port, jobs } = await start(printer.port);
+  const local = await start(printer.port, { isPrinterAddress: () => true });
+  try {
+    const bytes = Buffer.from([27, 64, 0, 255, 10, 29, 118, 48, 0, 1, 0, 1, 0, 255]);
+    const refused = await call(port, '/print', { method: 'POST', body: { host: '127.0.0.1', bytes: bytes.toString('base64') } });
+    assert.equal(refused.status, 400, 'a loopback address is not a printer on the shop network');
+    assert.equal((await call(port, '/print', { method: 'POST', body: { host: '192.168.1.17', bytes: '' } })).status, 400);
+    assert.equal((await call(port, '/print', { method: 'POST', origin: 'https://evil.com', body: { host: '192.168.1.17', bytes: 'AA==' } })).status, 403);
+    assert.equal(printer.got.length, 0);
+    assert.equal(jobs.length, 0);
+    const sent = await call(local.port, '/print', { method: 'POST', body: { host: '127.0.0.1', bytes: bytes.toString('base64') } });
+    assert.equal(sent.status, 200);
+    assert.deepEqual(Buffer.concat(printer.got), bytes, 'the printer receives exactly the bytes, pictures included');
+    assert.equal(local.jobs[0].ok, true);
+    const down = await start(1, { isPrinterAddress: () => true });
+    const failed = await call(down.port, '/print', { method: 'POST', body: { host: '127.0.0.1', bytes: 'AA==' } });
+    assert.equal(failed.status, 502);
+    assert.match((await failed.json()).error, /could not be reached/);
+    down.real.close();
+  } finally {
+    local.real.close();
+    real.close();
+    printer.server.close();
+  }
+});
