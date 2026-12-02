@@ -24,9 +24,10 @@ Settings > Device Manager > the receipt printer > **Ceylonry Print Helper**:
 cd helper
 npm install
 npm start          # tray app for development
-npm run dist       # installers: .dmg for Mac, .exe for Windows (build each on its own system, or sign/notarise for release)
+npm run dist       # .dmg for Mac (Intel and Apple Silicon) and the Windows installer .exe; output goes to helper/dist
+npx electron-builder --win zip --x64   # Windows zip (no installer tool needed)
 ```
 
 `server.js` is the whole service and is tested by `tests/print-helper.test.js`; `main.js` only adds the tray icon, start-at-login and Quit.
 
-Unsigned installers show a warning on first run (Mac Gatekeeper, Windows SmartScreen). Release builds should be signed.
+The Windows installer (.exe) is built by a tool that is Intel-only: build it on a Windows PC, or on an Apple Silicon Mac with Rosetta installed. Unsigned installers show a warning on first run (Mac Gatekeeper, Windows SmartScreen). Release builds should be signed.

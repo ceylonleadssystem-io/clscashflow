@@ -6,6 +6,7 @@
  */
 import { useMemo, useState } from "react";
 import { DetailDrawer, EmptyState, StatusBadge } from "../../components/settings/kit/entities";
+import { HELPER_DOWNLOADS } from "../../services/printing/helperClient";
 import { NumberRow, PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
 import { DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, isNetworkKind, networkError, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
 import { kitchenStations } from "../../domain/kitchenStations";
@@ -300,6 +301,20 @@ export function Printers() {
 								<TextRow id="printer-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={conn.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => patch({ connection: { ...conn, host: host.trim() } })} error={touched ? addressWrong : ""} />
 								{edit.role === "receipt" && (
 									<SelectRow id="printer-helper" label="Ceylonry Print Helper" help="A small app in the tray (Windows notification area or Mac menu bar) that prints the complete receipt, logo and QR code included. Automatic uses it whenever it is running and otherwise prints text only." value={conn.helper || "auto"} options={HELPER_OPTIONS} onChange={(helper) => patch({ connection: { ...conn, helper: helper === "auto" ? undefined : helper } })} />
+								)}
+								{edit.role === "receipt" && (
+									<p className="muted" id="helper-download">
+										Download the Ceylonry Print Helper:{" "}
+										{HELPER_DOWNLOADS.map((d, i) => (
+											<span key={d.id}>
+												{i > 0 && " · "}
+												<a href={d.url} rel="noreferrer" download>
+													{d.label}
+												</a>
+											</span>
+										))}
+										. Install it on the computer the printer is used from; it then sits in the tray and starts when you sign in.
+									</p>
 								)}
 								{edit.role === "receipt" && (
 									<ToggleRow id="printer-stored-logo" label="Print the logo stored in this printer" help="Support loads the business logo into the printer once. Switch this on after that, then press Test print." value={!!conn.storedLogo} onChange={(storedLogo) => patch({ connection: { ...conn, storedLogo } })} />

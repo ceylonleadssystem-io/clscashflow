@@ -86,3 +86,19 @@ test('print writes the exact bytes to the printer, and refuses bad requests', as
     printer.server.close();
   }
 });
+
+test('the POS download links name the files and release the build workflow publishes', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const client = fs.readFileSync(path.join(root, 'pos-react/src/services/printing/helperClient.js'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/build-helper.yml'), 'utf8');
+  const build = JSON.parse(fs.readFileSync(path.join(root, 'helper/package.json'), 'utf8')).build;
+  assert.match(client, /releases\/download\/helper-latest\//);
+  assert.match(workflow, /gh release create helper-latest/);
+  const names = [...client.matchAll(/RELEASE \+ "([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(names.length, 3);
+  const expected = [build.nsis.artifactName.replace('${arch}', 'x64').replace('${ext}', 'exe')]
+    .concat(['arm64', 'x64'].map((a) => build.mac.artifactName.replace('${arch}', a).replace('${ext}', 'dmg')));
+  assert.deepEqual(names, expected);
+});
