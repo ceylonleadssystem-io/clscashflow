@@ -1,0 +1,22 @@
+{
+  "name": "ceylonry-print-helper",
+  "productName": "Ceylonry Print Helper",
+  "version": "0.1.0",
+  "description": "Tray app that prints complete POS receipts, pictures included, on network receipt printers.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "node scripts/make-icon.js",
+    "dist": "npx electron-builder --mac --win"
+  },
+  "build": {
+    "appId": "io.ceylonrylabs.printhelper",
+    "files": ["main.js", "server.js", "assets/**"],
+    "mac": { "target": "dmg", "category": "public.app-category.business", "extendInfo": { "LSUIElement": true } },
+    "win": { "target": "nsis" }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}
