@@ -148,6 +148,9 @@ export function Orders() {
 													Split
 												</button>
 											)}
+											<button className="btn out" onClick={() => svc.sales.printInvoice({ cart: o.lines, discount: o.discount, customerId: o.customerId, orderChannel: o.orderChannel, serviceOverride: o.serviceOverride, orderNumber: o.orderNumber })}>
+												Print Invoice
+											</button>
 											<button className="btn out" onClick={() => setMoving(o)}>
 												Move / Merge
 											</button>

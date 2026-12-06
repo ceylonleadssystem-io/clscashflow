@@ -163,7 +163,9 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 	if (location && location.address) main.push(left(location.address));
 	else if (settings.address) main.push(left(settings.address));
 	main.push(left(rule));
-	main.push(left((sale.receipt || "RECEIPT") + "  " + receiptDate(sale)));
+	// an invoice is the bill handed to the client before payment: no payment lines, the customer named
+	main.push(left((sale.invoice ? "INVOICE " : "") + (sale.receipt || "RECEIPT") + "  " + receiptDate(sale)));
+	if (sale.invoice && sale.customerName) main.push(left("Customer: " + sale.customerName));
 	main.push(left(rule));
 	const discounts = (sale.lines || []).filter((l) => l.isDiscount); // shown with the totals, not among the items
 	const sold = (sale.lines || []).filter((l) => !l.isDiscount);
@@ -183,7 +185,8 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 		if (reason) wrapLine("Reason: " + reason, width - 2).forEach((r) => main.push(left("  " + r)));
 	});
 	amountRow("TOTAL", sale.total);
-	const parts = Array.isArray(sale.payments) ? sale.payments.filter((p) => +p.amount > 0) : [];
+	if (sale.invoice) main.push(left("Payment due"));
+	const parts = sale.invoice ? [] : Array.isArray(sale.payments) ? sale.payments.filter((p) => +p.amount > 0) : [];
 	if (parts.length)
 		// a split bill: each payment with its type and amount
 		parts.forEach((p) => {
@@ -191,9 +194,9 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 			amountRow(first, p.amount);
 			rest.forEach((r) => main.push(left("  " + r)));
 		});
-	else main.push(left("Paid by " + (sale.payment || "Cash")));
+	else if (!sale.invoice) main.push(left("Paid by " + (sale.payment || "Cash")));
 	// a split bill with no cash share has no cash to report, whatever the checkout recorded
-	if (sale.cashTendered != null && (!parts.length || parts.some((p) => p.method === "Cash"))) {
+	if (!sale.invoice && sale.cashTendered != null && (!parts.length || parts.some((p) => p.method === "Cash"))) {
 		main.push(left(padRight("Cash received", 26) + padLeft(money(sale.cashTendered), 20)));
 		main.push(left(padRight("Change", 26) + padLeft(money(sale.changeGiven || 0), 20)));
 	}

@@ -75,6 +75,7 @@ export function bindServices(ctx) {
 			deleteSalePermanently: sales.deleteSalePermanently,
 			voidCurrentOrder: sales.voidCurrentOrder,
 			saveOpenOrder: sales.saveOpenOrder,
+			printInvoice: sales.printInvoice,
 			resendOpenOrder: sales.resendOpenOrder,
 			approveItemRemoval: sales.approveItemRemoval,
 			stockOverride: sales.stockOverride,

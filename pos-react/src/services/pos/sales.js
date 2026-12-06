@@ -442,6 +442,43 @@ export async function voidCurrentOrder(ctx, cart) {
 }
 
 /** Saves (or updates) an open order; optionally sends it to the kitchen. */
+/**
+ * Prints an invoice for an order that is not paid yet: the receipt layout without the payment lines, to hand to the client.
+ * `input` is the cart (or open order lines) with its discount, customer, channel and service charge choice; nothing is saved
+ * and no order number is used up (the next number shown is the one the sale gets).
+ */
+export async function printInvoice(ctx, input) {
+	const d = ctx.data();
+	const s = ctx.session();
+	const f = ctx.features();
+	const cart = input.cart || [];
+	if (!cart.length) return void (await ctx.ui.alert("Add at least one item to the order first."));
+	const discount = f["checkout.discounts"] ? input.discount : { type: "percent", value: 0 };
+	const supported = f["checkout.serviceCharge"] && serviceChargeSupported(d.settings);
+	const serviceOpts = { rules: resolveOptions(d.settings, "serviceCharge", s.locationId), override: input.serviceOverride };
+	const totals = cartTotals(cart, discount, d.settings, supported, input.orderChannel, serviceOpts);
+	const serviceAmount = serviceChargeAmount(cart, discount, d.settings, supported, { ...serviceOpts, channel: input.orderChannel });
+	const discountValue = discountAmount(cart, discount);
+	const lines = JSON.parse(JSON.stringify(cart));
+	if (serviceAmount) lines.push(makeServiceLine(serviceAmount, Number(d.settings.serviceChargeRate) || 0));
+	for (const row of totals.taxRows) lines.push(makeTaxLine(row));
+	if (discountValue) lines.push(makeDiscountLine(discountValue));
+	const customer = d.customers.find((c) => c.id === input.customerId);
+	const invoice = {
+		invoice: true,
+		id: "invoice",
+		receipt: input.orderNumber || nextOrderNumber(d, s.deviceId).number,
+		date: today(),
+		createdAt: nowIso(),
+		customerName: customer?.name || "",
+		lines,
+		total: lines.reduce((a, l) => a + l.price * l.qty, 0),
+		discount: { ...discount, amount: discountValue, subtotal: totals.subtotal },
+		locationId: s.locationId === "all" ? "" : s.locationId,
+	};
+	return printReceipt(ctx, invoice);
+}
+
 export async function saveOpenOrder(ctx, input) {
 	const d = ctx.data();
 	const s = ctx.session();
