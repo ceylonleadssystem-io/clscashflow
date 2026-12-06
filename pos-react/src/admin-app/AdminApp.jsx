@@ -109,6 +109,8 @@ export function AdminApp() {
 
 	const list = accounts.filter((a) => (!fStatus || statusOf(a).value === fStatus) && (!fSub || subscriptionOf(a).value === fSub)).filter((a) => !q.trim() || (a.business + " " + a.email + " " + a.name).toLowerCase().includes(q.trim().toLowerCase()));
 	const current = accounts.find((a) => a.id === selected);
+	// statistics are about real businesses only; test accounts stay listed under Account management
+	const realAccounts = accounts.filter((a) => statusOf(a).value !== "test");
 
 	return (
 		<div className="admin-app">
@@ -170,19 +172,18 @@ export function AdminApp() {
 					{stats && (
 						<section className="admin-summary">
 							<div className="card"><div className="label">Trial</div><div className="value">{stats.trialAccounts ?? accounts.filter((a) => statusOf(a).value === "trial").length}</div></div>
-							<div className="card"><div className="label">Test</div><div className="value">{stats.testAccounts}</div></div>
 							<div className="card"><div className="label">Live</div><div className="value">{stats.liveAccounts ?? accounts.filter((a) => statusOf(a).value === "live").length}</div></div>
 							<div className="card"><div className="label">Revenue this month</div><div className="value admin-small">LKR {Number(stats.revenueThisMonth || 0).toLocaleString()}</div></div>
-							<div className="card"><div className="label">Disabled accounts</div><div className="value" style={{ color: accounts.some((a) => a.paused) ? "#a5362b" : undefined }}>{accounts.filter((a) => a.paused).length}</div></div>
+							<div className="card"><div className="label">Disabled accounts</div><div className="value" style={{ color: realAccounts.some((a) => a.paused) ? "#a5362b" : undefined }}>{realAccounts.filter((a) => a.paused).length}</div></div>
 						</section>
 					)}
-					<ChurnPanel accounts={accounts} onOpen={setSelected} />
-					<OverallAnalytics accounts={accounts} onOpen={setSelected} />
-					<HeatmapPanel accounts={accounts} />
-					<FunnelPanel accounts={accounts} onOpen={setSelected} />
-					<TypesPanel accounts={accounts} />
-					<LossPanel accounts={accounts} onOpen={setSelected} />
-					<KitchenPanel accounts={accounts} onOpen={setSelected} />
+					<ChurnPanel accounts={realAccounts} onOpen={setSelected} />
+					<OverallAnalytics accounts={realAccounts} onOpen={setSelected} />
+					<HeatmapPanel accounts={realAccounts} />
+					<FunnelPanel accounts={realAccounts} onOpen={setSelected} />
+					<TypesPanel accounts={realAccounts} />
+					<LossPanel accounts={realAccounts} onOpen={setSelected} />
+					<KitchenPanel accounts={realAccounts} onOpen={setSelected} />
 						</div>
 					)}
 					{mainTab === "accounts" && (

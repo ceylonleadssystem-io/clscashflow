@@ -5,7 +5,8 @@ vi.mock("../printers/xprinter/helperClient", () => ({ helperRunning: vi.fn(async
 import { helperRunning, sendViaHelper } from "../printers/xprinter/helperClient";
 import { addProduct, createHarness, line, noDiscount } from "./harness";
 import { PRINTER_MODELS } from "../printers";
-import { KITCHEN_CONNECTIONS, RECEIPT_CONNECTIONS, connectionLabel, copyPrinters, networkError, normalizePrinter, printerError, receiptPlan, receiptPrinterId, receiptSetupHint, ticketPlan } from "../domain/devices";
+import { KITCHEN_CONNECTIONS, RECEIPT_CONNECTIONS, connectionLabel, copyPrinters, labelConnection, labelTarget, networkError, normalizePrinter, printerError, receiptPlan, receiptPrinterId, receiptSetupHint, ticketPlan } from "../domain/devices";
+import { labelPrinter } from "../services/printing/labelPrinter";
 
 const net = (kind = "ethernet", extra = {}) => ({ kind, host: "192.168.1.50", ...extra });
 const receipt = (connection) => ({ id: receiptPrinterId("dev1"), deviceId: "dev1", role: "receipt", connection, receiptCopies: 2 });
@@ -182,5 +183,38 @@ describe("printer model", () => {
 		expect(normalizePrinter(receipt(net())).model).toBe("xprinter");
 		expect(normalizePrinter({ ...receipt(net()), model: "acme" }).model).toBe("xprinter");
 		expect(normalizePrinter({ ...kitchen(net()), model: "xprinter" }).model).toBe("xprinter");
+	});
+});
+
+describe("kitchen tickets and labels through the print helper", () => {
+	const label = { labelPrinters: { dev1: { kind: "wifi", host: "10.0.0.9" } }, barcodePrinter: { vendorId: 1 } };
+	beforeEach(() => {
+		sendToPrinter.mockClear();
+		sendViaHelper.mockClear();
+		helperRunning.mockResolvedValue(false);
+	});
+	afterEach(() => helperRunning.mockResolvedValue(false));
+
+	it("sends a kitchen ticket to the helper when it is running, else to the printer's page", async () => {
+		const station = { id: "st-k", name: "Kitchen", type: "printer", printer: net() };
+		const h = await createHarness({ settings: { businessType: "restaurant" } });
+		await h.svc.printing.testStation(station);
+		expect(sendToPrinter).toHaveBeenCalledTimes(1);
+		helperRunning.mockResolvedValue(true);
+		await h.svc.printing.testStation(station);
+		expect(sendViaHelper).toHaveBeenCalledTimes(1);
+		expect(sendToPrinter).toHaveBeenCalledTimes(1);
+	});
+	it("keeps a device on USB labels unless a usable network address is saved for it", () => {
+		expect(labelTarget(label, "dev1")).toEqual({ vendorId: 1, network: { host: "10.0.0.9" } });
+		expect(labelTarget(label, "dev2")).toEqual({ vendorId: 1 });
+		expect(labelConnection({ labelPrinters: { dev1: { kind: "wifi", host: "8.8.8.8" } } }, "dev1")).toEqual({ kind: "usb", model: "xprinter" });
+	});
+	it("prints a network label job only through the helper", async () => {
+		await expect(labelPrinter.calibrate(labelTarget(label, "dev1"))).rejects.toThrow(/Print Helper/);
+		helperRunning.mockResolvedValue(true);
+		await labelPrinter.calibrate(labelTarget(label, "dev1"));
+		expect(sendViaHelper).toHaveBeenCalledWith({ host: "10.0.0.9" }, expect.any(Uint8Array));
+		expect(new TextDecoder().decode(sendViaHelper.mock.calls[0][1])).toContain("GAPDETECT");
 	});
 });

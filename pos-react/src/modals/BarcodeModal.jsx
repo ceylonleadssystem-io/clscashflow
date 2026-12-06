@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { Modal, ModalBody } from "../components/ui";
 import { cleanBarcode, sizedBarcode, uniqueBarcode } from "../services/printing/barcode";
+import { labelTarget } from "../domain/devices";
 import { productSizeGroup } from "../domain/catalog";
 import { productSizeItem, productStockItem } from "../domain/inventory";
 import { barcodeLabelCopy, barcodeLabelsHtml, downloadLabelPng, labelPrinter, resolveLabelStock } from "../services/printing/labelPrinter";
@@ -21,7 +22,7 @@ import { T } from "../db/tables";
 export function BarcodeModalHost() {
 	const { barcodeProductId, closeBarcode } = useModals();
 	const data = useData();
-	const { ctx } = usePos();
+	const { ctx, deviceId } = usePos();
 	const ui = useUi();
 	const usbLabels = useFeature("hardware.labelPrinter");
 	const [copies, setCopies] = useState(1);
@@ -56,6 +57,9 @@ export function BarcodeModalHost() {
 	const stock = resolveLabelStock(data.settings.labelStock);
 	const size = [String(stock.width), String(stock.height)];
 
+	const target = labelTarget(data.settings, deviceId);
+	const host = target.network?.host;
+
 	const printBrowser = async () => {
 		if (!total) return void (await ui.alert("Enter how many labels to print for at least one size."));
 		printHtmlInFrame(barcodeLabelsHtml(safe, runs, size), "Barcode label print job");
@@ -66,12 +70,12 @@ export function BarcodeModalHost() {
 		if (!total) return void (await ui.alert("Enter how many labels to print for at least one size."));
 		try {
 			for (const run of runs)
-				await labelPrinter.print(labelOf(run), run.copies, size, data.settings.barcodePrinter || {}, { gapMm: stock.gap, offsetX: stock.offsetX, offsetY: stock.offsetY, marginMm: stock.marginMm });
+				await labelPrinter.print(labelOf(run), run.copies, size, target, { gapMm: stock.gap, offsetX: stock.offsetX, offsetY: stock.offsetY, marginMm: stock.marginMm });
 			closeBarcode();
-			ui.notice(`${total} ${stock.width} × ${stock.height} mm barcode label${total === 1 ? "" : "s"} sent to the USB label printer using item code ${safe.code}.`);
+			ui.notice(`${total} ${stock.width} × ${stock.height} mm barcode label${total === 1 ? "" : "s"} sent to the ${host ? "label printer at " + host : "USB label printer"} using item code ${safe.code}.`);
 		} catch (e) {
 			if (e.usbKind === "denied") return void ((await ui.confirm("Barcode labels were not printed. " + e.message + "\n\nPrint these labels through the browser print dialog now?")) && printBrowser());
-			await ui.alert("Barcode labels were not printed. " + (e.message || "Reconnect the USB barcode printer and try again."));
+			await ui.alert("Barcode labels were not printed. " + (e.message || "Check the label printer and try again."));
 		}
 	};
 	// the label as a print-ready PNG named after the item (an item with sizes gets one file per size chosen, "Item - M.png")
@@ -103,7 +107,7 @@ export function BarcodeModalHost() {
 			onClose={closeBarcode}
 			footer={
 				<>
-					{usbLabels && (
+					{usbLabels && !host && (
 						<button className="btn out" onClick={detect}>
 							Detect USB Label Printer
 						</button>
@@ -143,8 +147,8 @@ export function BarcodeModalHost() {
 					)}
 				</div>
 				<LabelStockPicker />
-				<div className={"hardware-status" + (status.connected ? "" : " offline")} id="barcode-printer-status">
-					{status.message}
+				<div className={"hardware-status" + (host || status.connected ? "" : " offline")} id="barcode-printer-status">
+					{host ? `Network label printer at ${host}. Labels print through the Ceylonry Print Helper.` : status.message}
 				</div>
 			</ModalBody>
 		</Modal>

@@ -6,6 +6,7 @@
 import { claimUsbOutput, transferChunks } from "./usb";
 import { receiptPrinter } from "./receiptPrinter";
 import { kotEscPos, kotHtml } from "./documents";
+import { helperRunning, sendViaHelper } from "../../printers/xprinter/helperClient";
 import { sendToPrinter } from "../../printers/xprinter/networkPrinter";
 import { isNetworkKind } from "../../domain/devices";
 import { localPrintPreview, showPrintPreview } from "./localPrintPreview";
@@ -43,7 +44,9 @@ async function endpointFor(saved) {
 export async function printKitchenTicket(station, ticket) {
 	if (isNetworkKind(station.printer?.kind)) {
 		if (localPrintPreview()) return void showPrintPreview({ title: `Kitchen ticket for ${station.name} (network printer ${station.printer.host})`, html: kotHtml(ticket, { station: station.name, autoPrint: false }) });
-		await sendToPrinter(station.printer, kotEscPos(ticket));
+		// like receipts: the print helper takes the job when it is running on this computer
+		const send = (await helperRunning()) ? sendViaHelper : sendToPrinter;
+		await send(station.printer, kotEscPos(ticket));
 		return void log.info("kitchen ticket printed on network printer", { station: station.name, order: ticket.orderNumber });
 	}
 	const saved = station.printer?.usb;

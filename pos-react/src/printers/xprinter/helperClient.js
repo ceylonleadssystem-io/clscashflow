@@ -46,7 +46,7 @@ export async function sendViaHelper({ host }, bytes) {
 	} catch (error) {
 		seen = { at: 0, up: false };
 		log.error("print helper not reached", error);
-		throw new Error("The Ceylonry Print Helper is not running on this computer. Start it from the tray icon (Windows notification area or Mac menu bar), or set this printer's helper option to Automatic.");
+		throw new Error("The Ceylonry Print Helper is not running on this computer. Start it from the tray icon (Windows notification area or Mac menu bar).");
 	}
 	const body = await res.json().catch(() => ({}));
 	if (!res.ok) {

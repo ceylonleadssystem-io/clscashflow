@@ -2,6 +2,7 @@
  * USB TSPL label printer (gap labels: 30 x 20, 38 x 25, 50 x 25 or 60 x 40 mm, 3 mm gap): label layouts, bitmap print jobs, WebUSB connect/
  * restore/calibrate/print, plus the on-screen label preview and the browser-print (Android Print) label HTML.
  */
+import { helperRunning, sendViaHelper } from "../../printers/xprinter/helperClient";
 import { claimUsbOutput, createEmitter, transferChunks } from "./usb";
 import { localPrintPreview, showLabelPreview } from "./localPrintPreview";
 import { cleanBarcode, code128Units, drawCode128, sizedBarcode } from "./barcode";
@@ -363,11 +364,17 @@ class LabelPrinter {
 			throw new Error("The USB barcode printer stopped accepting label data.");
 		}
 	}
+	/** A label job is a picture, which the printer's web page cannot take, so a network printer needs the print helper. */
+	async _network({ host }, bytes) {
+		if (!(await helperRunning())) throw new Error("A Wi-Fi or Ethernet label printer needs the Ceylonry Print Helper running on this computer. Start it from the tray icon, or download it from Device Manager > Printers > Label printer.");
+		await sendViaHelper({ host }, bytes);
+	}
 	/** Teach the printer the label length and gap of the loaded roll (use the real size/gap of the labels). */
 	async calibrate(saved, stock) {
-		await this._ensure(saved);
+		if (!saved?.network) await this._ensure(saved);
 		const s = resolveLabelStock(stock);
 		const cmd = new TextEncoder().encode(tsplSetup(s.width, s.height, s.gap) + "GAPDETECT\r\n");
+		if (saved?.network) return this._network(saved.network, cmd);
 		if ((await this.device.transferOut(this.endpoint, cmd)).status !== "ok") throw new Error("The label printer did not accept calibration.");
 		log.info("label printer calibrated", { device: this.name, width: s.width, height: s.height, gap: s.gap });
 		this._set(`${this.name} calibrated for ${s.width} × ${s.height} mm labels with a ${s.gap} mm gap.`, true);
@@ -375,6 +382,7 @@ class LabelPrinter {
 	async print(product, copies, size, saved, opts) {
 		// local test mode: no printer needed, show the label that would be printed
 		if (localPrintPreview()) return void showLabelPreview({ title: "Label · " + (product.name || "Item"), bytes: tsplBitmapBytes(product, copies, size, opts), size, copies });
+		if (saved?.network) return this._network(saved.network, tsplBitmapBytes(product, copies, size, opts));
 		await this._ensure(saved);
 		const bytes = tsplBitmapBytes(product, copies, size, opts);
 		// Over USB it is sent in 4 KB chunks like the receipt printer: one 6 KB bulk transfer is rejected or truncated by some printers.
@@ -388,6 +396,7 @@ class LabelPrinter {
 		const bytes = tsplAlignmentBytes([String(st.width), String(st.height)], { gapMm: st.gap, offsetX: st.offsetX, offsetY: st.offsetY });
 		// local test mode: no printer needed, show the calibration label that would be printed
 		if (localPrintPreview()) return void showLabelPreview({ title: "Calibration label", bytes, size: [String(st.width), String(st.height)] });
+		if (saved?.network) return this._network(saved.network, bytes);
 		await this._ensure(saved);
 		await this._send(bytes, "alignment label");
 		log.info("alignment test label sent", { device: this.name, offsetX: st.offsetX, offsetY: st.offsetY });

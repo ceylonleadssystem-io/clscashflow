@@ -3,6 +3,7 @@
  * calibration) and the USB barcode scanner, with status lines and a scanner test.
  */
 import { useEffect, useState } from "react";
+import { labelTarget } from "../../domain/devices";
 import { useData } from "../../store/DataProvider";
 import { useFeature } from "../../store/FeatureProvider";
 import { usePos } from "../../store/PosProvider";
@@ -33,7 +34,7 @@ function ConnectButton({ name, label, className = "btn", onClick }) {
 /** USB receipt printer, label printer and barcode scanner connection controls. `parts` picks which of them are shown. */
 export function HardwarePanel({ parts = ["receipt", "label", "scanner"] }) {
 	const data = useData();
-	const { svc, currentUser } = usePos();
+	const { svc, currentUser, deviceId } = usePos();
 	const ui = useUi();
 	const usb = useFeature("hardware.usbPrinter");
 	const label = useFeature("hardware.labelPrinter");
@@ -44,6 +45,7 @@ export function HardwarePanel({ parts = ["receipt", "label", "scanner"] }) {
 	const [testOpen, setTestOpen] = useState(false);
 	const [testValue, setTestValue] = useState("");
 	const settings = data.settings;
+	const labelHost = labelTarget(settings, deviceId).network?.host;
 
 	useEffect(() => {
 		receiptPrinter.onRemember = (usbPrinter) => svc.settings.patchSettings({ usbPrinter, printerType: "usb-direct", autoPrint: true });
@@ -94,17 +96,17 @@ export function HardwarePanel({ parts = ["receipt", "label", "scanner"] }) {
 			{label && parts.includes("label") && (
 				<div className="hw-section" id="hw-label-printer">
 					<div>
-						<strong>USB barcode label printer</strong>
-						<div className="plan-settings-note">Saved USB label printers reconnect automatically after the first browser permission approval. If Windows keeps the printer for its own driver (the browser says "Access denied"), install the printer's Windows driver and print the labels through the browser print option.</div>
+						<strong>{labelHost ? "Network barcode label printer" : "USB barcode label printer"}</strong>
+						<div className="plan-settings-note">{labelHost ? "Labels print through the Ceylonry Print Helper on this computer." : "Saved USB label printers reconnect automatically after the first browser permission approval. If Windows keeps the printer for its own driver (the browser says \"Access denied\"), install the printer's Windows driver and print the labels through the browser print option."}</div>
 					</div>
 					<div className="hw-actions">
-						<ConnectButton className="btn out" name={labelPrinter.deviceName} label="Connect Label Printer" onClick={() => attempt(() => labelPrinter.connect(), "Could not connect the USB barcode printer.")} />
+						{!labelHost && <ConnectButton className="btn out" name={labelPrinter.deviceName} label="Connect Label Printer" onClick={() => attempt(() => labelPrinter.connect(), "Could not connect the USB barcode printer.")} />}
 						<button
 							className="btn out"
 							type="button"
 							onClick={() =>
 								attempt(async () => {
-									await labelPrinter.calibrate(settings.barcodePrinter || {}, settings.labelStock);
+									await labelPrinter.calibrate(labelTarget(settings, deviceId), settings.labelStock);
 									ui.notice("Barcode label printer calibrated for the selected label size and gap. Print one test label next.");
 								}, "Barcode label printer calibration failed.")
 							}
@@ -112,8 +114,8 @@ export function HardwarePanel({ parts = ["receipt", "label", "scanner"] }) {
 							Calibrate Label Gap
 						</button>
 					</div>
-					<div id="settings-barcode-printer-status" className={"hardware-status" + (labels.connected ? "" : " offline")}>
-						{labels.message}
+					<div id="settings-barcode-printer-status" className={"hardware-status" + (labelHost || labels.connected ? "" : " offline")}>
+						{labelHost ? "Network label printer at " + labelHost + "." : labels.message}
 					</div>
 					<div className="hw-wide">
 						<LabelStockPicker />

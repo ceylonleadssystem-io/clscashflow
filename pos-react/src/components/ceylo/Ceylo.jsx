@@ -4,6 +4,7 @@
  * each fix button only opens the screen where the person makes the change.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { labelTarget } from "../../domain/devices";
 import { runSetupChecks, summarize } from "../../domain/ceylo";
 import { FULL_SETTINGS_ROLES } from "../../config/roles";
 import { useData } from "../../store/DataProvider";
@@ -83,7 +84,7 @@ function useSetupChecks() {
 	const data = useData();
 	const { enabled } = useFeatures();
 	const { cloudStatus, authKind } = useSession();
-	const { locationId } = usePos();
+	const { locationId, deviceId } = usePos();
 	const [kds, setKds] = useState(kdsLink.state());
 	useEffect(() => kdsLink.subscribe(setKds), []);
 	const [receipt, setReceipt] = useState(receiptPrinter.status.connected);
@@ -108,7 +109,8 @@ function useSetupChecks() {
 				cloud: authKind === "appwrite",
 				cloudState: cloudStatus?.state || "",
 				kds,
-				printers: { receipt, label },
+				// a network label printer holds no connection, so one that is set up counts as connected
+				printers: { receipt, label: label || !!labelTarget(data.settings, deviceId).network },
 				scanner,
 				customers: data.customers,
 				inventory: data.inventory,
@@ -119,7 +121,7 @@ function useSetupChecks() {
 				locationId,
 			}),
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[data.settings, data.users, data.locations, data.products, data.customers, data.inventory, data.modifiers, data.openOrders, data.timeEntries, data.cashShifts, locationId, enabled, authKind, cloudStatus?.state, kds, receipt, label, scanner],
+		[data.settings, data.users, data.locations, data.products, data.customers, data.inventory, data.modifiers, data.openOrders, data.timeEntries, data.cashShifts, locationId, deviceId, enabled, authKind, cloudStatus?.state, kds, receipt, label, scanner],
 	);
 }
 
