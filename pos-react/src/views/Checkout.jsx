@@ -27,6 +27,7 @@ const TOOL_ICONS = {
 	discount: <><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>,
 	split: <><path d="M12 3v6M12 9 5 15M12 9l7 6" /><circle cx="5" cy="18" r="2.5" /><circle cx="19" cy="18" r="2.5" /></>,
 	customer: <><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" /></>,
+	invoice: <><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" /></>,
 	void: <><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6" /></>,
 };
 const ToolBox = ({ icon, label, onClick, danger, disabled, id }) => (
@@ -201,6 +202,7 @@ export function Checkout() {
 							{discounts && <ToolBox id="tool-discount" icon="discount" label="Discount" disabled={!c.cart.length} onClick={() => setTool("discount")} />}
 							{splitBill && <ToolBox id="tool-split" icon="split" label="Split Order" disabled={!c.cart.length} onClick={() => c.setSplitOpen(true)} />}
 							{customerLookup && <ToolBox id="tool-customer" icon="customer" label="Customer" onClick={() => setTool("customer")} />}
+							<ToolBox id="tool-invoice" icon="invoice" label="Print Invoice" disabled={!c.cart.length} onClick={() => c.printInvoice(orderNo)} />
 							<ToolBox id="tool-void" icon="void" label="Void Order" danger disabled={!c.cart.length} onClick={c.voidOrder} />
 						</div>
 						<div className="pay-actions">

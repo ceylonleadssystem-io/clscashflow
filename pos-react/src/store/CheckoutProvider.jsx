@@ -431,6 +431,12 @@ export function CheckoutProvider({ children }) {
 		[svc, cart, discount, customerId, orderReference, orderChannel, platformOrderId, openOrderId, serviceOverride, kitchen, resetOrder, go],
 	);
 
+	/** Prints the order as it stands as an invoice (no payment lines) to hand to the client; nothing is saved. */
+	const printInvoice = useCallback(
+		(orderNumber) => svc.sales.printInvoice({ cart, discount, customerId, orderChannel, serviceOverride, orderNumber }),
+		[svc, cart, discount, customerId, orderChannel, serviceOverride],
+	);
+
 	const loadOpenOrder = useCallback(
 		async (id) => {
 			const order = data.openOrders.find((o) => o.id === id && o.status === "open");
@@ -484,7 +490,7 @@ export function CheckoutProvider({ children }) {
 		orderChannel, setOrderChannel, pickOrderChannel: (v) => (setChannelPicked(true), setOrderChannel(v)), platformOrderId, setPlatformOrderId, openOrderId, category, setCategory, search, setSearch,
 		picker, setPicker, approval, setApproval, approveRemoval, stockApproval, setStockApproval, approveStock, serviceAvailable, serviceOn, serviceRules, setServiceCharge, splitOpen, setSplitOpen, customerModal, setCustomerModal, totals, channels, busy: busyUi,
 		addProduct, addScanned, addConfigured, changeLineQty, removeProductFromCart, resetOrder, applyDiscount, clearDiscount, prefillDiscount,
-		completeSale, voidOrder, saveOrder, loadOpenOrder, splitOpenOrder, newOpenOrder, applyReward, onCustomerSaved,
+		completeSale, voidOrder, saveOrder, printInvoice, loadOpenOrder, splitOpenOrder, newOpenOrder, applyReward, onCustomerSaved,
 	};
 	return <CheckoutContext.Provider value={value}>{children}</CheckoutContext.Provider>;
 }

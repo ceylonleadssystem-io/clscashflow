@@ -218,3 +218,27 @@ describe("kitchen tickets and labels through the print helper", () => {
 		expect(new TextDecoder().decode(sendViaHelper.mock.calls[0][1])).toContain("GAPDETECT");
 	});
 });
+
+describe("invoice for an unpaid order", () => {
+	it("prints the receipt layout without payment lines, and no sale is saved", async () => {
+		sendToPrinter.mockClear();
+		const h = await createHarness({ settings: { businessType: "retail", devicePrinters: [{ ...receipt(net()), receiptCopies: 1 }] } });
+		const p = await addProduct(h);
+		const sales = h.data().sales.length;
+		const { receiptLayout } = await import("../services/printing/documents");
+		const base = { receipt: "ORD-0001", date: "2026-12-06", lines: [{ name: "Tea", qty: 2, price: 100 }], total: 200, payment: "Cash", cashTendered: 500, changeGiven: 300 };
+		const text = (sale) => receiptLayout(sale, {}).main.map((l) => l.text).join("\n");
+		expect(text(base)).toMatch(/Paid by Cash/);
+		const invoice = text({ ...base, invoice: true, customerName: "Acme" });
+		expect(invoice).toMatch(/INVOICE ORD-0001/);
+		expect(invoice).toMatch(/Customer: Acme/);
+		expect(invoice).toMatch(/Payment due/);
+		expect(invoice).not.toMatch(/Paid by|Cash received|Change/);
+		await h.svc.sales.printInvoice({ cart: [line(p)], discount: noDiscount });
+		expect(sendToPrinter).toHaveBeenCalledTimes(1);
+		const sent = new TextDecoder("latin1").decode(sendToPrinter.mock.calls[0][1]);
+		expect(sent).toMatch(/INVOICE/);
+		expect(sent).not.toMatch(/Paid by/);
+		expect(h.data().sales.length).toBe(sales);
+	});
+});
