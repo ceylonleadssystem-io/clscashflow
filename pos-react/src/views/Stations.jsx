@@ -1,16 +1,16 @@
 /**
- * Stations page (Items menu): the kitchen printers and Kitchen Displays a business sends prep tickets to. For each printer station the
- * physical printer is chosen here (USB ESC/POS printer or the system print dialog); each Kitchen Display station is paired with its own
+ * Stations page (Items menu): the kitchen printers and Kitchen Displays a business sends prep tickets to. The physical printer of a
+ * printer station is chosen per register in Settings, Device Manager, Printers; each Kitchen Display station is paired with its own
  * kitchen screen. Items are assigned to stations in the item form, and the main station is chosen in Settings, Receipt Printing.
  */
 import { useEffect, useMemo, useState } from "react";
 import { Panel } from "../components/ui";
 import { kitchenStations, PRINTER_KINDS, STATION_TYPES } from "../domain/kitchenStations";
-import { chooseKitchenPrinter, usbSupported } from "../services/printing/kitchenPrinters";
 import { KdsPairing } from "../KDS/KdsPairing";
 import { useData } from "../store/DataProvider";
 import { useFeature } from "../store/FeatureProvider";
 import { usePos } from "../store/PosProvider";
+import { openSettingsTab } from "../store/settingsTab";
 import { useUi } from "../store/UiProvider";
 
 const newId = () => "st-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -43,14 +43,6 @@ export function Stations() {
 		setRows((list) => list.filter((_, j) => j !== i));
 	};
 	const add = (type) => setRows((list) => [...list, { id: newId(), name: "", type, ...(type === "printer" ? { printer: { kind: "none" } } : {}) }]);
-	const pickUsb = async (i) => {
-		try {
-			const usb = await chooseKitchenPrinter();
-			if (usb) patch(i, { printer: { kind: "usb", usb } });
-		} catch (e) {
-			await ui.alert(e.message);
-		}
-	};
 	const save = async () => {
 		setBusy(true);
 		try {
@@ -117,25 +109,20 @@ export function Stations() {
 										)
 									) : (
 										<div className="station-detail">
-											<label className="station-printer">
-												<span className="label">Printer</span>
-												<select className="input" value={p.kind} onChange={(e) => patch(i, { printer: { ...p, kind: e.target.value } })}>
-													{PRINTER_KINDS.map((k) => (
-														<option key={k.value} value={k.value} disabled={k.value === "usb" && !usbSupported()}>
-															{k.label}
-														</option>
-													))}
-												</select>
-											</label>
-											{p.kind === "usb" && (
-												<>
-													<span className="station-device">{p.usb ? p.usb.productName + (p.usb.serialNumber ? " · " + p.usb.serialNumber : "") : "No printer chosen yet"}</span>
-													<button type="button" className="btn out" onClick={() => pickUsb(i)}>
-														{p.usb ? "Change USB printer" : "Choose USB printer"}
+											{p.kind === "none" ? (
+												<span className="muted station-device">
+													The printer is chosen for each register under{" "}
+													<button type="button" className="link-btn" onClick={() => openSettingsTab("page:printers")}>
+														Device Manager &gt; Printers
 													</button>
-												</>
+													.
+												</span>
+											) : (
+												// a printer chosen here before the Device Manager took this over keeps printing until a device sets one
+												<span className="muted station-device">
+													Prints on {p.kind === "usb" ? p.usb?.productName || "a USB printer" : PRINTER_KINDS.find((k) => k.value === p.kind)?.label}. Set it per register under Device Manager &gt; Printers.
+												</span>
 											)}
-											{p.kind === "system" && <span className="muted station-device">Opens the print dialog for each order; choose this station's printer there.</span>}
 											{p.kind !== "none" && (
 												<button type="button" className="btn out" disabled={!isSaved(r)} title={isSaved(r) ? "" : "Save first"} onClick={() => svc.printing.testStation(r)}>
 													Test print
@@ -162,8 +149,7 @@ export function Stations() {
 						</button>
 					</div>
 					<div className="print-note">
-						Items with no station go to the main station (the first one; change it in Settings, Receipt Printing). USB printers print
-						straight away without a dialog (Chrome on Android, Windows or macOS). A printer used for receipts can also be a kitchen station.
+						Items with no station go to the main station (the first one; change it in Settings, Receipt Printing). Printers are connected per register in Settings, Device Manager, Printers.
 					</div>
 				</div>
 			</Panel>
