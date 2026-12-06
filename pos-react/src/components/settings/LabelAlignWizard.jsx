@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal, ModalBody } from "../ui";
 import { alignmentAdjust, drawAlignmentLabel, labelPrinter, resolveLabelStock } from "../../services/printing/labelPrinter";
+import { labelTarget } from "../../domain/devices";
 import { useData } from "../../store/DataProvider";
 import { usePos } from "../../store/PosProvider";
 import { useUi } from "../../store/UiProvider";
@@ -18,7 +19,7 @@ const SIDES = [
  * The shift is saved with settings.labelStock after every round.
  */
 export function LabelAlignWizard({ onClose }) {
-	const { svc } = usePos();
+	const { svc, deviceId } = usePos();
 	const { settings } = useData();
 	const ui = useUi();
 	const [step, setStep] = useState("start"); // start | ask | sides | done
@@ -40,11 +41,11 @@ export function LabelAlignWizard({ onClose }) {
 	const print = async (next) => {
 		setBusy(true);
 		try {
-			await labelPrinter.printAlignment(settings.barcodePrinter || {}, next);
+			await labelPrinter.printAlignment(labelTarget(settings, deviceId), next);
 			setRounds((r) => r + 1);
 			setStep("ask");
 		} catch (e) {
-			await ui.alert("The calibration label was not printed. " + (e.message || "Connect the USB label printer first."));
+			await ui.alert("The calibration label was not printed. " + (e.message || "Connect the label printer first."));
 		} finally {
 			setBusy(false);
 		}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { hasCapability } from "../../config/capabilities";
 import { KDS_DEFAULTS, cleanKds, kdsError, kdsSettingsOf } from "../../domain/kdsSettings";
 import { formatBytes, healthIssues, rateLatency } from "../../domain/health";
-import { devicesOf } from "../../domain/devices";
+import { devicesOf, labelTarget } from "../../domain/devices";
 import { kitchenStations } from "../../domain/kitchenStations";
 import { NumberRow, PageHeader, SectionCard, SettingRow, ToggleRow } from "../../components/settings/kit/rows";
 import { EmptyState, StatusBadge } from "../../components/settings/kit/entities";
@@ -161,7 +161,7 @@ export function HealthPage() {
 	const kds = kdsLink.state();
 	const kdsStations = kitchenStations(settings, useFeature("checkout.kds")).filter((s) => s.type === "kds");
 	const usbReceipt = !!settings.usbPrinter?.vendorId;
-	const usbLabel = !!settings.barcodePrinter?.vendorId;
+	const usbLabel = !!settings.barcodePrinter?.vendorId && !labelTarget(settings, deviceId).network;
 	const usbScanner = !!settings.usbScanner?.vendorId;
 	const kitchenTickets = data.kitchenTickets || [];
 	const failedTickets = kitchenTickets.filter((t) => t.status === "printer-unavailable").length;

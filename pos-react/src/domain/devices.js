@@ -28,6 +28,24 @@ export const KITCHEN_CONNECTIONS = [
 ];
 /** A Wi-Fi or Ethernet printer, printed through its own web page (printers/xprinter/networkPrinter.js). */
 export const isNetworkKind = (kind) => kind === "wifi" || kind === "ethernet";
+/** The label printer of a device: USB (the default), or a Wi-Fi / Ethernet one printed through the print helper. */
+export const LABEL_CONNECTIONS = [
+	{ value: "usb", label: "USB print" },
+	{ value: "wifi", label: "Xprinter Wireless (Wi-Fi)" },
+	{ value: "ethernet", label: "Xprinter Ethernet (LAN)" },
+];
+/** How labels print on this device: { kind, model, host? }. Kept in settings.labelPrinters, one entry per device; none = USB. */
+export function labelConnection(settings = {}, deviceId = "") {
+	const p = settings.labelPrinters?.[deviceId] || {};
+	const model = printerModelId(p.model);
+	return isNetworkKind(p.kind) && !networkError(p) ? { kind: p.kind, host: p.host.trim(), model } : { kind: "usb", model };
+}
+/** What labelPrinter's print and calibrate calls are given: the remembered USB printer, plus `network` when this device's is on the network. */
+export function labelTarget(settings = {}, deviceId = "") {
+	const c = labelConnection(settings, deviceId);
+	return { ...(settings.barcodePrinter || {}), ...(c.host ? { network: { host: c.host } } : {}) };
+}
+
 /** A connection the POS sends the printer commands to itself, without the print dialog. */
 export const isDirectKind = (kind) => kind === "usb" || isNetworkKind(kind);
 

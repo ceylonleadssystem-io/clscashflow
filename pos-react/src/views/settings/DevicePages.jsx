@@ -9,7 +9,7 @@ import { DetailDrawer, EmptyState, StatusBadge } from "../../components/settings
 import { PRINTER_MODELS, printerModelId } from "../../printers";
 import { HELPER_DOWNLOADS } from "../../printers/xprinter/helperClient";
 import { NumberRow, PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
-import { DEVICE_KINDS, KITCHEN_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, isNetworkKind, networkError, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
+import { DEVICE_KINDS, KITCHEN_CONNECTIONS, LABEL_CONNECTIONS, MAX_COPIES, RECEIPT_CONNECTIONS, connectionLabel, devicesOf, isNetworkKind, labelConnection, networkError, printerError, printersOf, receiptPlan, seriesError, stationsWithoutPrinter } from "../../domain/devices";
 import { kitchenStations } from "../../domain/kitchenStations";
 import { chooseKitchenPrinter, usbSupported } from "../../services/printing/kitchenPrinters";
 import { receiptPrinter } from "../../services/printing/receiptPrinter";
@@ -27,6 +27,58 @@ const HARDWARE = [
 	{ value: "kitchen", label: "Kitchen printer" },
 	{ value: "label", label: "Label printer" },
 ];
+
+function HelperDownload({ what }) {
+	return (
+		<p className="muted" id="helper-download">
+			Download the Ceylonry Print Helper:{" "}
+			{HELPER_DOWNLOADS.map((d, i) => (
+				<span key={d.id}>
+					{i > 0 && " · "}
+					<a href={d.url} rel="noreferrer" download>
+						{d.label}
+					</a>
+				</span>
+			))}
+			. Install it on the computer the printer is used from; it then sits in the tray and starts when you sign in. {what}
+		</p>
+	);
+}
+
+const modelOptions = PRINTER_MODELS.map((m) => ({ value: m.id, label: m.label }));
+const MODEL_HELP = "The make of this printer. Xprinter is the only model supported for now.";
+
+/** Model and connection of this device's label printer. Saved with its own button, so calibration below uses what is saved. */
+function LabelConnection({ settings, deviceId, onSave }) {
+	const saved = labelConnection(settings, deviceId);
+	const [draft, setDraft] = useState(saved);
+	const [tried, setTried] = useState(false);
+	const network = isNetworkKind(draft.kind);
+	const wrong = network ? networkError(draft) : "";
+	const changed = draft.kind !== saved.kind || draft.model !== saved.model || (network && (draft.host || "") !== (saved.host || ""));
+	const set = (next) => setDraft((x) => ({ ...x, ...next }));
+	const save = () => {
+		setTried(true);
+		if (!wrong) onSave({ ...settings.labelPrinters, [deviceId]: { model: draft.model, kind: draft.kind, ...(network ? { host: draft.host } : {}) } });
+	};
+	return (
+		<>
+			<SelectRow id="label-model" label="Printer model" help={MODEL_HELP} value={draft.model} options={modelOptions} onChange={(model) => set({ model })} />
+			<SelectRow id="label-connection" label="Connection" value={draft.kind} options={LABEL_CONNECTIONS} onChange={(kind) => set({ kind })} />
+			{network && (
+				<>
+					<TextRow id="label-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={draft.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => set({ host: host.trim() })} error={tried ? wrong : ""} />
+					<HelperDownload what="Network label printers print only while it is running." />
+				</>
+			)}
+			{changed && (
+				<button type="button" className="btn gold" id="save-label-printer" onClick={save}>
+					Save connection
+				</button>
+			)}
+		</>
+	);
+}
 
 export function Printers() {
 	const data = useData();
@@ -209,7 +261,7 @@ export function Printers() {
 											<div className="sk-list-main">
 												<div className="sk-list-line">
 													<strong>Label printer</strong>
-													<span className="muted">Barcode labels from this device</span>
+													<span className="muted">Barcode labels from this device{labelConnection(settings, deviceId).host ? " · " + labelConnection(settings, deviceId).host : ""}</span>
 												</div>
 											</div>
 											<span className="sk-list-actions">
@@ -283,37 +335,32 @@ export function Printers() {
 						You are setting up {current?.name}, which is not the device you are using. Receipts and tickets printed from this device will not use it.
 					</p>
 				)}
-				{isLabel && (mine ? <HardwarePanel parts={["label"]} /> : <p className="muted">A label printer is set up on the device itself. Open the POS on {current?.name}.</p>)}
+				{isLabel &&
+					(mine ? (
+						<>
+							<LabelConnection settings={settings} deviceId={deviceId} onSave={(labelPrinters) => svc.settings.patchSettings({ labelPrinters })} />
+							<HardwarePanel parts={["label"]} />
+						</>
+					) : (
+						<p className="muted">A label printer is set up on the device itself. Open the POS on {current?.name}.</p>
+					))}
 				{edit?.role === "kitchen" && !stations.length && <p className="muted">Kitchen printers serve a station. Add a kitchen printer station on the Stations page first.</p>}
 				{edit && !isLabel && !(edit.role === "kitchen" && !stations.length) && (
 					<>
 						{edit.role === "kitchen" && (
 							<SelectRow id="printer-station" label="Station" help="The tickets this printer prints. Items are assigned to stations in the item form." value={edit.stationId} options={[{ value: "", label: "Choose a station" }, ...stations.map((s) => ({ value: s.id, label: s.name }))]} onChange={(stationId) => patch({ stationId })} error={touched && !edit.stationId ? "Choose the station this printer serves." : ""} />
 						)}
-						<SelectRow id="printer-model" label="Printer model" help="The make of this printer. Xprinter is the only model supported for now." value={printerModelId(edit.model)} options={PRINTER_MODELS.map((m) => ({ value: m.id, label: m.label }))} onChange={(model) => patch({ model })} />
+						<SelectRow id="printer-model" label="Printer model" help={MODEL_HELP} value={printerModelId(edit.model)} options={modelOptions} onChange={(model) => patch({ model })} />
 						<SelectRow id="printer-connection" label="Connection" value={conn.kind} options={connections} onChange={setConn} />
 						{isNetworkKind(conn.kind) && (
 							<>
 								<TextRow id="printer-host" label="Printer IP address" help="Shown on the printer's self-test page, for example 192.168.1.50." value={conn.host || ""} max={253} placeholder="192.168.1.50" onChange={(host) => patch({ connection: { ...conn, host: host.trim() } })} error={touched ? addressWrong : ""} />
-								{edit.role === "receipt" && (
-									<p className="muted" id="helper-download">
-										Download the Ceylonry Print Helper:{" "}
-										{HELPER_DOWNLOADS.map((d, i) => (
-											<span key={d.id}>
-												{i > 0 && " · "}
-												<a href={d.url} rel="noreferrer" download>
-													{d.label}
-												</a>
-											</span>
-										))}
-										. Install it on the computer the printer is used from; it then sits in the tray and starts when you sign in. When it is running, receipts print complete; otherwise they print as text only.
-									</p>
-								)}
+								<HelperDownload what={edit.role === "receipt" ? "When it is running, receipts print complete; otherwise they print as text only." : "When it is running, kitchen tickets print through it."} />
 								{edit.role === "receipt" && (
 									<ToggleRow id="printer-stored-logo" label="Print the logo stored in this printer" help="Support loads the business logo into the printer once. Switch this on after that, then press Test print." value={!!conn.storedLogo} onChange={(storedLogo) => patch({ connection: { ...conn, storedLogo } })} />
 								)}
 								<p className="muted" id="network-note">
-									{conn.kind === "wifi" ? "Connect the Xprinter to the shop Wi-Fi" : "Plug the Xprinter into the router with a network cable"} and give it a fixed address. The POS prints straight to it; without the Ceylonry Print Helper receipts are text only, with the stored logo and no QR picture. Press Test print, and choose Allow if the browser asks about devices on your local network. Use Chrome or Edge; on iPad and iPhone choose the System print dialog.
+									{conn.kind === "wifi" ? "Connect the Xprinter to the shop Wi-Fi" : "Plug the Xprinter into the router with a network cable"} and give it a fixed address. {edit.role === "receipt" ? "The POS prints straight to it; without the Ceylonry Print Helper receipts are text only, with the stored logo and no QR picture." : "The POS prints straight to it, through the Ceylonry Print Helper when it is running."} Press Test print, and choose Allow if the browser asks about devices on your local network. Use Chrome or Edge; on iPad and iPhone choose the System print dialog.
 									{!addressWrong && (
 										<>
 											{" "}
