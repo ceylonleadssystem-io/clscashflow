@@ -119,6 +119,53 @@ export const kitchenDestination = (settings, features = {}) => (features["checko
 
 const stationDestination = (station, features) => (station.type === "kds" && features["checkout.kds"] ? KDS_DESTINATION : station.name);
 
+/** How often a kitchen printer is tried before the ticket goes to the backup or the receipt printer, and the wait between tries. */
+export const KOT_RETRY = { tries: 5, waitMs: 2000 };
+async function withRetries(fn) {
+	for (let i = 1; ; i++) {
+		try {
+			return await fn();
+		} catch (error) {
+			if (i >= KOT_RETRY.tries) throw error;
+			await new Promise((r) => setTimeout(r, KOT_RETRY.waitMs));
+		}
+	}
+}
+
+/**
+ * Safeguard: this device's receipt printer as a station a kitchen ticket can print on, used when the station has no printer on this
+ * device or its printer kept failing. null when this device does not print receipts.
+ */
+function receiptStation(ctx, station) {
+	const { settings } = ctx.data();
+	const plan = receiptPlan(settings, ctx.session().deviceId);
+	if (!plan.print) return null;
+	const printer =
+		plan.kind === "usb" ? { kind: "usb", usb: plan.usb }
+		: isNetworkKind(plan.kind) ? { kind: plan.kind, host: plan.host }
+		: plan.kind === "default" && settings.printerType === "usb-direct" && settings.usbPrinter?.vendorId ? { kind: "usb", usb: settings.usbPrinter }
+		: { kind: "system" };
+	return { ...station, name: station.name + " (on the receipt printer)", printer };
+}
+
+/** Prints the ticket on the receipt printer instead (a print-dialog receipt printer joins the order's print job). True when it went. */
+async function toReceiptPrinter(ctx, ticket, station, systemPrints, why) {
+	const fallback = station && receiptStation(ctx, station);
+	if (!fallback) return false;
+	try {
+		if (fallback.printer.kind === "system") systemPrints.push(ticket);
+		else await printKitchenTicket(fallback, ticket);
+	} catch (error) {
+		log.warn("receipt printer fallback for a kitchen ticket failed", error, { station: station.name, order: ticket.orderNumber });
+		return false;
+	}
+	ticket.status = "printed";
+	ticket.printedOn = "receipt-printer";
+	log.info("kitchen ticket printed on the receipt printer", { station: station.name, order: ticket.orderNumber, why });
+	ctx.ui.notice(why + " The " + station.name + " ticket printed on the receipt printer.");
+	return true;
+}
+
 async function queueTicket(ctx, order, lines, destination, station, systemPrints) {
 	const toKds = destination === KDS_DESTINATION;
 	const status = toKds ? "new" : destination === "Kitchen POS" ? "sent-to-kitchen-pos" : "sent-to-printer";
@@ -147,14 +194,14 @@ async function queueTicket(ctx, order, lines, destination, station, systemPrints
 		log.info("kitchen ticket logged only: this device does not print it", { station: station.name, order: ticket.orderNumber });
 	} else if (isDirectKind(kind)) {
 		try {
-			await printKitchenTicket(target, ticket);
+			await withRetries(() => printKitchenTicket(target, ticket));
 			ticket.status = "printed";
 		} catch (error) {
 			const backedUp = isDirectKind(plan?.backup?.printer?.kind) && (await printKitchenTicket(plan.backup, ticket).then(() => true, () => false));
 			if (backedUp) {
 				ticket.status = "printed";
 				ctx.ui.notice(target.name + " failed, so the ticket went to " + plan.backup.name + ".");
-			} else {
+			} else if (!(await toReceiptPrinter(ctx, ticket, station, systemPrints, target.name + " did not print after " + KOT_RETRY.tries + " tries."))) {
 				log.warn("kitchen printer failed; ticket kept in the Order Queue", error, { station: station.name, order: ticket.orderNumber });
 				ticket.status = "printer-unavailable";
 				ctx.ui.notice(target.name + ": " + error.message);
@@ -171,7 +218,7 @@ async function queueTicket(ctx, order, lines, destination, station, systemPrints
 				ticket.status = "printer-unavailable";
 				ctx.ui.notice("Kitchen printer " + destination + " unavailable. Ticket sent to the Kitchen POS instead.");
 			}
-		} else ticket.status = "queued-for-" + destination;
+		} else if (!(await toReceiptPrinter(ctx, ticket, station, systemPrints, station?.name + " has no printer on this register."))) ticket.status = "queued-for-" + destination;
 	}
 	// a copy for another printer of this device (for example kitchen to expo)
 	if (plan?.print && plan.duplicate) {

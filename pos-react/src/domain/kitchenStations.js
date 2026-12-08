@@ -3,6 +3,7 @@
  * more stations (product.stationIds); an item with none goes to the first station. Saved in settings.kitchenStations.
  * Businesses that never set the list keep their old single destination (the KDS when it is switched on, else the KOT printer name).
  */
+import { categoryKey } from "./catalog";
 
 export const STATION_TYPES = [
 	{ value: "printer", label: "Kitchen printer" },
@@ -36,6 +37,29 @@ export function kitchenStations(settings = {}, kdsOn = false) {
 	if (kdsOn) return [{ id: "kds", name: "Kitchen Display", type: "kds" }];
 	const printer = String(settings.kotPrinter || "").trim();
 	return printer ? [{ id: "kot", name: printer, type: "printer", printer: { kind: "none" } }] : [];
+}
+
+/**
+ * The stations a new item starts with: its category's stations (Menu Admin, Categories) when set, else the main (first) station.
+ * Only stations that still exist; [] when there are none.
+ */
+export function defaultStationIds(settings = {}, category = "", kdsOn = false) {
+	const known = new Set(kitchenStations(settings, kdsOn).map((s) => s.id));
+	const key = categoryKey(category);
+	const rule = (Array.isArray(settings.categorySettings) ? settings.categorySettings : []).find((c) => c.id === key);
+	const chosen = (rule?.stationIds || []).map(String).filter((id) => known.has(id));
+	return chosen.length ? chosen : [...known].slice(0, 1);
+}
+
+/**
+ * Categories whose kitchen stations change between the published category settings and `next`: [{ id, stationIds }]. Every item of
+ * such a category takes the new list when the menu is published (a cleared list puts them back on the main station).
+ */
+export function changedCategoryStations(published = [], next = []) {
+	const ids = (c) => JSON.stringify(c?.stationIds || []);
+	const before = new Map((published || []).map((c) => [c.id, c]));
+	const after = new Map((next || []).map((c) => [c.id, c]));
+	return [...new Set([...before.keys(), ...after.keys()])].filter((id) => ids(before.get(id)) !== ids(after.get(id))).map((id) => ({ id, stationIds: after.get(id)?.stationIds || [] }));
 }
 
 /** Splits an order's prep lines by station: [{ station, lines }] in station order. Discount and service-charge lines never go. */

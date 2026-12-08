@@ -435,6 +435,10 @@ export function CategoriesAdmin() {
 		const used = usage === "all" || (usage === "with-products" && n > 0) || (usage === "empty" && n === 0);
 		return used && categoryAllowedAt(settings, r.original || r.name, locationId, branchIds) && (!term || r.name.toLowerCase().includes(term) || subcategoriesFor(subcategories, r.original || r.name).some((s) => s.name.toLowerCase().includes(term)));
 	});
+	const kdsOn = useFeature("checkout.kds");
+	const { kitchen } = usePos();
+	const catStations = kitchenStations(settings, kdsOn);
+	const stationNames = (ids = []) => ids.map((id) => catStations.find((s) => s.id === id)?.name).filter(Boolean).join(", ");
 	const taxOf = (r) => taxes.find((t) => t.id === (taxRules.categoryTaxes[categoryKey(r.original || r.name)]?.tax || taxRules.defaultTaxId))?.name || "None";
 	const others = (r) => rows.filter((x) => x !== r);
 	const nameClash = edit && rows.some((x) => x.key !== edit.row.key && x.state !== "removed" && categoryKey(x.name) === categoryKey(edit.name));
@@ -443,7 +447,7 @@ export function CategoriesAdmin() {
 	const open = (r) => {
 		const c = rules.get(categoryKey(r.original || r.name));
 		const subs = r.original ? workingSubcategories(subcategories, draftList(settings, "subcategoryEdits"), categoryKey(r.original)).filter((s) => s.state !== "removed").map((s) => ({ id: s.id, name: s.name })) : [];
-		setEdit({ row: r, subs, name: r.name, description: c?.description || "", deleteApprovalOn: !!c?.deleteApprovalOn, graceSeconds: c ? c.graceSeconds : DEFAULT_GRACE, locationIds: cleanLocationIds(c?.locationIds, branchIds) });
+		setEdit({ row: r, subs, name: r.name, description: c?.description || "", deleteApprovalOn: !!c?.deleteApprovalOn, graceSeconds: c ? c.graceSeconds : DEFAULT_GRACE, locationIds: cleanLocationIds(c?.locationIds, branchIds), stationIds: c?.stationIds || [] });
 	};
 	const save = async () => {
 		setTouched(true);
@@ -453,7 +457,7 @@ export function CategoriesAdmin() {
 		if (r.original && (subsOn || edit.subs.length || draftList(settings, "subcategoryEdits").some((x) => x.group === categoryKey(r.original)))) {
 			if (!(await svc.settings.saveMenuEntity("subcategoryEdits", { group: categoryKey(r.original), parent: edit.name.trim(), wanted: edit.subs }))) return;
 		}
-		if (r.original) await svc.settings.saveMenuEntity("categorySettings", { name: r.original, description: edit.description, deleteApprovalOn: edit.deleteApprovalOn, graceSeconds: edit.graceSeconds, locationIds: edit.locationIds });
+		if (r.original) await svc.settings.saveMenuEntity("categorySettings", { name: r.original, description: edit.description, deleteApprovalOn: edit.deleteApprovalOn, graceSeconds: edit.graceSeconds, locationIds: edit.locationIds, stationIds: edit.stationIds });
 		close();
 	};
 	const undo = (r) => svc.settings.revertMenuEdit("categoryEdits", r.original ? categoryKey(r.original) : r.key);
@@ -506,6 +510,7 @@ export function CategoriesAdmin() {
 											<span className="muted">
 												{count(r)} item{count(r) === 1 ? "" : "s"} · Tax: {taxOf(r)}
 												{c?.deleteApprovalOn ? ` · Manager approval to remove sent items after ${c.graceSeconds}s` : ""}
+												{kitchen && stationNames(c?.stationIds) ? " · Kitchen: " + stationNames(c.stationIds) : ""}
 											</span>
 										</div>
 										{c?.description && <p className="muted" style={{ margin: "2px 0 0" }}>{c.description}</p>}
@@ -557,6 +562,21 @@ export function CategoriesAdmin() {
 								{branches.length > 1 && (
 									<SettingRow label="Shown at" help="Choose the branches that show this category and all its items on the register. Leave All locations to show it everywhere." wide>
 										<LocationChecks value={edit.locationIds} locations={branches} onChange={(locationIds) => setEdit((x) => ({ ...x, locationIds }))} />
+									</SettingRow>
+								)}
+								{kitchen && (
+									<SettingRow label="Kitchen stations" help={`Every item in this category sends its kitchen tickets to the stations ticked here, replacing the stations set on the items (${count(edit.row)} item${count(edit.row) === 1 ? "" : "s"}), when you publish. New items in the category start with them too. Leave all unticked to set stations per item.`} wide>
+										<div className="sk-checks" id="cat-stations">
+											{catStations.map((s) => (
+												<label key={s.id}>
+													<input type="checkbox" checked={edit.stationIds.includes(s.id)} onChange={(e) => setEdit((x) => ({ ...x, stationIds: e.target.checked ? [...x.stationIds, s.id] : x.stationIds.filter((i) => i !== s.id) }))} />
+													<span>
+														{s.name} <span className="muted">· {s.type === "kds" ? "Kitchen Display" : "Kitchen printer"}</span>
+													</span>
+												</label>
+											))}
+											{!catStations.length && <p className="muted">No stations yet. Add them under Device Manager, Stations.</p>}
+										</div>
 									</SettingRow>
 								)}
 								<ToggleRow id="cat-approval" label="Manager approval to remove sent items" help="Once an order has been sent to the kitchen, taking items of this category off it needs a manager's PIN after the grace period. People allowed to remove sent items without a manager are not asked." value={edit.deleteApprovalOn} onChange={(on) => setEdit((x) => ({ ...x, deleteApprovalOn: on }))} />
@@ -851,7 +871,7 @@ export function Items() {
 							</SectionCard>
 						)}
 						<SectionCard title="Kitchen and modifiers">
-							<SettingRow label="Stations" help="Where this item's kitchen tickets go. With none chosen it goes to the first station." wide>
+							<SettingRow label="Stations" help="Where this item's kitchen tickets go. A new item with none chosen takes its category's stations, or the main station. Setting stations on the category (Categories) replaces these when published." wide>
 								<div className="sk-checks">
 									{stationList.map((s) => (
 										<label key={s.id}>

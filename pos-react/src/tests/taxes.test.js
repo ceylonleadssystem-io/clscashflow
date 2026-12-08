@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("../services/printing/printDocument", async (orig) => ({ ...(await orig()), printHtmlInFrame: vi.fn() })); // no browser here: the print dialog is not opened
 import { createHarness, addProduct, line, noDiscount, openShift } from "./harness";
 import { cartTotals } from "../domain/cart";
 import { buildReport, saleFigures } from "../domain/reportBuilders";

@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+vi.mock("../services/printing/printDocument", async (orig) => ({ ...(await orig()), printHtmlInFrame: vi.fn() })); // no browser here: the print dialog is not opened
 import { kdsLink } from "../KDS/link";
 import { kitchenStations, stationPrinter } from "../domain/kitchenStations";
 import { kotEscPos } from "../services/printing/documents";
@@ -71,6 +72,8 @@ describe("sending an order to several stations", () => {
 		expect(by("Hot line")).toEqual(["Burger", "Water"]);
 		expect(by("Cold line")).toEqual(["Salad"]);
 		expect(by("Bar")).toEqual(["Burger"]);
+		// Bar has no printer on this register, so its ticket went to the receipt printer (here the print dialog)
+		expect(tickets.find((t) => t.station === "Bar")).toMatchObject({ status: "printed", printedOn: "receipt-printer" });
 		expect([kdsLink.station("k1").pending(), kdsLink.station("k2").pending()]).toEqual([1, 1]);
 	});
 });
@@ -91,5 +94,36 @@ describe("Kitchen Display pairings shared by every register", () => {
 		expect(saved.at(-1)).toEqual({});
 		kdsLink.share(null, null);
 		kdsLink.sync([]);
+	});
+});
+
+describe("category kitchen stations", () => {
+	it("gives a new item its category's stations, else the main station", async () => {
+		const { defaultStationIds, changedCategoryStations } = await import("../domain/kitchenStations");
+		const settings = {
+			kitchenStations: [{ id: "k", name: "Kitchen", type: "printer" }, { id: "b", name: "Bar", type: "printer" }, { id: "d", name: "Hot line", type: "kds" }],
+			categorySettings: [{ id: "drinks", name: "Drinks", stationIds: ["b", "d", "gone"] }],
+		};
+		expect(defaultStationIds(settings, "Drinks ", true)).toEqual(["b", "d"]);
+		expect(defaultStationIds(settings, "Food", true)).toEqual(["k"]);
+		expect(defaultStationIds({}, "Food")).toEqual([]);
+		expect(changedCategoryStations([{ id: "a", stationIds: ["k"] }, { id: "c", stationIds: ["k"] }], [{ id: "a", stationIds: ["k"] }, { id: "b", stationIds: ["b"] }])).toEqual([
+			{ id: "c", stationIds: [] },
+			{ id: "b", stationIds: ["b"] },
+		]);
+	});
+	it("puts every item of the category on its stations when the menu is published", async () => {
+		const { createHarness, addProduct } = await import("./harness");
+		const h = await createHarness({ settings: { businessType: "restaurant", kitchenStations: [{ id: "k", name: "Kitchen", type: "printer" }, { id: "b", name: "Bar", type: "printer" }] } });
+		const tea = await addProduct(h, { name: "Tea", category: "Drinks" });
+		const juice = await addProduct(h, { name: "Juice", category: "Drinks", stationIds: ["k"] });
+		const cake = await addProduct(h, { name: "Cake", category: "Food" });
+		expect(tea.stationIds).toEqual(["k"]); // new item: the main station
+		expect(await h.svc.settings.saveMenuEntity("categorySettings", { name: "Drinks", stationIds: ["b", "k"] })).toBe(true);
+		expect(h.data().products.find((p) => p.id === tea.id).stationIds).toEqual(["k"]); // a draft until published
+		await h.svc.settings.publishMenu();
+		const st = (p) => h.data().products.find((x) => x.id === p.id).stationIds;
+		expect([st(tea), st(juice), st(cake)]).toEqual([["b", "k"], ["b", "k"], ["k"]]);
+		expect((await addProduct(h, { name: "Soda", category: "Drinks" })).stationIds).toEqual(["b", "k"]);
 	});
 });

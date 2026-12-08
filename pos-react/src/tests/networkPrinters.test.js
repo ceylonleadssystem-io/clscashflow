@@ -4,6 +4,8 @@ import { sendToPrinter } from "../printers/xprinter/networkPrinter";
 vi.mock("../printers/xprinter/helperClient", () => ({ helperRunning: vi.fn(async () => false), sendViaHelper: vi.fn(async () => {}) }));
 import { helperRunning, sendViaHelper } from "../printers/xprinter/helperClient";
 import { addProduct, createHarness, line, noDiscount } from "./harness";
+import { KOT_RETRY } from "../services/pos/printing";
+KOT_RETRY.waitMs = 0; // the tries still happen, without the wait
 import { PRINTER_MODELS } from "../printers";
 import { KITCHEN_CONNECTIONS, RECEIPT_CONNECTIONS, connectionLabel, copyPrinters, labelConnection, labelTarget, networkError, normalizePrinter, printerError, receiptPlan, receiptPrinterId, receiptSetupHint, ticketPlan } from "../domain/devices";
 import { labelPrinter } from "../services/printing/labelPrinter";
@@ -81,7 +83,10 @@ describe("printing to a network printer", () => {
 		const h = await setup();
 		const p = await addProduct(h);
 		sendToPrinter.mockRejectedValue(new Error("The printer at 10.0.0.8:9100 could not be reached."));
+		sendToPrinter.mockClear();
 		await h.svc.sales.saveOpenOrder({ cart: [line(p)], discount: noDiscount, sendKitchen: true, orderChannel: "Takeaway" });
+		// 5 tries on the kitchen printer, then 1 on the receipt printer (also unreachable here): the ticket waits in the Order Queue
+		expect(sendToPrinter).toHaveBeenCalledTimes(KOT_RETRY.tries + 1);
 		expect(h.data().kitchenTickets.at(-1).status).toBe("printer-unavailable");
 		expect(await h.svc.printing.printReceipt({ receipt: "ORD-0001", lines: [], total: 0 })).toBe(false);
 		expect(h.lastAlert()).toMatch(/Receipt was not printed.*could not be reached/);
