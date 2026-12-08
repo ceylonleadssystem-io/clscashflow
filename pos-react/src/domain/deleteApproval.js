@@ -20,9 +20,10 @@ export function cleanCategorySetting(c = {}) {
 		deleteApprovalOn: !!c.deleteApprovalOn,
 		graceSeconds: Number.isFinite(g) && g >= 0 ? Math.min(g, MAX_GRACE) : DEFAULT_GRACE,
 		locationIds: cleanLocationIds(c.locationIds), // the locations that sell this category (empty = all)
+		stationIds: [...new Set(list(c.stationIds).map(String))].slice(0, 20), // kitchen stations every item of the category goes to (empty = not set)
 	};
 }
-export const categorySettingBlank = (c) => !c.description && !c.deleteApprovalOn && !list(c.locationIds).length;
+export const categorySettingBlank = (c) => !c.description && !c.deleteApprovalOn && !list(c.locationIds).length && !list(c.stationIds).length;
 /** The published category settings by category key. */
 export const categorySettingsById = (settings = {}) => Object.fromEntries(list(settings.categorySettings).map((c) => [c.id, c]));
 

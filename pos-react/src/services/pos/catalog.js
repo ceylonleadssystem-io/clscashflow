@@ -6,6 +6,7 @@ import { T } from "../../db/tables";
 import { nowIso } from "../../domain/format";
 import { categoryKey, productCategories } from "../../domain/catalog";
 import { carryCategoryRename } from "../../domain/catalogDraft";
+import { defaultStationIds } from "../../domain/kitchenStations";
 import { ensureProductInventory, productSizeItem } from "../../domain/inventory";
 import { activeLocationIds, cleanLocationIds, newItemLocationIds } from "../../domain/menuLocation";
 import { sizeSlug } from "../printing/barcode";
@@ -73,9 +74,13 @@ export async function saveProduct(ctx, form) {
 		modifierRules: form.modifierRules || {},
 		recipe: form.recipe || [],
 		stationIds: form.stationIds === undefined ? (existing || {}).stationIds || [] : form.stationIds.map(String),
+	};
+	// a new item without stations goes to its category's stations, else the main kitchen station
+	if (!existing && !product.stationIds.length) product.stationIds = defaultStationIds(d.settings, category, ctx.features()["checkout.kds"]);
+	Object.assign(product, {
 		// the locations that sell it (empty = all); a new item added while signed in to one branch belongs to that branch only
 		locationIds: cleanLocationIds(form.locationIds === undefined ? (existing ? existing.locationIds : newItemLocationIds(ctx.session().locationId, activeLocationIds(d.locations))) : form.locationIds, activeLocationIds(d.locations)),
-	};
+	});
 	const hasStockRow = d.inventory.some((i) => String(i.productId || "") === String(product.id));
 	if (rawStock !== undefined && !hasStockRow) {
 		product.trackStock = rawStock !== "";
@@ -342,6 +347,7 @@ export async function importCatalogue(ctx, rows, mode) {
 					id: "p-import-" + Date.now() + "-" + index,
 					locationIds: newItemLocationIds(ctx.session().locationId, activeLocationIds(d.locations)), // imported while signed in to one branch: that branch's items
 					modifierIds: [],
+					stationIds: defaultStationIds(d.settings, row.category.trim(), ctx.features()["checkout.kds"]),
 					image: "",
 					imageFit: "cover",
 					imagePositionX: 50,
@@ -520,6 +526,11 @@ export async function applyCatalogDrafts(tx, d, drafts, base, { syncStock }) {
 			tx.put(T.modifierGroups, { ...(existing || { id: e.id, createdAt: nowIso() }), name: e.name, mode: e.mode, required: e.required, options: e.options });
 		}
 	}
+	// a category's kitchen stations, changed in this publish, replace the stations of every item in it (also one renamed just now)
+	const wasIn = new Map(d.products.map((p) => [p.id, categoryKey(p.category)]));
+	for (const c of drafts.categoryStations || [])
+		for (const p of products.values())
+			if (categoryKey(p.category) === c.id || wasIn.get(p.id) === c.id) (p.stationIds = [...c.stationIds]), dirty.add(p.id);
 	for (const id of dirty) tx.put(T.products, { ...products.get(id), updatedAt: nowIso() });
 	if (dirty.size && syncStock) syncProductInventory(tx, d, [...products.values()]);
 	return patch;

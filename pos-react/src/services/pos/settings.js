@@ -6,7 +6,7 @@ import { T } from "../../db/tables";
 import { DEFAULT_BUSINESS_NAME, DEFAULT_RECEIPT_FOOTER, SUPPORT_CODE_TTL_MS } from "../../config/constants";
 import { POS_TYPE_PRESETS } from "../../config/presets";
 import { hasCapability } from "../../config/capabilities";
-import { cleanStations, kitchenStations } from "../../domain/kitchenStations";
+import { changedCategoryStations, cleanStations, defaultStationIds, kitchenStations } from "../../domain/kitchenStations";
 import { cleanTax, cleanTaxRules, taxError, taxUses } from "../../domain/taxes";
 import { businessTypeLocked } from "../../domain/businessType";
 import { PAGES as MENU_PAGES, PAGE_KEYS as MENU_KEYS, SALES_DEFAULTS, assignItems, cleanGlobalModifier, cleanItemSetting, cleanLimit, cleanMenu, cleanPrefixes, globalModifierError, itemSettingBlank, limitBlank, limitError, cleanSalesCategory, draftChanges, menuError, nextDrafts, salesCategoryError, workingOf } from "../../domain/menuAdmin";
@@ -602,7 +602,8 @@ export async function saveMenuEntity(ctx, key, form) {
 			if (problem) return void (await ctx.ui.alert(problem));
 			const groups = new Set(workingGroups(d.modifiers, draftList(settings, "groupEdits")).filter((g) => g.state !== "removed").map((g) => g.id));
 			const stations = new Set(kitchenStations(settings, ctx.features()["checkout.kds"]).map((s) => s.id));
-			const changes = newItemFields({ ...form, modifierIds: (form.modifierIds || []).filter((i) => groups.has(i)), stationIds: (form.stationIds || []).filter((i) => stations.has(i)), locationIds: cleanLocationIds(form.locationIds, activeLocationIds(d.locations)) });
+			const picked = (form.stationIds || []).filter((i) => stations.has(i));
+			const changes = newItemFields({ ...form, modifierIds: (form.modifierIds || []).filter((i) => groups.has(i)), stationIds: picked.length ? picked : defaultStationIds(settings, effectiveCategory(rows, form.category), ctx.features()["checkout.kds"]), locationIds: cleanLocationIds(form.locationIds, activeLocationIds(d.locations)) });
 			const id = drafted?.id || form.id || newId("p");
 			await writeDraft(ctx, key, [...draftList(settings, "itemEdits").filter((x) => x.id !== id), { id, isNew: true, name: changes.name, original: "", changes }]);
 			ctx.ui.notice(DRAFT_NOTE);
@@ -713,9 +714,10 @@ export async function publishMenu(ctx) {
 	for (const key of MENU_KEYS) if (drafts[key]) copied[key] = drafts[key];
 	const version = (Number(settings.menuVersion) || 0) + 1;
 	// photos added to items go to cloud storage first (outside the write); a link or an offline failure keeps the picture as it is
-	const toApply = { ...drafts, itemEdits: await Promise.all(draftList(settings, "itemEdits").map(async (e) => (isDataImage(e.changes?.image) ? { ...e, changes: { ...e.changes, image: await storeImage(e.changes.image, "product") } } : e))) };
+	const categoryStations = drafts.categorySettings ? changedCategoryStations(settings.categorySettings, drafts.categorySettings) : [];
+	const toApply = { ...drafts, categoryStations, itemEdits: await Promise.all(draftList(settings, "itemEdits").map(async (e) => (isDataImage(e.changes?.image) ? { ...e, changes: { ...e.changes, image: await storeImage(e.changes.image, "product") } } : e))) };
 	await ctx.store.write(async (tx) => {
-		const carried = APPLY_KEYS.some((k) => Array.isArray(drafts[k]) && drafts[k].length) ? await applyCatalogDrafts(tx, d, toApply, { ...settings, ...copied }, { syncStock: !!ctx.features()["inventory.productStock"] }) : {};
+		const carried = categoryStations.length || APPLY_KEYS.some((k) => Array.isArray(drafts[k]) && drafts[k].length) ? await applyCatalogDrafts(tx, d, toApply, { ...settings, ...copied }, { syncStock: !!ctx.features()["inventory.productStock"] }) : {};
 		const patch = { ...copied, ...carried, menuDraft: {}, menuVersion: version };
 		for (const [k, v] of Object.entries(patch)) if (JSON.stringify(settings[k]) !== JSON.stringify(v)) tx.setSetting(k, v);
 	});

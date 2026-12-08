@@ -157,12 +157,12 @@ const FIELD_LABELS = {
 	isGroup: "Tax group", rate: "Rate (%)", memberTaxIds: "Taxes in group",
 	price: "Price", prefixes: "Prefixes", min: "Minimum choices", max: "Maximum choices",
 	taxId: "Tax", takeawayTaxId: "Takeaway tax", prepTicketName: "Prep ticket name", receiptName: "Receipt name",
-	description: "Description", deleteApprovalOn: "Approval to remove sent items", graceSeconds: "Grace period (seconds)",
+	description: "Description", stationIds: "Kitchen stations", deleteApprovalOn: "Approval to remove sent items", graceSeconds: "Grace period (seconds)",
 	defaultTaxId: "Default tax", takeawayOn: "Takeaway tax", serviceTaxOn: "Tax on service charge", serviceTaxId: "Service charge tax", categoryTaxes: "Category taxes",
 };
 const brief = (field, v) => {
 	if (field === "hours") return hoursSummary(v);
-	if (Array.isArray(v)) return `${v.length} ${field === "itemIds" ? "items" : field === "memberTaxIds" ? "taxes" : "categories"}`;
+	if (Array.isArray(v)) return `${v.length} ${field === "itemIds" ? "items" : field === "memberTaxIds" ? "taxes" : field === "stationIds" ? (v.length === 1 ? "station" : "stations") : "categories"}`;
 	if (field === "prefixes") return v.join(", ");
 	if (field === "categoryTaxes") return `${Object.keys(v || {}).length} categories`;
 	if (typeof v === "boolean") return v ? "On" : "Off";
@@ -178,7 +178,7 @@ export function draftChanges(settings = {}) {
 		const after = workingOf(settings, key);
 		for (const e of after) {
 			const old = before.get(e.id);
-			if (!old && key === "categorySettings") out.push({ page: key, id: e.id, name: e.name, kind: "edited", fields: [e.description && { field: "Description", before: "", after: e.description }, e.deleteApprovalOn && { field: "Approval to remove sent items", before: "Off", after: `On after ${e.graceSeconds}s` }].filter(Boolean) });
+			if (!old && key === "categorySettings") out.push({ page: key, id: e.id, name: e.name, kind: "edited", fields: [e.description && { field: "Description", before: "", after: e.description }, e.deleteApprovalOn && { field: "Approval to remove sent items", before: "Off", after: `On after ${e.graceSeconds}s` }, e.stationIds?.length && { field: "Kitchen stations", before: "None", after: brief("stationIds", e.stationIds) }].filter(Boolean) });
 			else if (!old) out.push({ page: key, id: e.id, name: e.name, kind: "added", fields: [] });
 			else {
 				const fields = Object.keys(FIELD_LABELS).filter((f) => !same(old[f], e[f])).map((f) => ({ field: FIELD_LABELS[f], before: brief(f, old[f]), after: brief(f, e[f]) }));
