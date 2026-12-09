@@ -256,3 +256,11 @@ test('the answer is read in camelCase too, as the real OGF server sends it', asy
   const st = await push.statusFor(UID, deps());
   assert.equal(Object.keys(st.failed || {}).length, 0);
 });
+
+test('a batch refused for one named record (Invalid ReceiptDate on Item Index 1) fails only that receipt; the others go in the next batch', async () => {
+  const a = push.readAnswer({ ok: true, status: 200, json: { returnStatus: 'Failed', recordsReceived: 0, recordsImported: 0, errorDetails: 'Invalid ReceiptDate on Item Index 1.', defectiveRowNos: 0 } }, 3);
+  assert.deepEqual(a.sent, []);
+  assert.deepEqual(a.failed.map((f) => f.index), [1]);
+  const one = push.readAnswer({ ok: true, status: 200, json: { returnStatus: 'Failed', recordsImported: 0, errorDetails: 'Invalid PropertyCode on Item Index 0.' } }, 1);
+  assert.deepEqual(one.failed.map((f) => f.index), [0]);
+});

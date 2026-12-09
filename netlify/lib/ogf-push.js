@@ -135,6 +135,10 @@ function readAnswer(answer, count) {
   if (answer.ok && status === 'success' && (!Number.isFinite(imported) || imported >= count)) return { sent: all, failed: [], message: 'Success' };
   const defective = Array.from(new Set(String(j.DefectiveRowNos || '').match(/\d+/g) || [])).map(function(n) { return Number(n) - 1; }).filter(function(i) { return i >= 0 && i < count; });
   const message = text(j.ErrorDetails, 300) || text(j.ReturnStatus, 60) || ('HTTP ' + answer.status);
+  // OGF refuses the WHOLE batch for one bad record and names it: "Invalid ReceiptDate on Item Index 0." (zero based). Only that receipt is at fault;
+  // the others were not imported either, so they are neither sent nor failed and go again in the next batch
+  const at = answer.ok && imported === 0 && /Item Index (\d+)/.exec(String(j.ErrorDetails || ''));
+  if (at && Number(at[1]) < count && count > 1) return { sent: [], failed: [{ index: Number(at[1]), message }], message };
   if (answer.ok && Number.isFinite(imported) && imported > 0 && imported < count) {
     // some rows went in: only when it is clear which ones did not is it safe to try again, otherwise a retry could count a receipt twice
     if (defective.length && imported === count - defective.length)
@@ -197,7 +201,7 @@ async function sendBatch(deps, uid, cfg, state, secrets, base, reg, entries, pha
     const body = { AppCode: APP_CODE, PropertyCode: cfg.propertyCode, ClientID: reg.clientId, ClientSecret: secrets[reg.id], POSInterfaceCode: reg.posInterfaceCode, BatchCode: code, PosSales: entries.map(function(e) { return e.record; }) };
     const answer = await postJson(deps, base + cfg.importPath, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
     // only an answer from the import itself (HTTP 200) says anything about the receipts; an HTTP error is the mall being unavailable
-    if (!answer.ok) throw new Error('The mall answered with an error (HTTP ' + answer.status + ')' + (answer.json && answer.json.ErrorDetails ? ': ' + answer.json.ErrorDetails : '') + '.');
+    if (!answer.ok) throw new Error('The mall answered with an error (HTTP ' + answer.status + ')' + (answer.json && (answer.json.ErrorDetails || answer.json.errorDetails) ? ': ' + (answer.json.ErrorDetails || answer.json.errorDetails) : '') + '.');
     const result = readAnswer(answer, entries.length);
     result.sent.forEach(function(i) {
       const e = entries[i];
@@ -218,7 +222,8 @@ async function sendBatch(deps, uid, cfg, state, secrets, base, reg, entries, pha
     log.imported = result.sent.length;
     log.status = result.sent.length === entries.length ? 'Success' : result.held ? 'Needs attention' : result.sent.length ? 'Partly imported' : 'Rejected';
     log.message = result.message;
-    if (answer.json && answer.json.DefectiveRowNos) log.defectiveRows = text(answer.json.DefectiveRowNos, 200);
+    const defective = answer.json && (answer.json.DefectiveRowNos || answer.json.defectiveRowNos);
+    if (defective) log.defectiveRows = text(defective, 200);
   } catch (error) {
     log.status = 'Error';
     log.message = String((error && error.message) || error).slice(0, 300);

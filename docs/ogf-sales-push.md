@@ -59,6 +59,13 @@ The page offers a setting for each, with the default that follows the written sp
 - Checked against the real UAT server with a dummy login: the paths exist, the import answers 401 without a valid token, and a **wrong login to the token endpoint
   is answered with HTTP 200 and null token fields** (not an error status). The sender treats that as "login refused".
 
+## What the real UAT server answered (BREWLAB, 9 Dec 2026)
+- Requests 2 to 9, the void (5b), refund (6b), return and exchange were all imported with `Sales`, `Void`, `Refund`, `Return`, `Exchange` as the type. No errors.
+- The reply is camelCase (`returnStatus`, `recordsImported`, `errorDetails`, `defectiveRowNos: 0`), not the spec's PascalCase. The sender reads both.
+- **A bad date or property code refuses the whole batch** with `returnStatus: Failed`, zero records, and `Invalid ReceiptDate on Item Index 0.` (zero based). The sender now fails only that named receipt and sends the others in the next batch.
+- **Not enforced by OGF:** a duplicate receipt in one batch (N1) and a negative amount (N4) were both accepted. The sender never produces either, so nothing changes, but do not rely on OGF to catch them.
+- Test sales are now in UAT and must be voided before go-live.
+
 ## Limits
 - The push runs on Netlify from the synced cloud copy, so a sale is sent after it has synced (a few seconds online, later after an offline period).
 - It only calls public `https` server names, never an address on a private network.
