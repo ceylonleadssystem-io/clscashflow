@@ -75,6 +75,7 @@ export function bindServices(ctx) {
 			setPurchaseStatus: purchasing.setPurchaseStatus,
 			printPurchaseOrder: purchasing.printPurchaseOrder,
 			sharePurchaseOrder: purchasing.sharePurchaseOrder,
+			receiveGoods: purchasing.receiveGoods,
 		}),
 		sales: bind(ctx, {
 			completeSale: sales.completeSale,

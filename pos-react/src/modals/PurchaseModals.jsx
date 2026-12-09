@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Modal, ModalBody, NumberInput } from "../components/ui";
 import { STOCK_UNITS } from "../config/constants";
-import { PO_STATUS, poEditable, poTotals } from "../domain/purchasing";
+import { PO_STATUS, canReceive, poEditable, poTotals, receivingProgress } from "../domain/purchasing";
 import { money, today } from "../domain/format";
 import { userName } from "../domain/names";
 import { useData } from "../store/DataProvider";
@@ -85,7 +85,7 @@ export function SupplierModal({ id, open, onClose }) {
 }
 
 /** Raise a new purchase order (`id` ""), or open an existing one: a draft can be edited, any other status is read-only with its actions. */
-export function PurchaseOrderModal({ id, open, onClose }) {
+export function PurchaseOrderModal({ id, open, onClose, onReceive }) {
 	const data = useData();
 	const { svc, can } = usePos();
 	const po = id ? data.purchaseOrders.find((o) => o.id === id) : null;
@@ -137,6 +137,16 @@ export function PurchaseOrderModal({ id, open, onClose }) {
 					<button className="btn out" onClick={onClose}>
 						Close
 					</button>
+					{canReceive(po) && (
+						<button className="btn" onClick={() => onReceive(po.id)}>
+							Receive goods
+						</button>
+					)}
+					{po.status === "partly_received" && (
+						<button className="btn out" onClick={() => move("received")}>
+							Close as received
+						</button>
+					)}
 					{po.status === "rejected" && (
 						<button className="btn out" onClick={() => move("draft")}>
 							Reopen as draft
@@ -290,6 +300,34 @@ export function PurchaseOrderModal({ id, open, onClose }) {
 					{totals.tax > 0 && <div>Tax: {money(totals.tax)}</div>}
 					<div className="panel-title">Total: {money(totals.total)}</div>
 				</div>
+				{po && ["approved", "partly_received", "received"].includes(po.status) && (
+					<div className="table-wrap" style={{ marginTop: 14 }} id="po-progress">
+						<table>
+							<thead>
+								<tr>
+									<th>Delivery progress</th>
+									<th>Ordered</th>
+									<th>Accepted</th>
+									<th>Outstanding</th>
+									<th>Damaged</th>
+									<th>Rejected</th>
+								</tr>
+							</thead>
+							<tbody>
+								{receivingProgress(po, data.goodsReceipts).map((p, i) => (
+									<tr key={i}>
+										<td>{po.lines[i].description}</td>
+										<td>{p.ordered}</td>
+										<td>{p.accepted}</td>
+										<td>{p.outstanding}</td>
+										<td>{p.damaged || "-"}</td>
+										<td>{p.rejected || "-"}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				)}
 				{po && po.history?.length > 0 && (
 					<div style={{ marginTop: 14 }}>
 						<div className="label">History</div>

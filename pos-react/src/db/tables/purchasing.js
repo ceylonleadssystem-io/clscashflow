@@ -41,3 +41,23 @@ export const purchaseOrders = defineTable(
 	},
 	{ order: "newest", indexed: ["supplierId"], legacyKey: "purchaseOrders" },
 );
+
+/** One delivery against a purchase order; the lines hold the accepted, damaged, rejected, excess and missing quantities. */
+export const goodsReceipts = defineTable(
+	"goods_receipts",
+	{
+		number: "string",
+		purchaseOrderId: "string",
+		poNumber: "string",
+		supplierId: "string",
+		supplierName: "string",
+		receivedDate: "string",
+		locationId: "string",
+		lines: "json", // [{ lineIndex, itemId, description, unit, ordered, accepted, damaged, rejected, excess, missing, remarks }]
+		notes: "string",
+		receivedBy: "string",
+		createdAt: "string",
+		updatedAt: "string",
+	},
+	{ order: "newest", indexed: ["purchaseOrderId"], legacyKey: "goodsReceipts" },
+);

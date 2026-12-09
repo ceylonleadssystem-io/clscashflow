@@ -47,6 +47,7 @@ export const MERGE_ARRAYS = [
 	"kitchenTickets",
 	"suppliers",
 	"purchaseOrders",
+	"goodsReceipts",
 ];
 
 const KNOWN_TOP_LEVEL = new Set([
