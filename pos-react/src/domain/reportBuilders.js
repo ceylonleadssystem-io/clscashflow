@@ -16,6 +16,7 @@ import { userName } from "./names";
 import { bucketHours, payCost, payrollDays, payrollHours } from "./payroll";
 import { defaultsFor } from "./systemOptions";
 import { ONLINE_CHANNELS } from "../config/constants";
+import { PURCHASING } from "./purchasingReports";
 
 const day = (iso) => String(iso || "").slice(0, 10);
 const inRange = (d, r) => d >= r.from && d <= r.to;
@@ -575,7 +576,7 @@ const MULTI = {
 	},
 };
 
-const BUILDERS = { sales: SALES, menu: MENU, payroll: PAYROLL, "gift-cards": GIFT, payments: PAYMENTS, kitchen: KITCHEN, transactions: TRANSACTIONS, "audit-trail": AUDIT, "multi-location": MULTI };
+const BUILDERS = { sales: SALES, menu: MENU, payroll: PAYROLL, "gift-cards": GIFT, payments: PAYMENTS, kitchen: KITCHEN, transactions: TRANSACTIONS, "audit-trail": AUDIT, "multi-location": MULTI, purchasing: PURCHASING };
 
 /**
  * Builds one report. `ctx`: { range:{from,to}, sales (location-scoped), allSales, cashShifts, timeEntries, users, locations, locationId,
@@ -583,7 +584,7 @@ const BUILDERS = { sales: SALES, menu: MENU, payroll: PAYROLL, "gift-cards": GIF
  * Returns { cols, rows, totals?, cards?, note?, chart?, extra? }.
  */
 export function buildReport(group, sub, ctx) {
-	const full = { allSales: ctx.sales, kitchenTickets: [], openOrders: [], voidOrders: [], supportAudit: [], stockTransfers: [], inventory: [], locations: [], cashShifts: [], timeEntries: [], users: [], ...ctx };
+	const full = { allSales: ctx.sales, kitchenTickets: [], purchaseOrders: [], goodsReceipts: [], openOrders: [], voidOrders: [], supportAudit: [], stockTransfers: [], inventory: [], locations: [], cashShifts: [], timeEntries: [], users: [], ...ctx };
 	if (group === "sales-vs-labor") return salesVsLabor(full);
 	if (group === "taxes") return TAXES(full);
 	if (group === "loyalty") return LOYALTY();
