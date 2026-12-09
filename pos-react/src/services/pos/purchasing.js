@@ -5,9 +5,9 @@
 import { T } from "../../db/tables";
 import { nowIso, today, whatsappPhone } from "../../domain/format";
 import { can } from "../../domain/access";
-import { PO_FLOW, PO_STATUS, nextPoNumber, poEditable, poError, poTotals, purchaseOrderHtml, purchaseOrderText } from "../../domain/purchasing";
+import { PO_FLOW, PO_STATUS, canReceive, nextGrnNumber, nextPoNumber, poEditable, poError, poTotals, purchaseOrderHtml, purchaseOrderText, receiptError, receivingProgress, statusAfterReceiving } from "../../domain/purchasing";
 import { printHtmlInFrame } from "../printing/printDocument";
-import { newId } from "./common";
+import { applyStockChange, movementRow, newId } from "./common";
 import { createLogger } from "../../utils/logger";
 
 const log = createLogger("purchasing");
@@ -83,8 +83,9 @@ export async function setPurchaseStatus(ctx, id, status) {
 	const needsApprover = status === "approved" || status === "rejected" || (status === "cancelled" && po.status === "approved");
 	if (needsApprover && !can(ctx.session().user, "purchasing.approve", d.settings)) return void (await ctx.ui.alert("You do not have permission to approve, reject or cancel an approved purchase."));
 	let note = "";
-	if (status === "rejected" || status === "cancelled") {
-		const answer = await ctx.ui.prompt(`Reason for ${status === "rejected" ? "rejecting" : "cancelling"} ${po.number} (optional):`);
+	if (status === "rejected" || status === "cancelled" || status === "received") {
+		const verb = { rejected: "rejecting", cancelled: "cancelling", received: "closing as received (the rest will not be delivered)" }[status];
+		const answer = await ctx.ui.prompt(`Reason for ${verb} ${po.number} (optional):`);
 		if (answer === null || answer === undefined) return;
 		note = trimmed(answer);
 	}
@@ -112,4 +113,55 @@ export async function sharePurchaseOrder(ctx, id) {
 	if (!phone) return void (await ctx.ui.alert("This supplier does not have a phone number. Add one in the supplier list, or print the document instead."));
 	window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(purchaseOrderText(po, d.settings.business || "")), "_blank");
 	return true;
+}
+
+/**
+ * Record a delivery against an approved or partly received order. `form` is { receivedDate, notes, lines: [{ lineIndex, accepted, damaged,
+ * rejected, excess, missing, remarks }] }. Accepted quantities go into stock at the order's delivery location, the order becomes partly
+ * received or received, and the delivery is kept as a goods received note. Returns the note.
+ */
+export async function receiveGoods(ctx, poId, form) {
+	const d = ctx.data();
+	const s = ctx.session();
+	const po = d.purchaseOrders.find((o) => o.id === poId);
+	if (!po) return;
+	if (!canReceive(po)) return void (await ctx.ui.alert(`${po.number} is ${PO_STATUS[po.status].toLowerCase()}, so goods cannot be received against it.`));
+	const before = receivingProgress(po, d.goodsReceipts);
+	const lines = form.lines.map((l) => ({ ...l, lineIndex: Number(l.lineIndex) }));
+	const error = receiptError(lines, before);
+	if (error) return void (await ctx.ui.alert(error));
+	const number = nextGrnNumber(d.goodsReceipts);
+	const loc = po.locationId || d.locations[0]?.id || "";
+	const note = trimmed(form.notes);
+	const kept = lines
+		.filter((l) => ["accepted", "damaged", "rejected", "excess", "missing"].some((k) => Number(l[k]) > 0))
+		.map((l) => {
+			const src = po.lines[l.lineIndex];
+			const q = (k) => Number(l[k]) || 0;
+			return { lineIndex: l.lineIndex, itemId: src.itemId, description: src.description, unit: src.unit, ordered: src.qty, accepted: q("accepted"), damaged: q("damaged"), rejected: q("rejected"), excess: q("excess"), missing: q("missing"), remarks: trimmed(l.remarks) };
+		});
+	const receipt = {
+		id: newId("grn"), number, purchaseOrderId: po.id, poNumber: po.number, supplierId: po.supplierId, supplierName: po.supplierName,
+		receivedDate: form.receivedDate || today(), locationId: loc, lines: kept, notes: note, receivedBy: s.userId || "", createdAt: nowIso(),
+	};
+	const after = receivingProgress(po, [receipt, ...d.goodsReceipts]);
+	const status = statusAfterReceiving(after);
+	const stocked = new Map(); // inventory item id -> its row as the delivery changes it
+	const moves = [];
+	for (const l of kept) {
+		const item = l.accepted > 0 && (stocked.get(l.itemId) || d.inventory.find((i) => i.id === l.itemId));
+		if (!item) continue;
+		const result = applyStockChange(item, l.accepted, loc);
+		stocked.set(item.id, result.item);
+		moves.push(movementRow(result.item, result.balance, l.accepted, "Stock received", `${number} · ${po.number} · ${po.supplierName}`, { ...s, locationId: loc }));
+	}
+	await ctx.store.write((tx) => {
+		tx.put(T.goodsReceipts, receipt);
+		tx.put(T.purchaseOrders, { ...po, status, history: [...(po.history || []), entry(ctx, status, number + (note ? " · " + note : ""))] });
+		stocked.forEach((item) => tx.put(T.inventoryItems, item));
+		moves.forEach((m) => tx.put(T.stockMovements, m));
+	});
+	log.info("goods received", { number, order: po.number, status, stockLines: moves.length });
+	ctx.ui.notice(`${number} saved. ${po.number} is ${PO_STATUS[status].toLowerCase()}.`);
+	return receipt;
 }

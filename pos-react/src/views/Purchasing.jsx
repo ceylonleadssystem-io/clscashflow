@@ -8,11 +8,14 @@ import { money } from "../domain/format";
 import { useData } from "../store/DataProvider";
 import { usePos } from "../store/PosProvider";
 import { PurchaseOrderModal, SupplierModal } from "../modals/PurchaseModals";
+import { ReceiptModal, ReceiveGoodsModal } from "../modals/ReceivingModals";
 
 const badge = {
 	draft: {},
 	submitted: { background: "#fff2d7", color: "#9a6411" },
 	approved: { background: "#e3f5ea", color: "#168653" },
+	partly_received: { background: "#fff2d7", color: "#9a6411" },
+	received: { background: "#e3f5ea", color: "#168653" },
 	rejected: { background: "#fde9e7", color: "#a5362b" },
 	cancelled: { background: "#eee", color: "#666" },
 };
@@ -25,17 +28,19 @@ export function Purchasing() {
 	const [q, setQ] = useState("");
 	const [order, setOrder] = useState(null); // null | "" (new) | id
 	const [supplier, setSupplier] = useState(null);
+	const [receive, setReceive] = useState(null); // order id of the delivery being recorded
+	const [receipt, setReceipt] = useState(null); // goods received note being viewed
 	const orders = useMemo(() => {
 		const s = q.trim().toLowerCase();
 		return data.purchaseOrders.filter((o) => (status === "all" || o.status === status) && (!s || (o.number + " " + o.supplierName).toLowerCase().includes(s)));
 	}, [data.purchaseOrders, status, q]);
 	const count = (st) => data.purchaseOrders.filter((o) => o.status === st).length;
-	const open = data.purchaseOrders.filter((o) => o.status === "approved");
+	const open = data.purchaseOrders.filter((o) => o.status === "approved" || o.status === "partly_received");
 	return (
 		<section className="view active" id="view-purchasing">
 			<div className="grid4">
 				<Kpi label="Waiting for approval" value={count("submitted")} />
-				<Kpi label="Approved orders" value={open.length} note={money(open.reduce((s, o) => s + o.total, 0))} />
+				<Kpi label="Awaiting delivery" value={open.length} note={money(open.reduce((s, o) => s + o.total, 0))} />
 				<Kpi label="Drafts" value={count("draft")} />
 				<Kpi label="Suppliers" value={data.suppliers.filter((s) => s.active !== false).length} />
 			</div>
@@ -103,6 +108,52 @@ export function Purchasing() {
 			<div className="panel" style={{ marginTop: 16 }}>
 				<div className="panel-head">
 					<div>
+						<div className="panel-title">Goods Received</div>
+						<div className="muted">Every delivery recorded against an order</div>
+					</div>
+				</div>
+				<div className="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>Note</th>
+								<th>Order</th>
+								<th>Supplier</th>
+								<th>Date</th>
+								<th>Accepted</th>
+								<th>Damaged / rejected</th>
+							</tr>
+						</thead>
+						<tbody id="receipt-table">
+							{data.goodsReceipts.map((r) => {
+								const sum = (k) => r.lines.reduce((s, l) => s + (l[k] || 0), 0);
+								return (
+									<tr key={r.id}>
+										<td>
+											<button className="btn out" onClick={() => setReceipt(r.id)}>
+												{r.number}
+											</button>
+										</td>
+										<td>{r.poNumber}</td>
+										<td>{r.supplierName}</td>
+										<td>{r.receivedDate}</td>
+										<td>{sum("accepted")}</td>
+										<td>{sum("damaged") + sum("rejected") || "-"}</td>
+									</tr>
+								);
+							})}
+							{!data.goodsReceipts.length && (
+								<tr>
+									<td colSpan="6">No deliveries recorded yet. Open an approved order and choose Receive goods.</td>
+								</tr>
+							)}
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div className="panel" style={{ marginTop: 16 }}>
+				<div className="panel-head">
+					<div>
 						<div className="panel-title">Suppliers</div>
 						<div className="muted">Who you buy from</div>
 					</div>
@@ -146,7 +197,17 @@ export function Purchasing() {
 					</table>
 				</div>
 			</div>
-			<PurchaseOrderModal id={order} open={order !== null} onClose={() => setOrder(null)} />
+			<PurchaseOrderModal
+				id={order}
+				open={order !== null}
+				onClose={() => setOrder(null)}
+				onReceive={(id) => {
+					setOrder(null);
+					setReceive(id);
+				}}
+			/>
+			<ReceiveGoodsModal poId={receive} open={receive !== null} onClose={() => setReceive(null)} />
+			<ReceiptModal id={receipt} open={receipt !== null} onClose={() => setReceipt(null)} />
 			<SupplierModal id={supplier} open={supplier !== null} onClose={() => setSupplier(null)} />
 		</section>
 	);

@@ -2,7 +2,7 @@
  * Tests for purchasing: order totals, validation, numbering, the status flow and who may approve.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { nextPoNumber, poTotals } from "../domain/purchasing";
+import { nextPoNumber, poTotals, receivingProgress } from "../domain/purchasing";
 import { createHarness } from "./harness";
 
 const form = (o = {}) => ({ id: "", supplierId: "", orderDate: "2026-12-01", expectedDate: "2026-12-10", locationId: "loc-main", deliveryNote: "", notes: "", discountPct: "10", taxPct: "5", lines: [{ itemId: "", description: "Flour", qty: "10", unit: "kg", price: "200" }, { itemId: "", description: "Delivery", qty: "1", unit: "each", price: "500" }], ...o });
@@ -80,5 +80,74 @@ describe("who may approve", () => {
 		const mpo = await manager.svc.purchasing.savePurchaseOrder(form({ supplierId: m.id }), true);
 		await manager.svc.purchasing.setPurchaseStatus(mpo.id, "approved");
 		expect(manager.data().purchaseOrders[0].status).toBe("approved");
+	});
+});
+
+describe("goods receiving", () => {
+	let h;
+	let po;
+	let flour;
+	const stock = () => h.data().inventory.find((i) => i.id === flour.id).qty;
+	const grn = (o = {}) => ({ receivedDate: "2026-12-05", notes: "Delivery 88", lines: [{ lineIndex: 0, accepted: "", damaged: "", rejected: "", excess: "", missing: "", remarks: "" }], ...o });
+	const line = (o) => ({ lineIndex: 0, accepted: "", damaged: "", rejected: "", excess: "", missing: "", remarks: "", ...o });
+	beforeEach(async () => {
+		h = await createHarness();
+		flour = await h.svc.inventory.saveInventoryItem({ name: "Flour", sku: "", type: "Ingredient", unit: "kg", qty: "0", reorder: "0", cost: "200", supplier: "" });
+		const s = await h.svc.purchasing.saveSupplier({ name: "Ceylon Mills" });
+		const draft = await h.svc.purchasing.savePurchaseOrder(form({ supplierId: s.id, discountPct: "0", taxPct: "0", lines: [{ itemId: flour.id, description: "Flour", qty: "10", unit: "kg", price: "200" }, { itemId: "", description: "Delivery", qty: "1", unit: "each", price: "500" }] }), true);
+		po = draft;
+	});
+
+	it("only takes goods against an approved order", async () => {
+		await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "5" })] }));
+		expect(h.lastAlert()).toMatch(/goods cannot be received/);
+		expect(h.data().goodsReceipts).toHaveLength(0);
+	});
+
+	describe("after approval", () => {
+		beforeEach(async () => void (await h.svc.purchasing.setPurchaseStatus(po.id, "approved")));
+
+		it("refuses an empty delivery, too much accepted, and damage without a remark", async () => {
+			await h.svc.purchasing.receiveGoods(po.id, grn());
+			expect(h.lastAlert()).toMatch(/at least one line/);
+			await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "11" })] }));
+			expect(h.lastAlert()).toMatch(/Only 10 is outstanding/);
+			await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "5", damaged: "2" })] }));
+			expect(h.lastAlert()).toMatch(/Add a remark/);
+			expect(h.data().goodsReceipts).toHaveLength(0);
+			expect(stock()).toBe(0);
+		});
+
+		it("adds only accepted goods to stock; damaged goods stay outstanding", async () => {
+			const r = await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "6", damaged: "2", remarks: "Torn bags", missing: "2" })] }));
+			expect(r).toMatchObject({ number: "GRN-0001", poNumber: po.number });
+			expect(stock()).toBe(6);
+			expect(h.data().stockMovements[0]).toMatchObject({ reason: "Stock received", change: 6 });
+			expect(h.data().stockMovements[0].note).toMatch(/GRN-0001/);
+			expect(h.data().purchaseOrders[0].status).toBe("partly_received");
+			expect(receivingProgress(h.data().purchaseOrders[0], h.data().goodsReceipts)[0]).toMatchObject({ accepted: 6, damaged: 2, missing: 2, outstanding: 4 });
+		});
+
+		it("a second delivery completes the order; a line with no stock item adds no stock", async () => {
+			await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "6" })] }));
+			await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "4" }), line({ lineIndex: 1, accepted: "1" })] }));
+			expect(stock()).toBe(10);
+			expect(h.data().purchaseOrders[0].status).toBe("received");
+			expect(h.data().goodsReceipts.map((x) => x.number).sort()).toEqual(["GRN-0001", "GRN-0002"]);
+			expect(h.data().stockMovements.filter((m) => m.reason === "Stock received")).toHaveLength(2);
+		});
+
+		it("is received when every line is delivered, and then takes no more goods", async () => {
+			await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "10" }), line({ lineIndex: 1, accepted: "1" })] }));
+			expect(h.data().purchaseOrders[0].status).toBe("received");
+			await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "1" })] }));
+			expect(h.lastAlert()).toMatch(/goods cannot be received/);
+		});
+
+		it("a partly received order can be closed by hand", async () => {
+			await h.svc.purchasing.receiveGoods(po.id, grn({ lines: [line({ accepted: "3" })] }));
+			await h.svc.purchasing.setPurchaseStatus(po.id, "received");
+			expect(h.data().purchaseOrders[0].status).toBe("received");
+		});
 	});
 });

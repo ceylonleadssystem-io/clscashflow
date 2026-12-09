@@ -5,10 +5,10 @@
  */
 import { esc, money } from "./format";
 
-export const PO_STATUS = { draft: "Draft", submitted: "Waiting for approval", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled" };
+export const PO_STATUS = { draft: "Draft", submitted: "Waiting for approval", approved: "Approved", partly_received: "Partly received", received: "Received", rejected: "Rejected", cancelled: "Cancelled" };
 
-/** Where each status can go next. Received statuses are added with goods receiving. */
-export const PO_FLOW = { draft: ["submitted", "cancelled"], submitted: ["approved", "rejected", "cancelled"], approved: ["cancelled"], rejected: ["draft"], cancelled: [] };
+/** Where each status can go next by hand. Receiving goods moves an approved order to partly received or received by itself; a partly received order can be closed when the rest will not come. */
+export const PO_FLOW = { draft: ["submitted", "cancelled"], submitted: ["approved", "rejected", "cancelled"], approved: ["cancelled"], partly_received: ["received"], received: [], rejected: ["draft"], cancelled: [] };
 
 /** A purchase order can be edited only while it is a draft. */
 export const poEditable = (po) => !po || po.status === "draft";
@@ -25,9 +25,47 @@ export function poTotals(lines = [], discountPct = 0, taxPct = 0) {
 }
 
 /** The next number: PO-0001, PO-0002... */
-export function nextPoNumber(orders = []) {
-	const last = orders.reduce((max, o) => Math.max(max, Number(String(o.number || "").replace(/\D/g, "")) || 0), 0);
-	return "PO-" + String(last + 1).padStart(4, "0");
+const nextNumber = (prefix, rows) => prefix + String(rows.reduce((max, o) => Math.max(max, Number(String(o.number || "").replace(/\D/g, "")) || 0), 0) + 1).padStart(4, "0");
+export const nextPoNumber = (orders = []) => nextNumber("PO-", orders);
+export const nextGrnNumber = (receipts = []) => nextNumber("GRN-", receipts);
+
+/** An order can take a delivery while it is approved or only partly received. */
+export const canReceive = (po) => po?.status === "approved" || po?.status === "partly_received";
+
+const QTY_KEYS = ["accepted", "damaged", "rejected", "excess", "missing"];
+const n = (v) => Number(v) || 0;
+
+/**
+ * What each order line stands at: ordered, and the totals of every delivery so far.
+ * Only accepted goods count against the order, so damaged, rejected or missing goods stay outstanding until replaced.
+ * Returns one row per order line: { ordered, accepted, damaged, rejected, excess, missing, outstanding }.
+ */
+export function receivingProgress(po, receipts = []) {
+	const mine = receipts.filter((r) => r.purchaseOrderId === po.id);
+	return po.lines.map((l, i) => {
+		const row = { ordered: n(l.qty), accepted: 0, damaged: 0, rejected: 0, excess: 0, missing: 0 };
+		for (const r of mine) {
+			const d = r.lines.find((x) => x.lineIndex === i);
+			if (d) QTY_KEYS.forEach((k) => (row[k] += n(d[k])));
+		}
+		return { ...row, outstanding: Math.max(0, row.ordered - row.accepted) };
+	});
+}
+
+/** The status an order has after a delivery: received when nothing is outstanding, else partly received. */
+export const statusAfterReceiving = (progress) => (progress.every((p) => p.outstanding <= 0) ? "received" : "partly_received");
+
+/** Why a delivery cannot be saved ("" when it can). `lines` are the delivery lines, `progress` the order's standing before it. */
+export function receiptError(lines, progress) {
+	const used = lines.filter((l) => QTY_KEYS.some((k) => n(l[k]) > 0));
+	if (!used.length) return "Enter what was delivered on at least one line.";
+	for (const l of lines) {
+		if (QTY_KEYS.some((k) => !(n(l[k]) >= 0))) return "Quantities cannot be negative.";
+		const p = progress[l.lineIndex];
+		if (n(l.accepted) > p.outstanding) return `Only ${p.outstanding} is outstanding on line ${l.lineIndex + 1}. Put anything above the ordered quantity under Excess.`;
+		if ((n(l.damaged) > 0 || n(l.rejected) > 0) && !String(l.remarks || "").trim()) return `Add a remark for the damaged or rejected goods on line ${l.lineIndex + 1}.`;
+	}
+	return "";
 }
 
 /** Why a purchase order cannot be saved ("" when it can). */
