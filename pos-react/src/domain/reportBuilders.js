@@ -584,7 +584,7 @@ const BUILDERS = { sales: SALES, menu: MENU, payroll: PAYROLL, "gift-cards": GIF
  * Returns { cols, rows, totals?, cards?, note?, chart?, extra? }.
  */
 export function buildReport(group, sub, ctx) {
-	const full = { allSales: ctx.sales, kitchenTickets: [], purchaseOrders: [], goodsReceipts: [], openOrders: [], voidOrders: [], supportAudit: [], stockTransfers: [], inventory: [], locations: [], cashShifts: [], timeEntries: [], users: [], ...ctx };
+	const full = { allSales: ctx.sales, kitchenTickets: [], purchaseOrders: [], goodsReceipts: [], supplierInvoices: [], supplierPayments: [], openOrders: [], voidOrders: [], supportAudit: [], stockTransfers: [], inventory: [], locations: [], cashShifts: [], timeEntries: [], users: [], ...ctx };
 	if (group === "sales-vs-labor") return salesVsLabor(full);
 	if (group === "taxes") return TAXES(full);
 	if (group === "loyalty") return LOYALTY();

@@ -99,7 +99,7 @@ export const REPORT_GROUPS = [
 		key: "purchasing",
 		title: "Purchasing",
 		icon: "⇩",
-		blurb: "Purchase orders, pending deliveries, outstanding quantities and damaged goods.",
+		blurb: "Purchase orders, deliveries, damaged goods, and what is owed and paid to suppliers.",
 		subs: [
 			{ key: "purchase-orders", title: "Purchase Orders" },
 			{ key: "pending-deliveries", title: "Pending Deliveries" },
@@ -107,6 +107,10 @@ export const REPORT_GROUPS = [
 			{ key: "outstanding-quantities", title: "Outstanding Quantities" },
 			{ key: "damaged-rejected", title: "Damaged & Rejected" },
 			{ key: "goods-received", title: "Goods Received" },
+			{ key: "supplier-balances", title: "Supplier Balances" },
+			{ key: "overdue-invoices", title: "Overdue Invoices" },
+			{ key: "supplier-payments", title: "Supplier Payments" },
+			{ key: "invoices-to-review", title: "Invoices to Review" },
 		],
 	},
 	{
