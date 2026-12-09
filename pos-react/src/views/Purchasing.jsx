@@ -9,6 +9,7 @@ import { useData } from "../store/DataProvider";
 import { usePos } from "../store/PosProvider";
 import { PurchaseOrderModal, SupplierModal } from "../modals/PurchaseModals";
 import { ReceiptModal, ReceiveGoodsModal } from "../modals/ReceivingModals";
+import { SupplierBills } from "./purchasing/SupplierBills";
 
 const badge = {
 	draft: {},
@@ -151,6 +152,7 @@ export function Purchasing() {
 					</table>
 				</div>
 			</div>
+			<SupplierBills />
 			<div className="panel" style={{ marginTop: 16 }}>
 				<div className="panel-head">
 					<div>

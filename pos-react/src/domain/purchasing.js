@@ -1,9 +1,11 @@
 /**
  * Purchasing (pure): purchase order totals, the status flow, validation and the supplier document.
  * Orders live in data.purchaseOrders: { id, number, supplierId, supplierName, status, orderDate, expectedDate, locationId, deliveryNote,
- * lines: [{ itemId, description, qty, unit, price }], discountPct, taxPct, subtotal, discount, tax, total, notes, history }.
+ * lines: [{ itemId, description, qty, unit, price }], discountPct, taxId, taxName, taxPct, subtotal, discount, tax, total, notes, history }.
+ * taxId is a tax from Settings (taxPct is its rate when the order was saved); with no taxId, taxPct is a rate typed in.
  */
 import { esc, money } from "./format";
+import { partsOf } from "./taxes";
 
 export const PO_STATUS = { draft: "Draft", submitted: "Waiting for approval", approved: "Approved", partly_received: "Partly received", received: "Received", rejected: "Rejected", cancelled: "Cancelled" };
 
@@ -24,8 +26,14 @@ export function poTotals(lines = [], discountPct = 0, taxPct = 0) {
 	return { subtotal, discount, tax, total: r2(subtotal - discount + tax) };
 }
 
+/** The active taxes of the business (Settings, Taxes) that an order can use. */
+export const activeTaxes = (settings = {}) => (Array.isArray(settings.taxes) ? settings.taxes : []).filter((t) => t.status === "active");
+
+/** A tax's rate in percent: the sum of its single taxes (a group applies each member to the same amount). 0 when it is inactive or unknown. */
+export const taxRate = (taxId, taxes = []) => Math.round(partsOf(taxId, taxes).reduce((s, p) => s + p.rate, 0) * 1000) / 1000;
+
 /** The next number: PO-0001, PO-0002... */
-const nextNumber = (prefix, rows) => prefix + String(rows.reduce((max, o) => Math.max(max, Number(String(o.number || "").replace(/\D/g, "")) || 0), 0) + 1).padStart(4, "0");
+export const nextNumber = (prefix, rows) => prefix + String(rows.reduce((max, o) => Math.max(max, Number(String(o.number || "").replace(/\D/g, "")) || 0), 0) + 1).padStart(4, "0");
 export const nextPoNumber = (orders = []) => nextNumber("PO-", orders);
 export const nextGrnNumber = (receipts = []) => nextNumber("GRN-", receipts);
 
@@ -96,7 +104,7 @@ th,td{border-bottom:1px solid #ddd;padding:7px 6px;text-align:left}.r{text-align
 <div class="meta"><div><b>Supplier</b><br>${esc(po.supplierName)}</div>
 <div><b>Order date</b> ${esc(po.orderDate)}<br><b>Expected delivery</b> ${esc(po.expectedDate || "-")}<br><b>Deliver to</b> ${esc(location || "-")}${po.deliveryNote ? "<br>" + esc(po.deliveryNote) : ""}</div></div>
 <table><thead><tr><th>#</th><th>Description</th><th class="r">Quantity</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${rows}
-${total("Subtotal", po.subtotal)}${po.discount ? total(`Discount (${po.discountPct}%)`, -po.discount) : ""}${po.tax ? total(`Tax (${po.taxPct}%)`, po.tax) : ""}
+${total("Subtotal", po.subtotal)}${po.discount ? total(`Discount (${po.discountPct}%)`, -po.discount) : ""}${po.tax ? total(`Tax (${po.taxName ? po.taxName + " " : ""}${po.taxPct}%)`, po.tax) : ""}
 <tr><td colspan="4" class="r"><b>Total</b></td><td class="r"><b>${money(po.total)}</b></td></tr></tbody></table>
 ${po.notes ? `<p><b>Notes</b><br>${esc(po.notes)}</p>` : ""}</body></html>`;
 }

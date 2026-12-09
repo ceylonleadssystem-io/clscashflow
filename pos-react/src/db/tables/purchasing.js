@@ -61,3 +61,57 @@ export const goodsReceipts = defineTable(
 	},
 	{ order: "newest", indexed: ["purchaseOrderId"], legacyKey: "goodsReceipts" },
 );
+
+/** A supplier's invoice checked against an order: the lines billed, the differences found and where it stands (matched, flagged, approved, disputed). */
+export const supplierInvoices = defineTable(
+	"supplier_invoices",
+	{
+		number: "string",
+		supplierInvoiceNo: "string",
+		purchaseOrderId: "string",
+		poNumber: "string",
+		supplierId: "string",
+		supplierName: "string",
+		invoiceDate: "string",
+		dueDate: "string",
+		lines: "json", // [{ lineIndex, description, unit, qty, price, agreedPrice, billable }]
+		discountPct: "number",
+		taxPct: "number",
+		subtotal: "number",
+		discount: "number",
+		tax: "number",
+		total: "number",
+		expectedTotal: "number",
+		totalDiff: "number",
+		flags: "json", // the differences found, as sentences
+		status: "string",
+		notes: "string",
+		history: "json", // [{ at, userId, status, note }]
+		createdBy: "string",
+		createdAt: "string",
+		updatedAt: "string",
+	},
+	{ order: "newest", indexed: ["purchaseOrderId"], legacyKey: "supplierInvoices" },
+);
+
+/** Money paid to a supplier against an invoice (part payments allowed). */
+export const supplierPayments = defineTable(
+	"supplier_payments",
+	{
+		number: "string",
+		invoiceId: "string",
+		invoiceNumber: "string",
+		supplierInvoiceNo: "string",
+		supplierId: "string",
+		supplierName: "string",
+		amount: "number",
+		date: "string",
+		method: "string",
+		reference: "string",
+		note: "string",
+		paidBy: "string",
+		createdAt: "string",
+		updatedAt: "string",
+	},
+	{ order: "newest", indexed: ["invoiceId"], legacyKey: "supplierPayments" },
+);

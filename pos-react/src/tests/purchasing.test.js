@@ -151,3 +151,44 @@ describe("goods receiving", () => {
 		});
 	});
 });
+
+describe("tax from the Settings list", () => {
+	const taxes = [
+		{ id: "vat", name: "VAT", isGroup: false, rate: 18, memberTaxIds: [], status: "active" },
+		{ id: "levy", name: "Levy", isGroup: false, rate: 2, memberTaxIds: [], status: "active" },
+		{ id: "both", name: "VAT + Levy", isGroup: true, rate: 0, memberTaxIds: ["vat", "levy"], status: "active" },
+		{ id: "old", name: "Old tax", isGroup: false, rate: 5, memberTaxIds: [], status: "inactive" },
+	];
+	const one = (o) => form({ discountPct: "", taxPct: "", lines: [{ itemId: "", description: "Flour", qty: "10", unit: "kg", price: "100" }], ...o });
+	let h;
+	let supplier;
+	beforeEach(async () => {
+		h = await createHarness({ settings: { taxes } });
+		supplier = await h.svc.purchasing.saveSupplier({ name: "Ceylon Mills" });
+	});
+
+	it("takes the rate from the chosen tax and remembers which tax it was", async () => {
+		const po = await h.svc.purchasing.savePurchaseOrder(one({ supplierId: supplier.id, taxId: "vat", taxPct: "99" }));
+		expect(po).toMatchObject({ taxId: "vat", taxName: "VAT", taxPct: 18, tax: 180, total: 1180 });
+		expect(h.data().purchaseOrders[0]).toMatchObject({ taxId: "vat", taxName: "VAT", taxPct: 18 });
+	});
+
+	it("a tax group adds its member rates", async () => {
+		const po = await h.svc.purchasing.savePurchaseOrder(one({ supplierId: supplier.id, taxId: "both" }));
+		expect(po).toMatchObject({ taxPct: 20, total: 1200 });
+	});
+
+	it("no tax means no tax, a custom rate uses the typed one, and an inactive tax is refused", async () => {
+		expect(await h.svc.purchasing.savePurchaseOrder(one({ supplierId: supplier.id, taxId: "", taxPct: "7" }))).toMatchObject({ taxPct: 0, taxId: "" });
+		expect(await h.svc.purchasing.savePurchaseOrder(one({ supplierId: supplier.id, taxId: "custom", taxPct: "7" }))).toMatchObject({ taxPct: 7, taxId: "" });
+		await h.svc.purchasing.savePurchaseOrder(one({ supplierId: supplier.id, taxId: "old" }));
+		expect(h.lastAlert()).toMatch(/no longer active/);
+		expect(h.data().purchaseOrders).toHaveLength(2);
+	});
+
+	it("a business with no taxes set up keeps typing the rate", async () => {
+		const plain = await createHarness();
+		const s = await plain.svc.purchasing.saveSupplier({ name: "Mills" });
+		expect(await plain.svc.purchasing.savePurchaseOrder(one({ supplierId: s.id, taxPct: "5" }))).toMatchObject({ taxPct: 5, total: 1050 });
+	});
+});

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Modal, ModalBody, NumberInput } from "../components/ui";
 import { STOCK_UNITS } from "../config/constants";
-import { PO_STATUS, canReceive, poEditable, poTotals, receivingProgress } from "../domain/purchasing";
+import { PO_STATUS, activeTaxes, canReceive, poEditable, poTotals, receivingProgress, taxRate } from "../domain/purchasing";
 import { money, today } from "../domain/format";
 import { userName } from "../domain/names";
 import { useData } from "../store/DataProvider";
@@ -96,8 +96,8 @@ export function PurchaseOrderModal({ id, open, onClose, onReceive }) {
 		if (!open) return;
 		setF(
 			po
-				? { ...po, lines: po.lines.map((l) => ({ ...l, qty: String(l.qty), price: String(l.price) })), discountPct: String(po.discountPct || ""), taxPct: String(po.taxPct || "") }
-				: { id: "", supplierId: "", orderDate: today(), expectedDate: "", locationId: locations[0]?.id || "", deliveryNote: "", notes: "", discountPct: "", taxPct: "", lines: [blankLine()] },
+				? { ...po, lines: po.lines.map((l) => ({ ...l, qty: String(l.qty), price: String(l.price) })), discountPct: String(po.discountPct || ""), taxId: po.taxId || (po.taxPct > 0 ? "custom" : ""), taxPct: String(po.taxPct || "") }
+				: { id: "", supplierId: "", orderDate: today(), expectedDate: "", locationId: locations[0]?.id || "", deliveryNote: "", notes: "", discountPct: "", taxId: "", taxPct: "", lines: [blankLine()] },
 		);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, id]);
@@ -109,7 +109,10 @@ export function PurchaseOrderModal({ id, open, onClose, onReceive }) {
 		const item = data.inventory.find((x) => x.id === itemId);
 		setLine(i, item ? { itemId, description: item.name, unit: item.unit || "each", price: String(item.cost || "") } : { itemId: "" });
 	};
-	const totals = poTotals(f.lines.map((l) => ({ qty: num(l.qty), price: num(l.price) })), num(f.discountPct), num(f.taxPct));
+	const taxes = activeTaxes(data.settings);
+	const listed = taxes.find((t) => t.id === f.taxId);
+	const rate = listed ? taxRate(listed.id, taxes) : taxes.length && !f.taxId ? 0 : num(f.taxPct);
+	const totals = poTotals(f.lines.map((l) => ({ qty: num(l.qty), price: num(l.price) })), num(f.discountPct), rate);
 	const clean = () => ({ ...f, discountPct: num(f.discountPct), taxPct: num(f.taxPct), lines: f.lines.map((l) => ({ ...l, qty: num(l.qty), price: num(l.price) })) });
 	const save = async (submit) => {
 		if (await svc.purchasing.savePurchaseOrder(clean(), submit)) onClose();
@@ -284,10 +287,27 @@ export function PurchaseOrderModal({ id, open, onClose, onReceive }) {
 							<label htmlFor="po-discount">Discount %</label>
 							<NumberInput id="po-discount" value={f.discountPct} onChange={(v) => setF((x) => ({ ...x, discountPct: v }))} />
 						</div>
-						<div className="field">
-							<label htmlFor="po-tax">Tax %</label>
-							<NumberInput id="po-tax" value={f.taxPct} onChange={(v) => setF((x) => ({ ...x, taxPct: v }))} />
-						</div>
+						{taxes.length > 0 && (
+							<div className="field">
+								<label htmlFor="po-tax-id">Tax</label>
+								<select className="input" id="po-tax-id" value={f.taxId} onChange={set("taxId")}>
+									<option value="">No tax</option>
+									{taxes.map((t) => (
+										<option key={t.id} value={t.id}>
+											{t.name} ({taxRate(t.id, taxes)}%)
+										</option>
+									))}
+									{f.taxId && f.taxId !== "custom" && !listed && <option value={f.taxId}>{po?.taxName || "Tax"} ({po?.taxPct}%, no longer active)</option>}
+									<option value="custom">Other rate…</option>
+								</select>
+							</div>
+						)}
+						{(!taxes.length || f.taxId === "custom") && (
+							<div className="field">
+								<label htmlFor="po-tax">Tax %</label>
+								<NumberInput id="po-tax" value={f.taxPct} onChange={(v) => setF((x) => ({ ...x, taxPct: v }))} />
+							</div>
+						)}
 						<div className="field full">
 							<label htmlFor="po-notes">Notes for the supplier</label>
 							<input className="input" id="po-notes" value={f.notes} onChange={set("notes")} />

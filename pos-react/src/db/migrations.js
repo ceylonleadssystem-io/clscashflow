@@ -1,5 +1,5 @@
 /**
- * WatermelonDB schema migrations (schema version 4). Keep in step with SCHEMA_VERSION in schema.js.
+ * WatermelonDB schema migrations (schema version 5). Keep in step with SCHEMA_VERSION in schema.js.
  */
 import { schemaMigrations, createTable } from "@nozbe/watermelondb/Schema/migrations";
 import { T } from "./tables";
@@ -15,6 +15,7 @@ const tableColumns = (t) => [
  * Version 2 adds the Automobile (detailing) tables: vehicles, detail_packages and detail_jobs.
  * Version 3 adds the purchasing tables: suppliers and purchase_orders.
  * Version 4 adds goods_receipts.
+ * Version 5 adds supplier_invoices and supplier_payments.
  * Example for a future release:
  *
  *   { toVersion: 3, steps: [ addColumns({ table: "products", columns: [...] }) ] }
@@ -34,6 +35,10 @@ export const migrations = schemaMigrations({
 		{
 			toVersion: 4,
 			steps: [createTable({ name: T.goodsReceipts.name, columns: tableColumns(T.goodsReceipts) })],
+		},
+		{
+			toVersion: 5,
+			steps: [T.supplierInvoices, T.supplierPayments].map((t) => createTable({ name: t.name, columns: tableColumns(t) })),
 		},
 	],
 });
