@@ -5,7 +5,7 @@
 import { T } from "../../db/tables";
 import { nowIso, today, whatsappPhone } from "../../domain/format";
 import { can } from "../../domain/access";
-import { PO_FLOW, PO_STATUS, canReceive, nextGrnNumber, nextPoNumber, poEditable, poError, poTotals, purchaseOrderHtml, purchaseOrderText, receiptError, receivingProgress, statusAfterReceiving } from "../../domain/purchasing";
+import { PO_FLOW, PO_STATUS, activeTaxes, canReceive, nextGrnNumber, nextPoNumber, poEditable, poError, poTotals, purchaseOrderHtml, purchaseOrderText, receiptError, receivingProgress, statusAfterReceiving, taxRate } from "../../domain/purchasing";
 import { printHtmlInFrame } from "../printing/printDocument";
 import { applyStockChange, movementRow, newId } from "./common";
 import { createLogger } from "../../utils/logger";
@@ -50,7 +50,11 @@ export async function savePurchaseOrder(ctx, form, submit = false) {
 		.filter((l) => trimmed(l.description))
 		.map((l) => ({ itemId: l.itemId || "", description: trimmed(l.description), unit: trimmed(l.unit), qty: Number(l.qty), price: Number(l.price) }));
 	const discountPct = Number(form.discountPct) || 0;
-	const taxPct = Number(form.taxPct) || 0;
+	// a tax from the Settings list gives the rate; "custom" (or a business with no taxes set up) uses the rate typed in
+	const taxes = activeTaxes(d.settings);
+	const listed = taxes.find((t) => t.id === form.taxId);
+	if (form.taxId && form.taxId !== "custom" && !listed) return void (await ctx.ui.alert("That tax is no longer active. Choose another."));
+	const taxPct = listed ? taxRate(listed.id, taxes) : taxes.length && !form.taxId ? 0 : Number(form.taxPct) || 0;
 	const status = submit ? "submitted" : "draft";
 	const po = {
 		...(existing || { id: newId("po"), number: nextPoNumber(d.purchaseOrders), createdBy: ctx.session().userId || "", createdAt: nowIso(), history: [] }),
@@ -64,6 +68,8 @@ export async function savePurchaseOrder(ctx, form, submit = false) {
 		notes: trimmed(form.notes),
 		lines,
 		discountPct,
+		taxId: listed ? listed.id : "",
+		taxName: listed ? listed.name : "",
 		taxPct,
 		...poTotals(lines, discountPct, taxPct),
 	};
