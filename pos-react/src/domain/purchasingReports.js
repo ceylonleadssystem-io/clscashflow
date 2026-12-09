@@ -1,10 +1,11 @@
 /**
  * Purchasing reports (pure): purchase orders, pending deliveries, delivery progress, outstanding quantities, damaged and rejected goods,
- * and goods received. Same shape as the other report builders: (ctx) => { cols, rows, totals?, cards?, note? }.
- * ctx: { range:{from,to}, locationId, purchaseOrders, goodsReceipts, today? }. Quantities are in each item's own unit, so they are never
+ * goods received, and what is owed to and paid to suppliers. Same shape as the other report builders: (ctx) => { cols, rows, totals?, cards?, note? }.
+ * ctx: { range:{from,to}, locationId, purchaseOrders, goodsReceipts, supplierInvoices, supplierPayments, today? }. Quantities are in each item's own unit, so they are never
  * added across items. Reports about what is still to arrive look at today, not the date range.
  */
 import { PO_STATUS, receivingProgress } from "./purchasing";
+import { INVOICE_STATUS, balanceOf, paidTotal } from "./supplierBilling";
 import { today } from "./format";
 
 const col = (type) => (key, label) => ({ key, label, type });
@@ -22,6 +23,16 @@ const standing = (po, ctx) => {
 	const p = receivingProgress(po, ctx.goodsReceipts || []);
 	return { ordered: sum(p, "ordered"), accepted: sum(p, "accepted"), outstanding: sum(p, "outstanding"), lines: p };
 };
+
+/** An invoice or payment belongs to the location its order is delivered to. */
+const orderHere = (x, ctx) => {
+	const o = (ctx.purchaseOrders || []).find((p) => p.id === (x.purchaseOrderId || (ctx.supplierInvoices || []).find((i) => i.id === x.invoiceId)?.purchaseOrderId));
+	return !o || here(o, ctx);
+};
+const invoices = (ctx) => (ctx.supplierInvoices || []).filter((i) => orderHere(i, ctx));
+/** Invoices that still count as owed: not disputed, with money left to pay. */
+const owed = (ctx) => invoices(ctx).filter((i) => i.status !== "disputed" && balanceOf(i, ctx.supplierPayments || []) > 0);
+const daysOverdue = (inv, now) => (inv.dueDate && inv.dueDate < now ? dayCount(inv.dueDate, now) : 0);
 
 export const PURCHASING = {
 	"purchase-orders"(ctx) {
@@ -106,6 +117,75 @@ export const PURCHASING = {
 			rows,
 			cards: [{ label: "Receipts", value: new Set(rows.map((r) => r.note)).size, type: "num" }, { label: "Lines received", value: rows.length, type: "num" }],
 			note: "Every delivery recorded in this period, line by line. Only accepted quantities were added to stock. Quantities are not added up because items use different units.",
+		};
+	},
+	"supplier-balances"(ctx) {
+		const now = ctx.today || today();
+		const pay = ctx.supplierPayments || [];
+		const map = new Map();
+		for (const inv of invoices(ctx).filter((x) => x.status !== "disputed")) {
+			const left = balanceOf(inv, pay);
+			const g = map.get(inv.supplierId) || { supplier: inv.supplierName, invoices: 0, total: 0, paid: 0, owing: 0, current: 0, d30: 0, d60: 0, d60plus: 0 };
+			g.invoices += 1;
+			g.total += inv.total;
+			g.paid += paidTotal(inv, pay);
+			g.owing += left;
+			const late = daysOverdue(inv, now);
+			g[left <= 0 || !late ? "current" : late <= 30 ? "d30" : late <= 60 ? "d60" : "d60plus"] += left;
+			map.set(inv.supplierId, g);
+		}
+		const rows = [...map.values()].filter((g) => g.owing > 0 || g.total > 0).sort((a, b) => b.owing - a.owing);
+		const keys = ["invoices", "total", "paid", "owing", "current", "d30", "d60", "d60plus"];
+		return {
+			cols: [C.text("supplier", "Supplier"), C.num("invoices", "Invoices"), C.money("total", "Invoiced"), C.money("paid", "Paid"), C.money("owing", "Owing"), C.money("current", "Not Yet Due"), C.money("d30", "1-30 Days Overdue"), C.money("d60", "31-60 Days Overdue"), C.money("d60plus", "Over 60 Days Overdue")],
+			rows,
+			totals: Object.fromEntries(keys.map((k) => [k, sum(rows, k)])),
+			cards: [{ label: "Owed to suppliers", value: sum(rows, "owing"), type: "money" }, { label: "Overdue", value: sum(rows, "d30") + sum(rows, "d60") + sum(rows, "d60plus"), type: "money", tone: "warn" }],
+			chart: { label: "supplier", value: "owing" },
+			note: "Everything invoiced to date, as of today, by supplier. Disputed invoices are left out. Invoices with no due date count as not yet due.",
+		};
+	},
+	"overdue-invoices"(ctx) {
+		const now = ctx.today || today();
+		const pay = ctx.supplierPayments || [];
+		const rows = owed(ctx)
+			.filter((i) => daysOverdue(i, now) > 0)
+			.map((i) => ({ due: i.dueDate, late: daysOverdue(i, now), number: i.number, invoice: i.supplierInvoiceNo, order: i.poNumber, supplier: i.supplierName, check: INVOICE_STATUS[i.status], total: i.total, paid: paidTotal(i, pay), balance: balanceOf(i, pay) }))
+			.sort((a, b) => b.late - a.late);
+		return {
+			cols: [C.text("due", "Due"), C.num("late", "Days Overdue"), C.text("number", "Invoice"), C.text("invoice", "Supplier Invoice"), C.text("order", "Order"), C.text("supplier", "Supplier"), C.text("check", "Check"), C.money("total", "Total"), C.money("paid", "Paid"), C.money("balance", "Balance")],
+			rows,
+			totals: { total: sum(rows, "total"), paid: sum(rows, "paid"), balance: sum(rows, "balance") },
+			cards: [{ label: "Overdue invoices", value: rows.length, type: "num", tone: "warn" }, { label: "Overdue balance", value: sum(rows, "balance"), type: "money" }],
+			note: "Unpaid invoices past their due date, as of today, oldest first. An invoice marked Needs review cannot be paid until it is approved.",
+		};
+	},
+	"supplier-payments"(ctx) {
+		const rows = (ctx.supplierPayments || [])
+			.filter((p) => orderHere(p, ctx) && inRange(p.date, ctx.range))
+			.map((p) => ({ date: p.date, number: p.number, supplier: p.supplierName, invoice: p.invoiceNumber, supplierInvoice: p.supplierInvoiceNo, method: p.method, reference: p.reference || "", amount: p.amount }))
+			.sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
+		const methods = new Map();
+		rows.forEach((r) => methods.set(r.method, (methods.get(r.method) || 0) + r.amount));
+		return {
+			cols: [C.text("date", "Paid"), C.text("number", "Payment"), C.text("supplier", "Supplier"), C.text("invoice", "Invoice"), C.text("supplierInvoice", "Supplier Invoice"), C.text("method", "Method"), C.text("reference", "Reference"), C.money("amount", "Amount")],
+			rows,
+			totals: { amount: sum(rows, "amount") },
+			cards: [{ label: "Payments", value: rows.length, type: "num" }, { label: "Total paid", value: sum(rows, "amount"), type: "money" }, ...[...methods].map(([label, value]) => ({ label, value, type: "money" }))],
+			note: "Money paid to suppliers in this period, with the totals by payment method.",
+		};
+	},
+	"invoices-to-review"(ctx) {
+		const rows = invoices(ctx)
+			.filter((i) => i.status === "flagged")
+			.map((i) => ({ date: i.invoiceDate, number: i.number, invoice: i.supplierInvoiceNo, order: i.poNumber, supplier: i.supplierName, total: i.total, diff: i.totalDiff, flags: (i.flags || []).join(" ") }))
+			.sort((a, b) => a.date.localeCompare(b.date));
+		return {
+			cols: [C.text("date", "Invoice Date"), C.text("number", "Invoice"), C.text("invoice", "Supplier Invoice"), C.text("order", "Order"), C.text("supplier", "Supplier"), C.money("total", "Total"), C.money("diff", "Over / Under Agreed"), C.text("flags", "Differences")],
+			rows,
+			totals: { total: sum(rows, "total"), diff: sum(rows, "diff") },
+			cards: [{ label: "Waiting for review", value: rows.length, type: "num", tone: "warn" }, { label: "Value", value: sum(rows, "total"), type: "money" }],
+			note: "Invoices that differ from the order or the goods accepted and have not yet been approved or disputed, oldest first.",
 		};
 	},
 };

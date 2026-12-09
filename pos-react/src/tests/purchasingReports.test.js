@@ -25,7 +25,7 @@ const run = (sub, c) => buildReport("purchasing", sub, ctx(c));
 
 describe("purchasing reports", () => {
 	it("is a report group, shown only when purchasing is on", () => {
-		expect(REPORT_GROUPS.find((g) => g.key === "purchasing").subs).toHaveLength(6);
+		expect(REPORT_GROUPS.find((g) => g.key === "purchasing").subs).toHaveLength(10);
 		expect(visibleGroups({ role: "owner", modules: {} }).some((g) => g.key === "purchasing")).toBe(false);
 		expect(visibleGroups({ role: "owner", modules: { purchasing: true } }).some((g) => g.key === "purchasing")).toBe(true);
 	});
@@ -63,5 +63,45 @@ describe("purchasing reports", () => {
 	it("goods received: every line of every receipt in the period", () => {
 		expect(run("goods-received").rows).toHaveLength(1);
 		expect(run("goods-received", { range: { from: "2026-11-01", to: "2026-12-31" } }).rows).toHaveLength(3);
+	});
+});
+
+describe("supplier money reports", () => {
+	const inv = (id, o = {}) => ({ id, number: "SINV-000" + id, supplierInvoiceNo: "INV-" + id, purchaseOrderId: 1, poNumber: "PO-0001", supplierId: "s1", supplierName: "Ceylon Mills", invoiceDate: "2026-11-20", dueDate: "2026-12-05", total: 1000, totalDiff: 0, flags: [], status: "matched", ...o });
+	const pay = (id, invoiceId, amount, o = {}) => ({ id, number: "PAY-000" + id, invoiceId, invoiceNumber: "SINV-000" + invoiceId, supplierInvoiceNo: "INV-" + invoiceId, supplierId: "s1", supplierName: "Ceylon Mills", amount, date: "2026-12-08", method: "Bank transfer", reference: "TT", ...o });
+	const supplierInvoices = [
+		inv(1, { dueDate: "2026-12-05" }), // 5 days overdue, 400 paid
+		inv(2, { dueDate: "2026-10-01", total: 500 }), // 70 days overdue
+		inv(3, { dueDate: "2026-12-30", total: 300 }), // not yet due
+		inv(4, { status: "flagged", total: 800, totalDiff: 120, flags: ["Flour: billed 7 but only 6 accepted."] }),
+		inv(5, { status: "disputed", total: 999 }),
+		inv(6, { supplierId: "s2", supplierName: "Lanka Foods", purchaseOrderId: 5, dueDate: "2026-12-01", total: 200 }), // other location
+	];
+	const supplierPayments = [pay(1, 1, 400), pay(2, 3, 100, { method: "Cash", date: "2026-11-02" })];
+	const c = (o = {}) => ctx({ supplierInvoices, supplierPayments, ...o });
+
+	it("supplier balances: owing and ageing per supplier, leaving out disputed and other-location invoices", () => {
+		const r = buildReport("purchasing", "supplier-balances", c());
+		expect(r.rows).toHaveLength(1);
+		expect(r.rows[0]).toMatchObject({ supplier: "Ceylon Mills", invoices: 4, total: 2600, paid: 500, owing: 2100, current: 200, d30: 1400, d60plus: 500 });
+		expect(r.rows[0].current + r.rows[0].d30 + r.rows[0].d60 + r.rows[0].d60plus).toBe(r.rows[0].owing);
+		expect(buildReport("purchasing", "supplier-balances", c({ locationId: "all" })).rows).toHaveLength(2);
+	});
+
+	it("overdue invoices: past due with money left, oldest first, including one that needs review", () => {
+		const r = buildReport("purchasing", "overdue-invoices", c());
+		expect(r.rows.map((x) => [x.number, x.late, x.balance])).toEqual([["SINV-0002", 70, 500], ["SINV-0001", 5, 600], ["SINV-0004", 5, 800]]);
+	});
+
+	it("supplier payments: the period's payments with totals by method", () => {
+		const r = buildReport("purchasing", "supplier-payments", c());
+		expect(r.rows.map((x) => x.number)).toEqual(["PAY-0001"]);
+		expect(r.totals.amount).toBe(400);
+		expect(buildReport("purchasing", "supplier-payments", c({ range: { from: "2026-11-01", to: "2026-12-31" } })).cards.map((x) => x.label)).toEqual(["Payments", "Total paid", "Bank transfer", "Cash"]);
+	});
+
+	it("invoices to review: only flagged ones, with the differences", () => {
+		const r = buildReport("purchasing", "invoices-to-review", c());
+		expect(r.rows).toEqual([expect.objectContaining({ number: "SINV-0004", diff: 120, flags: "Flour: billed 7 but only 6 accepted." })]);
 	});
 });

@@ -45,6 +45,8 @@ export function useReportContext(range, filters = [], extra = "") {
 			kitchenTickets: data.kitchenTickets || [],
 			purchaseOrders: data.purchaseOrders || [],
 			goodsReceipts: data.goodsReceipts || [],
+			supplierInvoices: data.supplierInvoices || [],
+			supplierPayments: data.supplierPayments || [],
 			openOrders: data.openOrders || [],
 			voidOrders: data.voidOrders || [],
 			supportAudit: data.supportAudit || [],
