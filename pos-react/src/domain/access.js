@@ -13,6 +13,7 @@ export const PERMISSIONS = [
 	{ group: "Back office", key: "settings.system.edit", label: "Change settings", tip: "System Options, location info, users and jobs." },
 	{ group: "Menu", key: "menu.view", label: "Menu: items, modifiers and stations", tip: "Opens Menu Admin (items, modifiers) and Stations." },
 	{ group: "Menu", key: "inventory.view", label: "Inventory and stock", tip: "Opens Inventory & Stock." },
+	{ group: "Menu", key: "purchasing.approve", label: "Approve purchases", tip: "Approve or reject a purchase order, or cancel an approved one." },
 	{ group: "Users", key: "users.view", label: "See users and timesheets", tip: "Lists users and shows timesheets." },
 	{ group: "Users", key: "time.edit_entries", label: "Edit timesheets", tip: "Correct or add a shift in the last month. Older shifts are locked for everyone." },
 	{ group: "Users", key: "users.edit", label: "Add, edit and remove users", tip: "Includes PINs, roles, jobs and pay rates." },
@@ -35,7 +36,7 @@ const roleHas = (role, key) => {
 	if (viewKey[key]) return (ROLE_VIEWS[role] || []).includes(viewKey[key]);
 	if (key === "settings.system.edit") return FULL_SETTINGS_ROLES.includes(role);
 	if (key === "users.view" || key === "users.edit" || key === "time.edit_entries") return role === "manager";
-	if (key === "pos.refund" || key === "pos.void.order" || key === "pos.void.item" || key === "pos.stock.override" || key === "pos.serviceCharge.toggle" || key === "pos.discount.approve") return APPROVER_ROLES.includes(role);
+	if (key === "pos.refund" || key === "pos.void.order" || key === "pos.void.item" || key === "pos.stock.override" || key === "pos.serviceCharge.toggle" || key === "pos.discount.approve" || key === "purchasing.approve") return APPROVER_ROLES.includes(role);
 	return key === "pos.discount" || key === "pos.payments.third_party"; // every role could already do these
 };
 

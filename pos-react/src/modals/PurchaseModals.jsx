@@ -1,0 +1,307 @@
+/**
+ * Purchasing dialogs: add or edit a supplier, and raise, review, approve and share a purchase order.
+ */
+import { useEffect, useMemo, useState } from "react";
+import { Modal, ModalBody, NumberInput } from "../components/ui";
+import { STOCK_UNITS } from "../config/constants";
+import { PO_STATUS, poEditable, poTotals } from "../domain/purchasing";
+import { money, today } from "../domain/format";
+import { userName } from "../domain/names";
+import { useData } from "../store/DataProvider";
+import { usePos } from "../store/PosProvider";
+import { activeLocations } from "../services/pos/locations";
+
+const num = (v) => String(v ?? "").replace(/,/g, "");
+const blankSupplier = () => ({ id: "", name: "", contact: "", phone: "", email: "", address: "", notes: "", active: true });
+const blankLine = () => ({ itemId: "", description: "", qty: "1", unit: "each", price: "" });
+
+/** Add or edit a supplier (`id` is "" for a new one, null when closed). */
+export function SupplierModal({ id, open, onClose }) {
+	const data = useData();
+	const { svc } = usePos();
+	const [f, setF] = useState(blankSupplier);
+	useEffect(() => {
+		if (open) setF({ ...blankSupplier(), ...(data.suppliers.find((s) => s.id === id) || {}) });
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [open, id]);
+	const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
+	const save = async () => {
+		if (await svc.purchasing.saveSupplier(f)) onClose();
+	};
+	return (
+		<Modal
+			id="supplier-modal"
+			open={open}
+			title={id ? "Edit Supplier" : "Add Supplier"}
+			onClose={onClose}
+			footer={
+				<>
+					<button className="btn out" onClick={onClose}>
+						Cancel
+					</button>
+					<button className="btn" onClick={save}>
+						Save Supplier
+					</button>
+				</>
+			}
+		>
+			<ModalBody>
+				<div className="form-grid">
+					<div className="field">
+						<label htmlFor="sup-name">Supplier name *</label>
+						<input className="input" id="sup-name" value={f.name} onChange={set("name")} autoFocus />
+					</div>
+					<div className="field">
+						<label htmlFor="sup-contact">Contact person</label>
+						<input className="input" id="sup-contact" value={f.contact} onChange={set("contact")} />
+					</div>
+					<div className="field">
+						<label htmlFor="sup-phone">Phone (WhatsApp)</label>
+						<input className="input" id="sup-phone" type="tel" value={f.phone} onChange={set("phone")} />
+					</div>
+					<div className="field">
+						<label htmlFor="sup-email">Email</label>
+						<input className="input" id="sup-email" type="email" value={f.email} onChange={set("email")} />
+					</div>
+					<div className="field full">
+						<label htmlFor="sup-address">Address</label>
+						<input className="input" id="sup-address" value={f.address} onChange={set("address")} />
+					</div>
+					<div className="field full">
+						<label htmlFor="sup-notes">Notes</label>
+						<input className="input" id="sup-notes" value={f.notes} onChange={set("notes")} placeholder="Payment terms, delivery days…" />
+					</div>
+					<div className="field">
+						<label htmlFor="sup-active">Status</label>
+						<select className="input" id="sup-active" value={f.active === false ? "no" : "yes"} onChange={(e) => setF((v) => ({ ...v, active: e.target.value === "yes" }))}>
+							<option value="yes">Active</option>
+							<option value="no">Inactive (hidden from new orders)</option>
+						</select>
+					</div>
+				</div>
+			</ModalBody>
+		</Modal>
+	);
+}
+
+/** Raise a new purchase order (`id` ""), or open an existing one: a draft can be edited, any other status is read-only with its actions. */
+export function PurchaseOrderModal({ id, open, onClose }) {
+	const data = useData();
+	const { svc, can } = usePos();
+	const po = id ? data.purchaseOrders.find((o) => o.id === id) : null;
+	const editable = poEditable(po);
+	const locations = activeLocations(data);
+	const [f, setF] = useState(null);
+	useEffect(() => {
+		if (!open) return;
+		setF(
+			po
+				? { ...po, lines: po.lines.map((l) => ({ ...l, qty: String(l.qty), price: String(l.price) })), discountPct: String(po.discountPct || ""), taxPct: String(po.taxPct || "") }
+				: { id: "", supplierId: "", orderDate: today(), expectedDate: "", locationId: locations[0]?.id || "", deliveryNote: "", notes: "", discountPct: "", taxPct: "", lines: [blankLine()] },
+		);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [open, id]);
+	const suppliers = useMemo(() => data.suppliers.filter((s) => s.active !== false || s.id === f?.supplierId).sort((a, b) => a.name.localeCompare(b.name)), [data.suppliers, f?.supplierId]);
+	if (!open || !f) return null;
+	const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
+	const setLine = (i, patch) => setF((v) => ({ ...v, lines: v.lines.map((l, j) => (j === i ? { ...l, ...patch } : l)) }));
+	const pick = (i, itemId) => {
+		const item = data.inventory.find((x) => x.id === itemId);
+		setLine(i, item ? { itemId, description: item.name, unit: item.unit || "each", price: String(item.cost || "") } : { itemId: "" });
+	};
+	const totals = poTotals(f.lines.map((l) => ({ qty: num(l.qty), price: num(l.price) })), num(f.discountPct), num(f.taxPct));
+	const clean = () => ({ ...f, discountPct: num(f.discountPct), taxPct: num(f.taxPct), lines: f.lines.map((l) => ({ ...l, qty: num(l.qty), price: num(l.price) })) });
+	const save = async (submit) => {
+		if (await svc.purchasing.savePurchaseOrder(clean(), submit)) onClose();
+	};
+	const move = async (status) => {
+		if (await svc.purchasing.setPurchaseStatus(po.id, status)) onClose();
+	};
+	const approver = can("purchasing.approve");
+	const buttons = (
+		<>
+			{editable ? (
+				<>
+					<button className="btn out" onClick={onClose}>
+						Cancel
+					</button>
+					<button className="btn out" onClick={() => save(false)}>
+						Save draft
+					</button>
+					<button className="btn" onClick={() => save(true)}>
+						Submit for approval
+					</button>
+				</>
+			) : (
+				<>
+					<button className="btn out" onClick={onClose}>
+						Close
+					</button>
+					{po.status === "rejected" && (
+						<button className="btn out" onClick={() => move("draft")}>
+							Reopen as draft
+						</button>
+					)}
+					{["draft", "submitted", "approved"].includes(po.status) && (po.status !== "approved" || approver) && (
+						<button className="btn danger" onClick={() => move("cancelled")}>
+							Cancel order
+						</button>
+					)}
+					{po.status === "submitted" && approver && (
+						<>
+							<button className="btn danger" onClick={() => move("rejected")}>
+								Reject
+							</button>
+							<button className="btn" onClick={() => move("approved")}>
+								Approve
+							</button>
+						</>
+					)}
+					{["submitted", "approved"].includes(po.status) && (
+						<>
+							<button className="btn out" onClick={() => svc.purchasing.printPurchaseOrder(po.id)}>
+								Print / PDF
+							</button>
+							<button className="btn out" onClick={() => svc.purchasing.sharePurchaseOrder(po.id)}>
+								WhatsApp
+							</button>
+						</>
+					)}
+				</>
+			)}
+		</>
+	);
+	return (
+		<Modal id="po-modal" open title={po ? `${po.number} · ${PO_STATUS[po.status]}` : "New Purchase Order"} onClose={onClose} boxStyle={{ width: "min(860px,100%)" }} footer={buttons}>
+			<ModalBody>
+				<fieldset disabled={!editable} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+					<div className="form-grid">
+						<div className="field">
+							<label htmlFor="po-supplier">Supplier *</label>
+							<select className="input" id="po-supplier" value={f.supplierId} onChange={set("supplierId")}>
+								<option value="">{suppliers.length ? "Select supplier" : "Add a supplier first"}</option>
+								{suppliers.map((s) => (
+									<option key={s.id} value={s.id}>
+										{s.name}
+									</option>
+								))}
+							</select>
+						</div>
+						<div className="field">
+							<label htmlFor="po-order-date">Order date</label>
+							<input className="input" id="po-order-date" type="date" value={f.orderDate} onChange={set("orderDate")} />
+						</div>
+						<div className="field">
+							<label htmlFor="po-expected">Expected delivery</label>
+							<input className="input" id="po-expected" type="date" value={f.expectedDate} onChange={set("expectedDate")} />
+						</div>
+						<div className="field">
+							<label htmlFor="po-location">Deliver to</label>
+							<select className="input" id="po-location" value={f.locationId} onChange={set("locationId")}>
+								{locations.map((l) => (
+									<option key={l.id} value={l.id}>
+										{l.name}
+									</option>
+								))}
+							</select>
+						</div>
+						<div className="field full">
+							<label htmlFor="po-delivery-note">Delivery instructions</label>
+							<input className="input" id="po-delivery-note" value={f.deliveryNote} onChange={set("deliveryNote")} placeholder="Gate, contact person, time window…" />
+						</div>
+					</div>
+					<div className="table-wrap" style={{ marginTop: 14 }}>
+						<table>
+							<thead>
+								<tr>
+									<th>Item / description</th>
+									<th>Qty</th>
+									<th>Unit</th>
+									<th>Unit price</th>
+									<th>Amount</th>
+									<th />
+								</tr>
+							</thead>
+							<tbody>
+								{f.lines.map((l, i) => (
+									<tr key={i}>
+										<td style={{ minWidth: 200 }}>
+											{editable && (
+												<select className="input" aria-label={`Stock item for line ${i + 1}`} value={l.itemId} onChange={(e) => pick(i, e.target.value)} style={{ marginBottom: 6 }}>
+													<option value="">Other / service</option>
+													{data.inventory.map((x) => (
+														<option key={x.id} value={x.id}>
+															{x.name}
+														</option>
+													))}
+												</select>
+											)}
+											<input className="input" aria-label={`Description for line ${i + 1}`} value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} placeholder="Description" />
+										</td>
+										<td style={{ minWidth: 80 }}>
+											<NumberInput aria-label={`Quantity for line ${i + 1}`} value={l.qty} onChange={(v) => setLine(i, { qty: v })} />
+										</td>
+										<td style={{ minWidth: 90 }}>
+											<select className="input" aria-label={`Unit for line ${i + 1}`} value={l.unit} onChange={(e) => setLine(i, { unit: e.target.value })}>
+												{[...new Set([...STOCK_UNITS, l.unit].filter(Boolean))].map((u) => (
+													<option key={u}>{u}</option>
+												))}
+											</select>
+										</td>
+										<td style={{ minWidth: 110 }}>
+											<NumberInput aria-label={`Unit price for line ${i + 1}`} value={l.price} onChange={(v) => setLine(i, { price: v })} />
+										</td>
+										<td>{money((Number(num(l.qty)) || 0) * (Number(num(l.price)) || 0))}</td>
+										<td>
+											{editable && f.lines.length > 1 && (
+												<button className="btn out" type="button" aria-label={`Remove line ${i + 1}`} onClick={() => setF((v) => ({ ...v, lines: v.lines.filter((_, j) => j !== i) }))}>
+													×
+												</button>
+											)}
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+					{editable && (
+						<button className="btn out" type="button" style={{ marginTop: 8 }} onClick={() => setF((v) => ({ ...v, lines: [...v.lines, blankLine()] }))}>
+							+ Add item
+						</button>
+					)}
+					<div className="form-grid" style={{ marginTop: 14 }}>
+						<div className="field">
+							<label htmlFor="po-discount">Discount %</label>
+							<NumberInput id="po-discount" value={f.discountPct} onChange={(v) => setF((x) => ({ ...x, discountPct: v }))} />
+						</div>
+						<div className="field">
+							<label htmlFor="po-tax">Tax %</label>
+							<NumberInput id="po-tax" value={f.taxPct} onChange={(v) => setF((x) => ({ ...x, taxPct: v }))} />
+						</div>
+						<div className="field full">
+							<label htmlFor="po-notes">Notes for the supplier</label>
+							<input className="input" id="po-notes" value={f.notes} onChange={set("notes")} />
+						</div>
+					</div>
+				</fieldset>
+				<div style={{ marginTop: 14, textAlign: "right" }} id="po-totals">
+					<div>Subtotal: {money(totals.subtotal)}</div>
+					{totals.discount > 0 && <div>Discount: −{money(totals.discount)}</div>}
+					{totals.tax > 0 && <div>Tax: {money(totals.tax)}</div>}
+					<div className="panel-title">Total: {money(totals.total)}</div>
+				</div>
+				{po && po.history?.length > 0 && (
+					<div style={{ marginTop: 14 }}>
+						<div className="label">History</div>
+						{po.history.map((h, i) => (
+							<div key={i} className="muted">
+								{new Date(h.at).toLocaleString()} · {PO_STATUS[h.status] || h.status} · {userName(data.users, h.userId, "System")}
+								{h.note ? " · " + h.note : ""}
+							</div>
+						))}
+					</div>
+				)}
+			</ModalBody>
+		</Modal>
+	);
+}

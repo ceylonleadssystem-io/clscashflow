@@ -20,6 +20,7 @@ const Receipts = page(() => import("./Receipts"), "Receipts");
 const Reports = page(() => import("./Reports"), "Reports");
 const EndOfDayPage = page(() => import("./EndOfDayPage"), "EndOfDayPage");
 const Inventory = page(() => import("./Inventory"), "Inventory");
+const Purchasing = page(() => import("./Purchasing"), "Purchasing");
 const Industry = page(() => import("./Industry"), "Industry");
 const Staff = page(() => import("./Staff"), "Staff");
 const Settings = page(() => import("./Settings"), "Settings");
@@ -40,6 +41,7 @@ const VIEWS = {
 	reports: Reports,
 	eod: EndOfDayPage,
 	inventory: Inventory,
+	purchasing: Purchasing,
 	industry: Industry,
 	staff: Staff,
 	settings: Settings,

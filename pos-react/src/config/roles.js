@@ -25,6 +25,7 @@ export const ROLE_VIEWS = {
 		"reports",
 		"eod",
 		"inventory",
+		"purchasing",
 		"industry",
 		"staff",
 		"settings",
@@ -43,12 +44,13 @@ export const ROLE_VIEWS = {
 		"sales",
 		"receipts",
 		"inventory",
+		"purchasing",
 		"industry",
 		"staff",
 		"settings",
 		"online",
 	],
-	accountant: ["dashboard", "sales", "receipts", "reports", "eod", "inventory", "industry", "staff", "settings"],
+	accountant: ["dashboard", "sales", "receipts", "reports", "eod", "inventory", "purchasing", "industry", "staff", "settings"],
 	cashier: ["checkout", "orders", "tables", "receipts", "customers", "staff", "settings", "online"],
 };
 // technicians (Automobile) work from the detailing pages; the POS gives them only their own attendance and settings
@@ -76,6 +78,7 @@ export const VIEW_TITLES = {
 		"Inventory & Stock",
 		"Ingredients, product stock and automatic recipe usage",
 	],
+	purchasing: ["Purchasing", "Suppliers and purchase orders"],
 	industry: [
 		"Business Tools",
 		"Appointments, memberships, commissions and pharmacy records",
@@ -97,6 +100,7 @@ export const NAV_ITEMS = [
 	{ view: "receipts", label: "⎙ Receipts & Refunds" },
 	// Products & Services, Modifiers and Stations now live in Settings (Menu Admin and Device Manager): see SETTINGS_PAGE_OF_VIEW
 	{ view: "inventory", label: "▥ Inventory & Stock", group: "Inventory" },
+	{ view: "purchasing", label: "⇩ Purchasing", group: "Inventory" },
 	{ view: "industry", label: "✦ Business Tools", group: "Inventory" },
 	{ view: "sales", label: "↗ Sales History", group: "Reports" },
 	{ view: "reports", label: "▤ Reports", group: "Reports" },
