@@ -1,0 +1,115 @@
+/**
+ * Purchasing actions: save suppliers, save purchase orders, move an order through submit / approve / reject / cancel, and print or
+ * share the order with the supplier.
+ */
+import { T } from "../../db/tables";
+import { nowIso, today, whatsappPhone } from "../../domain/format";
+import { can } from "../../domain/access";
+import { PO_FLOW, PO_STATUS, nextPoNumber, poEditable, poError, poTotals, purchaseOrderHtml, purchaseOrderText } from "../../domain/purchasing";
+import { printHtmlInFrame } from "../printing/printDocument";
+import { newId } from "./common";
+import { createLogger } from "../../utils/logger";
+
+const log = createLogger("purchasing");
+
+const trimmed = (v) => String(v ?? "").trim();
+const entry = (ctx, status, note = "") => ({ at: nowIso(), userId: ctx.session().userId || "", status, note });
+
+/** Add or edit a supplier; returns the saved supplier, or undefined when the name is missing or already used. */
+export async function saveSupplier(ctx, form) {
+	const d = ctx.data();
+	const name = trimmed(form.name);
+	if (!name) return void (await ctx.ui.alert("Enter the supplier's name."));
+	if (d.suppliers.some((s) => s.id !== form.id && s.name.toLowerCase() === name.toLowerCase())) return void (await ctx.ui.alert(`${name} is already in the supplier list.`));
+	const existing = d.suppliers.find((s) => s.id === form.id);
+	const supplier = {
+		...(existing || { id: newId("sup"), createdAt: nowIso() }),
+		name,
+		contact: trimmed(form.contact),
+		phone: trimmed(form.phone),
+		email: trimmed(form.email),
+		address: trimmed(form.address),
+		notes: trimmed(form.notes),
+		active: form.active !== false,
+	};
+	await ctx.store.write((tx) => tx.put(T.suppliers, supplier));
+	// orders keep the name they were raised with, so a rename shows on new documents only
+	ctx.ui.notice(name + (existing ? " updated." : " added to the supplier list."));
+	return supplier;
+}
+
+/** Save a purchase order as a draft, or submit it for approval. Only a draft (or a new order) can be changed. */
+export async function savePurchaseOrder(ctx, form, submit = false) {
+	const d = ctx.data();
+	const existing = d.purchaseOrders.find((o) => o.id === form.id);
+	if (existing && !poEditable(existing)) return void (await ctx.ui.alert(`${existing.number} is ${PO_STATUS[existing.status].toLowerCase()} and can no longer be changed.`));
+	const error = poError(form);
+	if (error) return void (await ctx.ui.alert(error));
+	const supplier = d.suppliers.find((s) => s.id === form.supplierId);
+	const lines = form.lines
+		.filter((l) => trimmed(l.description))
+		.map((l) => ({ itemId: l.itemId || "", description: trimmed(l.description), unit: trimmed(l.unit), qty: Number(l.qty), price: Number(l.price) }));
+	const discountPct = Number(form.discountPct) || 0;
+	const taxPct = Number(form.taxPct) || 0;
+	const status = submit ? "submitted" : "draft";
+	const po = {
+		...(existing || { id: newId("po"), number: nextPoNumber(d.purchaseOrders), createdBy: ctx.session().userId || "", createdAt: nowIso(), history: [] }),
+		supplierId: supplier.id,
+		supplierName: supplier.name,
+		status,
+		orderDate: form.orderDate || today(),
+		expectedDate: form.expectedDate || "",
+		locationId: form.locationId || "",
+		deliveryNote: trimmed(form.deliveryNote),
+		notes: trimmed(form.notes),
+		lines,
+		discountPct,
+		taxPct,
+		...poTotals(lines, discountPct, taxPct),
+	};
+	if (submit || !existing) po.history = [...(po.history || []), entry(ctx, status)];
+	await ctx.store.write((tx) => tx.put(T.purchaseOrders, po));
+	log.info("purchase order saved", { number: po.number, status, total: po.total });
+	ctx.ui.notice(submit ? `${po.number} submitted for approval.` : `${po.number} saved as a draft.`);
+	return po;
+}
+
+/** Move an order to the next status. Approving or rejecting needs the approve permission, and so does cancelling an approved order. */
+export async function setPurchaseStatus(ctx, id, status) {
+	const d = ctx.data();
+	const po = d.purchaseOrders.find((o) => o.id === id);
+	if (!po) return;
+	if (!PO_FLOW[po.status]?.includes(status)) return void (await ctx.ui.alert(`${po.number} is ${PO_STATUS[po.status].toLowerCase()}, so it cannot be ${PO_STATUS[status].toLowerCase()}.`));
+	const needsApprover = status === "approved" || status === "rejected" || (status === "cancelled" && po.status === "approved");
+	if (needsApprover && !can(ctx.session().user, "purchasing.approve", d.settings)) return void (await ctx.ui.alert("You do not have permission to approve, reject or cancel an approved purchase."));
+	let note = "";
+	if (status === "rejected" || status === "cancelled") {
+		const answer = await ctx.ui.prompt(`Reason for ${status === "rejected" ? "rejecting" : "cancelling"} ${po.number} (optional):`);
+		if (answer === null || answer === undefined) return;
+		note = trimmed(answer);
+	}
+	await ctx.store.write((tx) => tx.put(T.purchaseOrders, { ...po, status, history: [...(po.history || []), entry(ctx, status, note)] }));
+	log.info("purchase order status changed", { number: po.number, from: po.status, to: status });
+	ctx.ui.notice(`${po.number}: ${PO_STATUS[status].toLowerCase()}.`);
+	return true;
+}
+
+const documentOptions = (d, po) => ({ business: d.settings.business || "", location: d.locations.find((l) => l.id === po.locationId)?.name || "" });
+
+/** Print the purchase document, or save it as a PDF from the print window. */
+export function printPurchaseOrder(ctx, id) {
+	const d = ctx.data();
+	const po = d.purchaseOrders.find((o) => o.id === id);
+	if (po) printHtmlInFrame(purchaseOrderHtml(po, documentOptions(d, po)), po.number);
+}
+
+/** Open WhatsApp with the order for the supplier; false (with a message) when the supplier has no phone number. */
+export async function sharePurchaseOrder(ctx, id) {
+	const d = ctx.data();
+	const po = d.purchaseOrders.find((o) => o.id === id);
+	const phone = whatsappPhone(d.suppliers.find((s) => s.id === po?.supplierId)?.phone);
+	if (!po) return;
+	if (!phone) return void (await ctx.ui.alert("This supplier does not have a phone number. Add one in the supplier list, or print the document instead."));
+	window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(purchaseOrderText(po, d.settings.business || "")), "_blank");
+	return true;
+}

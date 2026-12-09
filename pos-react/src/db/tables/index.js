@@ -9,6 +9,7 @@ import * as inventory from "./inventory";
 import * as business from "./business";
 import * as industry from "./industry";
 import * as detailing from "./detailing";
+import * as purchasing from "./purchasing";
 
 /** Every table spec, keyed by JS name. */
 export const T = {
@@ -20,6 +21,7 @@ export const T = {
 	...business,
 	...industry,
 	...detailing,
+	...purchasing,
 };
 
 export const TABLE_LIST = Object.values(T);

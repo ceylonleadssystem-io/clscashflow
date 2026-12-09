@@ -15,6 +15,7 @@ import * as onlineOrders from "./onlineOrders";
 import * as locations from "./locations";
 import * as industry from "./industry";
 import * as detailing from "./detailing";
+import * as purchasing from "./purchasing";
 
 /**
  * Binds every action service to a context (store, data, session, features, ui)
@@ -67,6 +68,13 @@ export function bindServices(ctx) {
 			saveBranchStockCounts: inventory.saveBranchStockCounts,
 			saveBulkBranchStockCounts: inventory.saveBulkBranchStockCounts,
 			importStockCountFile: inventory.importStockCountFile,
+		}),
+		purchasing: bind(ctx, {
+			saveSupplier: purchasing.saveSupplier,
+			savePurchaseOrder: purchasing.savePurchaseOrder,
+			setPurchaseStatus: purchasing.setPurchaseStatus,
+			printPurchaseOrder: purchasing.printPurchaseOrder,
+			sharePurchaseOrder: purchasing.sharePurchaseOrder,
 		}),
 		sales: bind(ctx, {
 			completeSale: sales.completeSale,

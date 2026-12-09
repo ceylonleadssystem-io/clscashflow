@@ -1,5 +1,5 @@
 /**
- * WatermelonDB schema migrations (schema version 2). Keep in step with SCHEMA_VERSION in schema.js.
+ * WatermelonDB schema migrations (schema version 3). Keep in step with SCHEMA_VERSION in schema.js.
  */
 import { schemaMigrations, createTable } from "@nozbe/watermelondb/Schema/migrations";
 import { T } from "./tables";
@@ -13,6 +13,7 @@ const tableColumns = (t) => [
 /**
  * Schema migrations. Version 1 is the initial relational schema.
  * Version 2 adds the Automobile (detailing) tables: vehicles, detail_packages and detail_jobs.
+ * Version 3 adds the purchasing tables: suppliers and purchase_orders.
  * Example for a future release:
  *
  *   { toVersion: 3, steps: [ addColumns({ table: "products", columns: [...] }) ] }
@@ -24,6 +25,10 @@ export const migrations = schemaMigrations({
 		{
 			toVersion: 2,
 			steps: [T.vehicles, T.detailPackages, T.detailJobs].map((t) => createTable({ name: t.name, columns: tableColumns(t) })),
+		},
+		{
+			toVersion: 3,
+			steps: [T.suppliers, T.purchaseOrders].map((t) => createTable({ name: t.name, columns: tableColumns(t) })),
 		},
 	],
 });

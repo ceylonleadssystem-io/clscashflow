@@ -59,6 +59,7 @@ export const FEATURES = [
 	f("view.receipts", "sales", "Receipts & Refunds", "Every staff member can reprint, download, refund or void a receipt; cashiers need a manager PIN to approve a refund or void."),
 	f("view.reports", "reports", "Reports", "Business reports and exports."),
 	f("view.inventory", "inventory", "Inventory & Stock", "Stock items, movements and adjustments."),
+	f("view.purchasing", "inventory", "Purchasing", "Suppliers and purchase orders: raise, approve and share orders with suppliers.", { requires: ["view.inventory"] }),
 	f("view.staff", "staff", "Staff & Shifts", "Attendance, cash register and users."),
 	f("view.settings", "settings", "Settings", "Business, printing, plan and support settings.", { core: true }),
 
@@ -220,6 +221,7 @@ export const VIEW_FEATURE = {
 	reports: "view.reports",
 	eod: "view.reports",
 	inventory: "view.inventory",
+	purchasing: "view.purchasing",
 	industry: "industry.tools",
 	staff: "view.staff",
 	settings: "view.settings",
