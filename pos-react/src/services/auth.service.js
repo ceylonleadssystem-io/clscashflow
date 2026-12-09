@@ -108,14 +108,24 @@ class LocalAuthProvider {
 		return this._account()?.email || "";
 	}
 	onChange(cb) {
+		if (!this.listeners.size) window.addEventListener("storage", this._follow);
 		this.listeners.add(cb);
-		// restore the tab session (business sign-in lasts for the browser tab)
-		if (sessionStorage.getItem(STORAGE.businessAuth) === "1" && this._account()) {
+		// restore the browser session (business sign-in is shared by the tabs of this browser)
+		if (localStorage.getItem(STORAGE.businessAuth) === "1" && this._account()) {
 			this.user = this._mkUser(this._account().email);
 		}
 		Promise.resolve().then(() => cb(this.user));
-		return () => this.listeners.delete(cb);
+		return () => {
+			this.listeners.delete(cb);
+			if (!this.listeners.size) window.removeEventListener("storage", this._follow);
+		};
 	}
+	/** Another tab of this browser signed in or out: follow it. */
+	_follow = (e) => {
+		if (e.key !== STORAGE.businessAuth) return;
+		this.user = e.newValue === "1" && this._account() ? this._mkUser(this._account().email) : null;
+		this._emit();
+	};
 	_mkUser(email) {
 		return { uid: "local-" + email, email, displayName: "", getIdToken: async () => "" };
 	}
@@ -139,7 +149,7 @@ class LocalAuthProvider {
 			throw new Error("Incorrect business email or password.");
 		}
 		this.user = this._mkUser(email);
-		sessionStorage.setItem(STORAGE.businessAuth, "1");
+		localStorage.setItem(STORAGE.businessAuth, "1");
 		log.info("sign-in succeeded", { provider: "local" });
 		this._emit();
 		return this.user;
@@ -147,7 +157,7 @@ class LocalAuthProvider {
 	async signOut() {
 		log.info("sign-out", { provider: "local" });
 		this.user = null;
-		sessionStorage.removeItem(STORAGE.businessAuth);
+		localStorage.removeItem(STORAGE.businessAuth);
 		this._emit();
 	}
 	async resetPassword() {

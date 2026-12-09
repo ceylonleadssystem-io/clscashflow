@@ -65,7 +65,13 @@ export function PosProvider({ children }) {
 	}, [ui]);
 	const support = useMemo(() => supportModeActive(), []);
 
-	const [currentUserId, setCurrentUserId] = useState(() => sessionStorage.getItem(STORAGE.userSession) || "");
+	const [currentUserId, setCurrentUserId] = useState(() => localStorage.getItem(STORAGE.userSession) || "");
+	// another tab of this browser signed a person in or out
+	useEffect(() => {
+		const follow = (e) => e.key === STORAGE.userSession && setCurrentUserId(e.newValue || "");
+		window.addEventListener("storage", follow);
+		return () => window.removeEventListener("storage", follow);
+	}, []);
 	const locationId = useSyncExternalStore(locationStore.subscribe, locationStore.get);
 	const [view, setView] = useState("dashboard");
 	// the report opened from the Reports page ({ group, sub }); while set, the left navigation lists the reports instead of the pages
@@ -80,7 +86,7 @@ export function PosProvider({ children }) {
 	const [shiftStart, setShiftStart] = useState(null);
 	const [welcomeUser, setWelcomeUser] = useState(null); // { id, name, firstTime }
 
-	const sessionId = useMemo(() => getOrCreate(sessionStorage, STORAGE.sessionId, () => "session-" + Date.now().toString(36)), []);
+	const sessionId = useMemo(() => getOrCreate(localStorage, STORAGE.sessionId, () => "session-" + Date.now().toString(36)), []);
 	const deviceId = useMemo(
 		() => getOrCreate(localStorage, STORAGE.deviceId, () => "device-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8)),
 		[],
@@ -261,7 +267,7 @@ export function PosProvider({ children }) {
 				return "Incorrect user or PIN.";
 			}
 			log.info("staff login", { userId: user.id, role: user.role, locationId: chosen });
-			sessionStorage.setItem(STORAGE.userSession, user.id);
+			localStorage.setItem(STORAGE.userSession, user.id);
 			localStorage.setItem(STORAGE.lastLocation, chosen);
 			setCurrentUserId(user.id);
 			setLocationId(chosen);
@@ -286,7 +292,7 @@ export function PosProvider({ children }) {
 
 	const staffLogout = useCallback(() => {
 		log.info("staff logout");
-		sessionStorage.removeItem(STORAGE.userSession);
+		localStorage.removeItem(STORAGE.userSession);
 		locationStore.set("");
 		setCurrentUserId("");
 		setShiftStart(null);
