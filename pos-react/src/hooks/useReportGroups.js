@@ -14,6 +14,7 @@ export function useReportGroups() {
 	const kitchen = kitchenReportsOn(useFeature("checkout.kitchenTickets"), data.settings.businessType);
 	const locations = data.locations.filter((l) => l.active !== false).length;
 	const online = useFeature("online.shopify");
+	const purchasing = useFeature("view.purchasing");
 	// Payments and Loyalty need their own modules, which this POS does not have yet
-	return useMemo(() => visibleGroups({ role, modules: { kitchen, locations, online, payments: false, loyalty: false } }), [role, kitchen, locations, online]);
+	return useMemo(() => visibleGroups({ role, modules: { kitchen, locations, online, purchasing, payments: false, loyalty: false } }), [role, kitchen, locations, online, purchasing]);
 }

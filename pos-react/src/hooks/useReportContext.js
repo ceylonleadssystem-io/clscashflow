@@ -43,6 +43,8 @@ export function useReportContext(range, filters = [], extra = "") {
 			users: data.users,
 			locations: data.locations.filter((l) => l.active !== false),
 			kitchenTickets: data.kitchenTickets || [],
+			purchaseOrders: data.purchaseOrders || [],
+			goodsReceipts: data.goodsReceipts || [],
 			openOrders: data.openOrders || [],
 			voidOrders: data.voidOrders || [],
 			supportAudit: data.supportAudit || [],

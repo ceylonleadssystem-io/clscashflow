@@ -96,6 +96,20 @@ export const REPORT_GROUPS = [
 		],
 	},
 	{
+		key: "purchasing",
+		title: "Purchasing",
+		icon: "⇩",
+		blurb: "Purchase orders, pending deliveries, outstanding quantities and damaged goods.",
+		subs: [
+			{ key: "purchase-orders", title: "Purchase Orders" },
+			{ key: "pending-deliveries", title: "Pending Deliveries" },
+			{ key: "delivery-progress", title: "Delivery Progress" },
+			{ key: "outstanding-quantities", title: "Outstanding Quantities" },
+			{ key: "damaged-rejected", title: "Damaged & Rejected" },
+			{ key: "goods-received", title: "Goods Received" },
+		],
+	},
+	{
 		key: "audit-trail",
 		title: "Audit Trail",
 		icon: "⌕",
@@ -132,7 +146,7 @@ export const kitchenReportsOn = (ticketsOn, businessType) => !!ticketsOn && hasC
 
 /**
  * The groups this user sees. `modules` says what the business has switched on:
- * { kitchen: kitchen tickets / KDS, locations: number of active locations, payments, loyalty }.
+ * { kitchen: kitchen tickets / KDS, locations: number of active locations, payments, loyalty, purchasing }.
  * Payments and Loyalty need their own module; Kitchen Operations needs kitchen tickets; Multi-Location needs 2 or more locations.
  */
 export function visibleGroups({ role = "", modules = {} } = {}) {
@@ -141,6 +155,7 @@ export function visibleGroups({ role = "", modules = {} } = {}) {
 		if (g.key === "payments") return !!modules.payments;
 		if (g.key === "loyalty") return !!modules.loyalty;
 		if (g.key === "kitchen") return !!modules.kitchen;
+		if (g.key === "purchasing") return !!modules.purchasing;
 		if (g.key === "multi-location") return (modules.locations || 0) >= 2;
 		return true;
 	});
