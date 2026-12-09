@@ -89,8 +89,8 @@ export function SessionProvider({ children }) {
 		setBilling({ profile: null, allowed: true, warning: "" }); // the next account starts unblocked until its own check runs
 		setPhase("signed-out");
 		setAuthError(message);
-		sessionStorage.removeItem(STORAGE.businessAuth);
-		sessionStorage.removeItem(STORAGE.userSession);
+		localStorage.removeItem(STORAGE.businessAuth);
+		localStorage.removeItem(STORAGE.userSession);
 		log.info("session reset", { phase: "signed-out" });
 	}, []);
 
@@ -111,9 +111,9 @@ export function SessionProvider({ children }) {
 					const profileMs = Math.round(performance.now() - startedAt);
 					const dbName = databaseNameFor(ctx.workspaceUid);
 					const store = new PosStore(createDatabase(dbName));
-					const previousUid = sessionStorage.getItem(STORAGE.businessUid) || "";
-					if (previousUid !== ctx.workspaceUid) sessionStorage.removeItem(STORAGE.userSession);
-					sessionStorage.setItem(STORAGE.businessUid, ctx.workspaceUid);
+					const previousUid = localStorage.getItem(STORAGE.businessUid) || "";
+					if (previousUid !== ctx.workspaceUid) localStorage.removeItem(STORAGE.userSession);
+					localStorage.setItem(STORAGE.businessUid, ctx.workspaceUid);
 					const profile = posAccessProfile(ctx.profile, user);
 					setPlatformProfile(profile);
 					const { restoredCatalogue } = await cloud.attach(store, ctx, {
@@ -129,7 +129,7 @@ export function SessionProvider({ children }) {
 						await handOff(user, elsewhere);
 						return;
 					}
-					sessionStorage.setItem(STORAGE.businessAuth, "1");
+					localStorage.setItem(STORAGE.businessAuth, "1");
 					const allowed = accessAllowed(profile);
 					setBilling({ profile, allowed, warning: billingWarning(profile) });
 					cloud.start();
@@ -159,7 +159,7 @@ export function SessionProvider({ children }) {
 					const dbName = databaseNameFor("");
 					const store = new PosStore(createDatabase(dbName));
 					await seedLocalWorkspace(store, user);
-					sessionStorage.setItem(STORAGE.businessAuth, "1");
+					localStorage.setItem(STORAGE.businessAuth, "1");
 					setBilling({ profile: null, allowed: true, warning: "" });
 					setWorkspace({ store, dbName, ctx: { workspaceUid: "local", workspaceUser: user }, cloud: null, workspaceUid: "local", user, profile: {} });
 				}
@@ -208,8 +208,8 @@ export function SessionProvider({ children }) {
 			activating.current = "";
 			setWorkspace(null);
 			setPhase("signed-out");
-			sessionStorage.removeItem(STORAGE.businessAuth);
-			sessionStorage.removeItem(STORAGE.userSession);
+			localStorage.removeItem(STORAGE.businessAuth);
+			localStorage.removeItem(STORAGE.userSession);
 			if (user) setAuthError("Sign in to this POS with the business account you want to use.");
 			else if (approved)
 				setAuthError("Your login session expired. Sign in again to resume cloud sync. Changes on this device are preserved.");
