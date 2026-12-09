@@ -23,6 +23,14 @@ describe("Sales push settings (OGF only)", () => {
 		expect(formProblems({ ...ready, testBaseUrl: "http://pos-api.example.com" })[0]).toMatch(/must start with https/);
 		expect(formProblems({ ...ready, environment: "live" })[0]).toMatch(/live server address/);
 	});
+	it("refuses OGF's production address while testing, and a last day before the first day", () => {
+		const ok = { ...blankForm(), propertyCode: "CCB1", testBaseUrl: "https://d3dsrywsljg161.cloudfront.net", registers: [newRegister()] };
+		expect(formProblems(ok)).toEqual([]);
+		expect(formProblems({ ...ok, testBaseUrl: "https://mims.imonitor.center" })).toEqual(["That is OGF's production address. Use the UAT address for testing."]);
+		expect(formProblems({ ...ok, environment: "live", liveBaseUrl: "https://mims.imonitor.center" })).toEqual([]);
+		expect(formProblems({ ...ok, sendFrom: "2026-08-15", sendTo: "2026-01-01" })).toEqual(["The last day to send is before the first day."]);
+		expect(formProblems({ ...ok, sendFrom: "2026-08-15", sendTo: "2027-08-14" })).toEqual([]);
+	});
 	it("a register needs its code and client ID, and a secret the first time", () => {
 		const r = { ...newRegister(), posInterfaceCode: "PS-1", clientId: "cid" };
 		expect(registerProblem({ ...r, posInterfaceCode: "" }, true, "")).toMatch(/interface code/);

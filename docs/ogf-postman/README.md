@@ -8,7 +8,7 @@ It has **not** been run against OGF's real UAT server yet.
 ## Run it
 1. Postman: **Import** `ogf-pos02-uat.postman_collection.json` and `ogf-uat.postman_environment.json`, then pick the **OGF UAT** environment.
 2. Fill in the environment (from OGF's information sheet; they are kept in your Postman, never in these files): `clientId`, `clientSecret`, `propertyCode`,
-   `posInterfaceCode`. `baseUrl` is `https://uat2-pos.imonitor.center`.
+   `posInterfaceCode`. `baseUrl` is OGF's UAT address `https://d3dsrywsljg161.cloudfront.net` (never the production address, `mims.imonitor.center`).
 3. Run **1. Get access token**, then the other requests in order, or use the **Runner** on the whole collection with a delay of 1500 ms between requests (each
    submission needs its own batch number, which is the time to the second).
 4. Every request has checks. **2 to 8** should say `ReturnStatus: Success` with every record imported. The four **Negative tests** are *expected* to be refused: they
@@ -32,7 +32,8 @@ It has **not** been run against OGF's real UAT server yet.
 collection can be run again and again.
 
 ## Points the Postman guide shows (to confirm with OGF)
-- The text of the guide gives `https://uat2-pos.imonitor.center`; its screenshots show `https://uat-pos.imonitor.center` (no 2). Use the one OGF confirms.
+- The old guide gives `https://uat2-pos.imonitor.center` (its screenshots `uat-pos`); OGF has since given `https://d3dsrywsljg161.cloudfront.net` for testing. Use that one.
+- OGF's token endpoint answers a **wrong client ID or secret with HTTP 200** and `{"token_type":null,"access_token":null,"expires_in":0}`, not an error. Request 1 checks that a token really came back.
 - Its working request body has `"SalesType": "SALES"` (capitals) where the spec says `Sales`, and spells the discount field both ways in the same body
   (`ItemDiscoumtAmt` and `ItemDiscountAmt`). The POS sends both spellings and `Sales` as in the spec; ask whether `SALES` is required.
 - The token in the guide lasts 3000 seconds; the spec says 3600. The POS asks for a new token for every batch, so it does not matter.

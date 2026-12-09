@@ -117,7 +117,7 @@ collection = {
 environment = {
     "id": "ogf-uat", "name": "OGF UAT", "_postman_variable_scope": "environment",
     "values": [
-        {"key": "baseUrl", "value": "https://uat2-pos.imonitor.center", "type": "default", "enabled": True},
+        {"key": "baseUrl", "value": "https://d3dsrywsljg161.cloudfront.net", "type": "default", "enabled": True},
         {"key": "propertyCode", "value": "", "type": "default", "enabled": True},
         {"key": "posInterfaceCode", "value": "", "type": "default", "enabled": True},
         {"key": "clientId", "value": "", "type": "default", "enabled": True},

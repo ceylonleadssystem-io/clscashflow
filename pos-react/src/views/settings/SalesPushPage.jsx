@@ -126,13 +126,16 @@ export function SalesPushPage() {
 				<ToggleRow id="op-enabled" label="Send sales to One Galle Face" help="Off: nothing is sent." value={form.enabled} onChange={(v) => (v && problems.length ? ui.alert("Not ready yet:\n" + problems.join("\n")) : set("enabled")(v))} />
 				<SelectRow id="op-env" label="Server" help="Test is OGF's test server. Switch to Live only after the go-live test." value={form.environment} options={[{ value: "test", label: "Test" }, { value: "live", label: "Live" }]} onChange={set("environment")} />
 				<SelectRow id="op-interval" label="Send every" help="OGF asks for about once an hour." value={String(form.intervalMinutes)} options={INTERVALS.map((m) => ({ value: String(m), label: m < 60 ? m + " minutes" : m / 60 + (m === 60 ? " hour" : " hours") }))} onChange={(v) => set("intervalMinutes")(Number(v))} />
-				<SettingRow label="First day to send" help="Sales before this date are never sent. Set it to the opening date. Leave blank to send everything." htmlFor="op-from">
+				<SettingRow label="First day to send" help="The lease start. Sales before this date are never sent. Leave blank to send everything." htmlFor="op-from">
 					<input id="op-from" className="input" type="date" value={form.sendFrom} onChange={(e) => set("sendFrom")(e.target.value)} />
+				</SettingRow>
+				<SettingRow label="Last day to send" help="The lease end. OGF only accepts sales dated inside the lease, so later sales are not sent. Leave blank for no end." htmlFor="op-to">
+					<input id="op-to" className="input" type="date" value={form.sendTo} onChange={(e) => set("sendTo")(e.target.value)} />
 				</SettingRow>
 			</SectionCard>
 			<SectionCard title="Connection" description="Given to you by OGF's technical team.">
 				<TextRow id="op-prop" label="Property code" help="For example OGF1." value={form.propertyCode} max={8} onChange={set("propertyCode")} />
-				<TextRow id="op-test" label="Test server address" help="Starts with https://. OGF's UAT server, in their Postman guide: https://uat2-pos.imonitor.center (confirm it with OGF)." placeholder="https://uat2-pos.imonitor.center" value={form.testBaseUrl} max={300} onChange={set("testBaseUrl")} />
+				<TextRow id="op-test" label="Test server address" help="Starts with https://. OGF's UAT server, for testing only (never the production address)." placeholder="https://d3dsrywsljg161.cloudfront.net" value={form.testBaseUrl} max={300} onChange={set("testBaseUrl")} />
 				<TextRow id="op-live" label="Live server address" help="Starts with https://" placeholder="https://" value={form.liveBaseUrl} max={300} onChange={set("liveBaseUrl")} />
 				<details className="sk-advanced">
 					<summary>Paths (only if OGF gives different ones)</summary>
