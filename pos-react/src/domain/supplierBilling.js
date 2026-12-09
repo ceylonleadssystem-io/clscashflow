@@ -5,7 +5,7 @@
  * lines: [{ lineIndex, description, unit, qty, price, agreedPrice, billable }], discountPct, taxPct, subtotal, discount, tax, total, expectedTotal,
  * totalDiff, flags, status, notes, history }. Payments live in data.supplierPayments: { id, number, invoiceId, amount, date, method, reference, note }.
  */
-import { poTotals, receivingProgress } from "./purchasing";
+import { hasErrors, poTotals, receivingProgress } from "./purchasing";
 
 export const INVOICE_STATUS = { matched: "Matches the order", flagged: "Needs review", approved: "Approved for payment", disputed: "Disputed" };
 export const PAYMENT_METHODS = ["Bank transfer", "Cash", "Cheque", "Card", "Other"];
@@ -60,19 +60,33 @@ export function invoiceCheck(po, receipts, invoices, form) {
 	return { rows, billed, expected, totalDiff, flags, status: flags.length ? "flagged" : "matched" };
 }
 
+/**
+ * Why an invoice cannot be saved, field by field: { purchaseOrderId, supplierInvoiceNo, invoiceDate, dueDate, items, lines: [{ qty, price }],
+ * discountPct, taxPct } holding only what is wrong.
+ */
+export function invoiceFieldErrors(f, po, invoices = []) {
+	const e = { lines: (f.lines || []).map(() => ({})) };
+	if (!po) e.purchaseOrderId = "Choose the purchase order.";
+	const no = String(f.supplierInvoiceNo || "").trim();
+	if (!no) e.supplierInvoiceNo = "Enter the supplier's invoice number.";
+	else if (po && invoices.some((i) => i.id !== f.id && i.supplierId === po.supplierId && i.supplierInvoiceNo.toLowerCase() === no.toLowerCase())) e.supplierInvoiceNo = "This supplier invoice number is already recorded.";
+	if (!f.invoiceDate) e.invoiceDate = "Enter the invoice date.";
+	if (f.dueDate && f.invoiceDate && f.dueDate < f.invoiceDate) e.dueDate = "The due date cannot be before the invoice date.";
+	if (!(f.lines || []).some((l) => n(l.qty) > 0)) e.items = "Enter the billed quantity on at least one line.";
+	(f.lines || []).forEach((l, i) => {
+		if (!(n(l.qty) >= 0)) e.lines[i].qty = "Quantity cannot be negative.";
+		if (!(n(l.price) >= 0)) e.lines[i].price = "Price cannot be negative.";
+	});
+	if (!(n(f.discountPct) >= 0 && n(f.discountPct) <= 100)) e.discountPct = "The discount must be between 0 and 100%.";
+	if (!(n(f.taxPct) >= 0 && n(f.taxPct) <= 100)) e.taxPct = "The tax must be between 0 and 100%.";
+	return e;
+}
 /** Why an invoice cannot be saved ("" when it can). */
 export function invoiceError(f, po, invoices = []) {
-	if (!po) return "Choose the purchase order.";
-	if (!String(f.supplierInvoiceNo || "").trim()) return "Enter the supplier's invoice number.";
-	const same = String(f.supplierInvoiceNo).trim().toLowerCase();
-	if (invoices.some((i) => i.id !== f.id && i.supplierId === po.supplierId && i.supplierInvoiceNo.toLowerCase() === same)) return "This supplier invoice number is already recorded.";
-	if (!f.invoiceDate) return "Enter the invoice date.";
-	if (f.dueDate && f.dueDate < f.invoiceDate) return "The due date cannot be before the invoice date.";
-	const lines = f.lines.filter((l) => n(l.qty) > 0);
-	if (!lines.length) return "Enter the billed quantity on at least one line.";
-	if (f.lines.some((l) => !(n(l.qty) >= 0) || !(n(l.price) >= 0))) return "Quantities and prices cannot be negative.";
-	if (!(n(f.discountPct) >= 0 && n(f.discountPct) <= 100) || !(n(f.taxPct) >= 0 && n(f.taxPct) <= 100)) return "Discount and tax must be between 0 and 100%.";
-	return "";
+	const e = invoiceFieldErrors(f, po, invoices);
+	if (!hasErrors(e)) return "";
+	const lineMsg = (e.lines || []).map((l) => l.qty || l.price).find(Boolean);
+	return e.purchaseOrderId || e.supplierInvoiceNo || e.invoiceDate || e.dueDate || e.items || lineMsg || e.discountPct || e.taxPct;
 }
 
 export const paidTotal = (inv, payments = []) => r2(payments.filter((p) => p.invoiceId === inv.id).reduce((s, p) => s + n(p.amount), 0));
@@ -85,12 +99,15 @@ export function paymentState(inv, payments = [], todayDate = "") {
 	return { label: left <= 0 ? "Paid" : paid > 0 ? "Partly paid" : "Unpaid", overdue: left > 0 && !!inv.dueDate && !!todayDate && inv.dueDate < todayDate };
 }
 
-/** Why a payment cannot be recorded ("" when it can). */
-export function paymentError(inv, payments, f) {
-	if (!isPayable(inv)) return inv.status === "disputed" ? "This invoice is disputed and cannot be paid." : "This invoice has differences and must be approved for payment first.";
+/** Why a payment cannot be recorded, field by field: { general, amount, date } holding only what is wrong. */
+export function paymentFieldErrors(inv, payments, f) {
+	const e = {};
+	if (!isPayable(inv)) e.general = inv.status === "disputed" ? "This invoice is disputed and cannot be paid." : "This invoice has differences and must be approved for payment first.";
 	const amount = n(f.amount);
-	if (!(amount > 0)) return "Enter the amount paid.";
-	if (amount > balanceOf(inv, payments) + 0.005) return `Only ${balanceOf(inv, payments)} is still owing on this invoice.`;
-	if (!f.date) return "Enter the payment date.";
-	return "";
+	if (!(amount > 0)) e.amount = "Enter the amount paid.";
+	else if (amount > balanceOf(inv, payments) + 0.005) e.amount = `Only ${balanceOf(inv, payments)} is still owing on this invoice.`;
+	if (!f.date) e.date = "Enter the payment date.";
+	return e;
 }
+/** Why a payment cannot be recorded ("" when it can). */
+export const paymentError = (inv, payments, f) => Object.values(paymentFieldErrors(inv, payments, f)).find(Boolean) || "";

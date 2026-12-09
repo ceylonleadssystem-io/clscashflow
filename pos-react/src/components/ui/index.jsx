@@ -77,6 +77,17 @@ export const Kpi = ({ label, value, note, tone, style }) => (
 	</div>
 );
 
+/** An inline error under a field (nothing when there is no message). Pair it with aria-invalid and aria-describedby on the input. */
+export const FieldError = ({ id, message }) =>
+	message ? (
+		<div id={id} role="alert" style={{ color: "#a5362b", fontSize: 12.5, marginTop: 4 }}>
+			{message}
+		</div>
+	) : null;
+
+/** Moves focus to the first field in the dialog marked invalid, once the errors have rendered. */
+export const focusFirstInvalid = (dialogId) => setTimeout(() => document.querySelector(`#${dialogId} [aria-invalid="true"]`)?.focus(), 0);
+
 export const Empty = ({ children }) => <div className="empty">{children}</div>;
 
 /**
