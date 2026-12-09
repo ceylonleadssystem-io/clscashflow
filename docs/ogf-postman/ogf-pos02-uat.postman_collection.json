@@ -95,7 +95,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -177,7 +177,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -260,7 +260,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (2)', () => { pm.expect(j.RecordsReceived).to.eql(2); pm.expect(j.RecordsImported).to.eql(2); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -342,7 +342,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -424,7 +424,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -506,7 +506,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -588,7 +588,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -670,7 +670,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -752,7 +752,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (1)', () => { pm.expect(j.RecordsReceived).to.eql(1); pm.expect(j.RecordsImported).to.eql(1); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -838,7 +838,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "const j = pm.response.json();",
+              "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
               "pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));",
               "pm.test('every record was imported (5)', () => { pm.expect(j.RecordsReceived).to.eql(5); pm.expect(j.RecordsImported).to.eql(5); });",
               "pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));",
@@ -923,7 +923,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200 (the mall answers, with the failure in the body)', () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
+                  "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
                   "pm.test('the mall did NOT import everything (expected for this negative test)', () => pm.expect(j.RecordsImported).to.be.below(j.RecordsReceived));",
                   "pm.test('the mall says which rows failed or why', () => pm.expect((j.DefectiveRowNos || '') + (j.ErrorDetails || '')).to.not.eql(''));",
                   "console.log('Answer: ' + JSON.stringify(j));"
@@ -1004,7 +1004,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200 (the mall answers, with the failure in the body)', () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
+                  "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
                   "pm.test('the mall did NOT import everything (expected for this negative test)', () => pm.expect(j.RecordsImported).to.be.below(j.RecordsReceived));",
                   "pm.test('the mall says which rows failed or why', () => pm.expect((j.DefectiveRowNos || '') + (j.ErrorDetails || '')).to.not.eql(''));",
                   "console.log('Answer: ' + JSON.stringify(j));"
@@ -1085,7 +1085,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200 (the mall answers, with the failure in the body)', () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
+                  "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
                   "pm.test('the mall did NOT import everything (expected for this negative test)', () => pm.expect(j.RecordsImported).to.be.below(j.RecordsReceived));",
                   "pm.test('the mall says which rows failed or why', () => pm.expect((j.DefectiveRowNos || '') + (j.ErrorDetails || '')).to.not.eql(''));",
                   "console.log('Answer: ' + JSON.stringify(j));"
@@ -1166,7 +1166,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200 (the mall answers, with the failure in the body)', () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
+                  "const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });",
                   "pm.test('the mall did NOT import everything (expected for this negative test)', () => pm.expect(j.RecordsImported).to.be.below(j.RecordsReceived));",
                   "pm.test('the mall says which rows failed or why', () => pm.expect((j.DefectiveRowNos || '') + (j.ErrorDetails || '')).to.not.eql(''));",
                   "console.log('Answer: ' + JSON.stringify(j));"

@@ -26,7 +26,7 @@ def receipts(*names):
 def test_ok(expect_records, extra=""):
     return f"""
 pm.test('HTTP 200', () => pm.response.to.have.status(200));
-const j = pm.response.json();
+const r = pm.response.json(); const j = {{}}; Object.keys(r).forEach(k => {{ j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; }});
 pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));
 pm.test('every record was imported ({expect_records})', () => {{ pm.expect(j.RecordsReceived).to.eql({expect_records}); pm.expect(j.RecordsImported).to.eql({expect_records}); }});
 pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));
@@ -35,7 +35,7 @@ pm.test('no error details', () => pm.expect(j.ErrorDetails || '').to.eql(''));
 
 TEST_REJECTED = """
 pm.test('HTTP 200 (the mall answers, with the failure in the body)', () => pm.response.to.have.status(200));
-const j = pm.response.json();
+const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });
 pm.test('the mall did NOT import everything (expected for this negative test)', () => pm.expect(j.RecordsImported).to.be.below(j.RecordsReceived));
 pm.test('the mall says which rows failed or why', () => pm.expect((j.DefectiveRowNos || '') + (j.ErrorDetails || '')).to.not.eql(''));
 console.log('Answer: ' + JSON.stringify(j));

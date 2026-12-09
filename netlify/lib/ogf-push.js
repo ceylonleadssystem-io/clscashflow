@@ -125,7 +125,10 @@ async function getToken(deps, base, cfg, register, secret) {
 
 /** The mall's answer to one batch, as what happened to each row: { sent: [rowIndex], failed: [{ index, message }], held: bool, message }. */
 function readAnswer(answer, count) {
-  const j = answer.json || {};
+  // OGF's real server answers in camelCase (returnStatus, recordsImported ...), its spec in PascalCase: read either
+  const raw = answer.json || {};
+  const j = {};
+  Object.keys(raw).forEach(function(k) { j[k.charAt(0).toUpperCase() + k.slice(1)] = raw[k]; });
   const status = String(j.ReturnStatus || '').toLowerCase();
   const imported = Number(j.RecordsImported);
   const all = Array.from({ length: count }, function(_, i) { return i; });
