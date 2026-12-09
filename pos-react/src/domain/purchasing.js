@@ -6,6 +6,7 @@
  */
 import { esc, money } from "./format";
 import { partsOf } from "./taxes";
+import { emailError, phoneError } from "./validators";
 
 export const PO_STATUS = { draft: "Draft", submitted: "Waiting for approval", approved: "Approved", partly_received: "Partly received", received: "Received", rejected: "Rejected", cancelled: "Cancelled" };
 
@@ -63,31 +64,64 @@ export function receivingProgress(po, receipts = []) {
 /** The status an order has after a delivery: received when nothing is outstanding, else partly received. */
 export const statusAfterReceiving = (progress) => (progress.every((p) => p.outstanding <= 0) ? "received" : "partly_received");
 
-/** Why a delivery cannot be saved ("" when it can). `lines` are the delivery lines, `progress` the order's standing before it. */
-export function receiptError(lines, progress) {
-	const used = lines.filter((l) => QTY_KEYS.some((k) => n(l[k]) > 0));
-	if (!used.length) return "Enter what was delivered on at least one line.";
-	for (const l of lines) {
-		if (QTY_KEYS.some((k) => !(n(l[k]) >= 0))) return "Quantities cannot be negative.";
-		const p = progress[l.lineIndex];
-		if (n(l.accepted) > p.outstanding) return `Only ${p.outstanding} is outstanding on line ${l.lineIndex + 1}. Put anything above the ordered quantity under Excess.`;
-		if ((n(l.damaged) > 0 || n(l.rejected) > 0) && !String(l.remarks || "").trim()) return `Add a remark for the damaged or rejected goods on line ${l.lineIndex + 1}.`;
-	}
-	return "";
-}
+/** True when a field-error object (from the functions below) holds any message. Lists hold one object per line. */
+export const hasErrors = (e) => Object.values(e).some((v) => (Array.isArray(v) ? v.some((x) => x && Object.keys(x).length) : !!v));
 
+/** The first message of a field-error object: plain fields first, then the line fields (in `lineKeys` order) across all lines. */
+const firstError = (e, plain, lineKeys, after = []) =>
+	[...plain.map((k) => e[k]), ...lineKeys.flatMap((k) => (e.lines || []).map((l) => l?.[k])), ...after.map((k) => e[k])].find(Boolean) || "";
+
+/**
+ * Why a delivery cannot be saved, field by field: { general, lines: [{ accepted, damaged, rejected, excess, missing, remarks }] } with one
+ * entry per delivery line (empty when fine). `lines` are the delivery lines, `progress` the order's standing before it.
+ */
+export function receiptFieldErrors(lines, progress) {
+	const e = { lines: lines.map(() => ({})) };
+	if (!lines.some((l) => QTY_KEYS.some((k) => n(l[k]) > 0))) e.general = "Enter what was delivered on at least one line.";
+	lines.forEach((l, i) => {
+		for (const k of QTY_KEYS) if (!(n(l[k]) >= 0)) e.lines[i][k] = "Cannot be negative.";
+		const p = progress[l.lineIndex];
+		if (!e.lines[i].accepted && n(l.accepted) > p.outstanding) e.lines[i].accepted = `Only ${p.outstanding} is outstanding. Put anything above the ordered quantity under Excess.`;
+		if ((n(l.damaged) > 0 || n(l.rejected) > 0) && !String(l.remarks || "").trim()) e.lines[i].remarks = "Add a remark for the damaged or rejected goods.";
+	});
+	return e;
+}
+/** Why a delivery cannot be saved ("" when it can). */
+export const receiptError = (lines, progress) => firstError(receiptFieldErrors(lines, progress), ["general"], [...QTY_KEYS, "remarks"]);
+
+/**
+ * Why a purchase order cannot be saved, field by field: { supplierId, items, lines: [{ description, qty, price }], discountPct, taxPct,
+ * expectedDate }, holding only what is wrong. A line with nothing filled in is ignored.
+ */
+export function poFieldErrors(f) {
+	const e = { lines: (f.lines || []).map(() => ({})) };
+	if (!f.supplierId) e.supplierId = "Choose a supplier.";
+	const used = (f.lines || []).map((l) => !!(l.description?.trim() || Number(l.qty) || Number(l.price)));
+	if (!used.some(Boolean)) e.items = "Add at least one item.";
+	(f.lines || []).forEach((l, i) => {
+		if (!used[i]) return;
+		if (!l.description?.trim()) e.lines[i].description = "Enter a description.";
+		if (!(Number(l.qty) > 0)) e.lines[i].qty = "Quantity must be greater than zero.";
+		if (!(Number(l.price) >= 0)) e.lines[i].price = "Unit price cannot be negative.";
+	});
+	if (!(Number(f.discountPct || 0) >= 0 && Number(f.discountPct || 0) <= 100)) e.discountPct = "The discount must be between 0 and 100%.";
+	if (!(Number(f.taxPct || 0) >= 0 && Number(f.taxPct || 0) <= 100)) e.taxPct = "The tax must be between 0 and 100%.";
+	if (f.expectedDate && f.orderDate && f.expectedDate < f.orderDate) e.expectedDate = "The delivery date cannot be before the order date.";
+	return e;
+}
 /** Why a purchase order cannot be saved ("" when it can). */
-export function poError(f) {
-	if (!f.supplierId) return "Choose a supplier.";
-	const lines = (f.lines || []).filter((l) => l.description?.trim() || Number(l.qty) || Number(l.price));
-	if (!lines.length) return "Add at least one item.";
-	if (lines.some((l) => !l.description?.trim())) return "Every line needs a description.";
-	if (lines.some((l) => !(Number(l.qty) > 0))) return "Every quantity must be greater than zero.";
-	if (lines.some((l) => !(Number(l.price) >= 0))) return "Unit prices cannot be negative.";
-	if (!(Number(f.discountPct || 0) >= 0 && Number(f.discountPct || 0) <= 100)) return "The discount must be between 0 and 100%.";
-	if (!(Number(f.taxPct || 0) >= 0 && Number(f.taxPct || 0) <= 100)) return "The tax must be between 0 and 100%.";
-	if (f.expectedDate && f.orderDate && f.expectedDate < f.orderDate) return "The delivery date cannot be before the order date.";
-	return "";
+export const poError = (f) => firstError(poFieldErrors(f), ["supplierId", "items"], ["description", "qty", "price"], ["discountPct", "taxPct", "expectedDate"]);
+
+/** Why a supplier cannot be saved, field by field: { name, phone, email } holding only what is wrong. `suppliers` are the others in the list. */
+export function supplierFieldErrors(f, suppliers = []) {
+	const e = {};
+	const name = String(f.name || "").trim();
+	if (!name) e.name = "Enter the supplier's name.";
+	else if (name.length > 80) e.name = "The name is too long (80 characters at most).";
+	else if (suppliers.some((s) => s.id !== f.id && s.name.toLowerCase() === name.toLowerCase())) e.name = `${name} is already in the supplier list.`;
+	if (phoneError(f.phone)) e.phone = phoneError(f.phone);
+	if (emailError(f.email)) e.email = emailError(f.email);
+	return e;
 }
 
 /** The supplier document: a printable page with the lines and totals. */

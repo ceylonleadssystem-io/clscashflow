@@ -5,7 +5,7 @@
 import { T } from "../../db/tables";
 import { nowIso, today, whatsappPhone } from "../../domain/format";
 import { can } from "../../domain/access";
-import { PO_FLOW, PO_STATUS, activeTaxes, canReceive, nextGrnNumber, nextPoNumber, poEditable, poError, poTotals, purchaseOrderHtml, purchaseOrderText, receiptError, receivingProgress, statusAfterReceiving, taxRate } from "../../domain/purchasing";
+import { PO_FLOW, PO_STATUS, activeTaxes, canReceive, nextGrnNumber, nextPoNumber, poEditable, poError, poTotals, purchaseOrderHtml, purchaseOrderText, receiptError, receivingProgress, statusAfterReceiving, supplierFieldErrors, taxRate } from "../../domain/purchasing";
 import { printHtmlInFrame } from "../printing/printDocument";
 import { applyStockChange, movementRow, newId } from "./common";
 import { createLogger } from "../../utils/logger";
@@ -19,8 +19,8 @@ const entry = (ctx, status, note = "") => ({ at: nowIso(), userId: ctx.session()
 export async function saveSupplier(ctx, form) {
 	const d = ctx.data();
 	const name = trimmed(form.name);
-	if (!name) return void (await ctx.ui.alert("Enter the supplier's name."));
-	if (d.suppliers.some((s) => s.id !== form.id && s.name.toLowerCase() === name.toLowerCase())) return void (await ctx.ui.alert(`${name} is already in the supplier list.`));
+	const problem = Object.values(supplierFieldErrors(form, d.suppliers)).find(Boolean);
+	if (problem) return void (await ctx.ui.alert(problem));
 	const existing = d.suppliers.find((s) => s.id === form.id);
 	const supplier = {
 		...(existing || { id: newId("sup"), createdAt: nowIso() }),

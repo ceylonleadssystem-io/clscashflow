@@ -3,9 +3,9 @@
  * differences, and record a payment.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Modal, ModalBody, NumberInput } from "../components/ui";
-import { receivingProgress } from "../domain/purchasing";
-import { INVOICE_STATUS, PAYMENT_METHODS, balanceOf, billableQty, invoiceCheck, isPayable } from "../domain/supplierBilling";
+import { FieldError, Modal, ModalBody, NumberInput, focusFirstInvalid } from "../components/ui";
+import { hasErrors, receivingProgress } from "../domain/purchasing";
+import { INVOICE_STATUS, PAYMENT_METHODS, balanceOf, billableQty, invoiceCheck, invoiceFieldErrors, isPayable, paymentFieldErrors } from "../domain/supplierBilling";
 import { money, today } from "../domain/format";
 import { userName } from "../domain/names";
 import { useData } from "../store/DataProvider";
@@ -32,8 +32,12 @@ export function InvoiceModal({ id, open, onClose, onPay }) {
 	const { svc, can } = usePos();
 	const inv = id ? data.supplierInvoices.find((i) => i.id === id) : null;
 	const [f, setF] = useState(blank);
+	const [tried, setTried] = useState(false);
 	useEffect(() => {
-		if (open) setF(blank());
+		if (open) {
+			setF(blank());
+			setTried(false);
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, id]);
 	const orders = useMemo(() => data.purchaseOrders.filter((o) => ["approved", "partly_received", "received"].includes(o.status)), [data.purchaseOrders]);
@@ -52,7 +56,10 @@ export function InvoiceModal({ id, open, onClose, onPay }) {
 	const payments = inv ? data.supplierPayments.filter((p) => p.invoiceId === inv.id) : [];
 	const left = inv ? balanceOf(inv, data.supplierPayments) : 0;
 	const progress = !inv && po ? receivingProgress(po, data.goodsReceipts) : [];
+	const errors = invoiceFieldErrors(clean, po, data.supplierInvoices);
+	const show = tried ? errors : {};
 	const save = async () => {
+		if (hasErrors(errors)) return setTried(true), void focusFirstInvalid("invoice-modal");
 		if (await svc.purchasing.saveSupplierInvoice(clean)) onClose();
 	};
 	const review = async (decision) => {
@@ -101,10 +108,10 @@ export function InvoiceModal({ id, open, onClose, onPay }) {
 		>
 			<ModalBody>
 				{!inv && (
-					<div className="form-grid">
+					<div className="form-grid" style={{ alignItems: "start" }}>
 						<div className="field">
 							<label htmlFor="inv-po">Purchase order *</label>
-							<select className="input" id="inv-po" value={f.purchaseOrderId} onChange={(e) => pickOrder(e.target.value)}>
+							<select className="input" id="inv-po" value={f.purchaseOrderId} onChange={(e) => pickOrder(e.target.value)} aria-invalid={!!show.purchaseOrderId} aria-describedby="inv-po-err">
 								<option value="">{orders.length ? "Select order" : "No approved orders yet"}</option>
 								{orders.map((o) => (
 									<option key={o.id} value={o.id}>
@@ -112,18 +119,22 @@ export function InvoiceModal({ id, open, onClose, onPay }) {
 									</option>
 								))}
 							</select>
+							<FieldError id="inv-po-err" message={show.purchaseOrderId} />
 						</div>
 						<div className="field">
 							<label htmlFor="inv-no">Supplier's invoice number *</label>
-							<input className="input" id="inv-no" value={f.supplierInvoiceNo} onChange={set("supplierInvoiceNo")} />
+							<input className="input" id="inv-no" value={f.supplierInvoiceNo} onChange={set("supplierInvoiceNo")} maxLength={60} aria-invalid={!!show.supplierInvoiceNo} aria-describedby="inv-no-err" />
+							<FieldError id="inv-no-err" message={show.supplierInvoiceNo} />
 						</div>
 						<div className="field">
 							<label htmlFor="inv-date">Invoice date</label>
-							<input className="input" id="inv-date" type="date" value={f.invoiceDate} onChange={set("invoiceDate")} />
+							<input className="input" id="inv-date" type="date" value={f.invoiceDate} onChange={set("invoiceDate")} aria-invalid={!!show.invoiceDate} aria-describedby="inv-date-err" />
+							<FieldError id="inv-date-err" message={show.invoiceDate} />
 						</div>
 						<div className="field">
 							<label htmlFor="inv-due">Payment due</label>
-							<input className="input" id="inv-due" type="date" value={f.dueDate} onChange={set("dueDate")} />
+							<input className="input" id="inv-due" type="date" value={f.dueDate} onChange={set("dueDate")} min={f.invoiceDate || undefined} aria-invalid={!!show.dueDate} aria-describedby="inv-due-err" />
+							<FieldError id="inv-due-err" message={show.dueDate} />
 						</div>
 					</div>
 				)}
@@ -152,10 +163,12 @@ export function InvoiceModal({ id, open, onClose, onPay }) {
 												<td>{progress[i].accepted}</td>
 												<td>{row ? row.billable : billableQty(po, data.goodsReceipts, data.supplierInvoices)[i]}</td>
 												<td style={{ minWidth: 80 }}>
-													<NumberInput aria-label={`Billed quantity for line ${i + 1}`} value={f.lines[i]?.qty ?? ""} onChange={(v) => setLine(i, { qty: v })} />
+													<NumberInput aria-label={`Billed quantity for line ${i + 1}`} value={f.lines[i]?.qty ?? ""} onChange={(v) => setLine(i, { qty: v })} aria-invalid={!!show.lines?.[i]?.qty} aria-describedby={`inv-l${i}-q`} />
+													<FieldError id={`inv-l${i}-q`} message={show.lines?.[i]?.qty} />
 												</td>
 												<td style={{ minWidth: 120 }}>
-													<NumberInput aria-label={`Billed unit price for line ${i + 1}`} value={f.lines[i]?.price ?? ""} onChange={(v) => setLine(i, { price: v })} />
+													<NumberInput aria-label={`Billed unit price for line ${i + 1}`} value={f.lines[i]?.price ?? ""} onChange={(v) => setLine(i, { price: v })} aria-invalid={!!show.lines?.[i]?.price} aria-describedby={`inv-l${i}-p`} />
+													<FieldError id={`inv-l${i}-p`} message={show.lines?.[i]?.price} />
 													<div className="muted">agreed {money(l.price)}</div>
 												</td>
 												<td>
@@ -170,18 +183,21 @@ export function InvoiceModal({ id, open, onClose, onPay }) {
 								</tbody>
 							</table>
 						</div>
-						<div className="form-grid" style={{ marginTop: 14 }}>
+						<FieldError id="inv-items-err" message={show.items} />
+						<div className="form-grid" style={{ marginTop: 14, alignItems: "start" }}>
 							<div className="field">
 								<label htmlFor="inv-discount">Discount % on the invoice</label>
-								<NumberInput id="inv-discount" value={f.discountPct} onChange={(v) => setF((x) => ({ ...x, discountPct: v }))} />
+								<NumberInput id="inv-discount" value={f.discountPct} onChange={(v) => setF((x) => ({ ...x, discountPct: v }))} aria-invalid={!!show.discountPct} aria-describedby="inv-discount-err" />
+								<FieldError id="inv-discount-err" message={show.discountPct} />
 							</div>
 							<div className="field">
 								<label htmlFor="inv-tax">Tax % on the invoice</label>
-								<NumberInput id="inv-tax" value={f.taxPct} onChange={(v) => setF((x) => ({ ...x, taxPct: v }))} />
+								<NumberInput id="inv-tax" value={f.taxPct} onChange={(v) => setF((x) => ({ ...x, taxPct: v }))} aria-invalid={!!show.taxPct} aria-describedby="inv-tax-err" />
+								<FieldError id="inv-tax-err" message={show.taxPct} />
 							</div>
 							<div className="field full">
 								<label htmlFor="inv-notes">Notes</label>
-								<input className="input" id="inv-notes" value={f.notes} onChange={set("notes")} />
+								<input className="input" id="inv-notes" value={f.notes} onChange={set("notes")} maxLength={300} />
 							</div>
 						</div>
 						{check.rows.length > 0 &&
@@ -276,13 +292,18 @@ export function PaymentModal({ invoiceId, open, onClose }) {
 	const { svc } = usePos();
 	const inv = data.supplierInvoices.find((i) => i.id === invoiceId);
 	const [f, setF] = useState({ amount: "", date: today(), method: PAYMENT_METHODS[0], reference: "", note: "" });
+	const [tried, setTried] = useState(false);
 	useEffect(() => {
+		if (open) setTried(false);
 		if (open && inv) setF({ amount: String(balanceOf(inv, data.supplierPayments)), date: today(), method: PAYMENT_METHODS[0], reference: "", note: "" });
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, invoiceId]);
 	if (!open || !inv) return null;
 	const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
+	const errors = paymentFieldErrors(inv, data.supplierPayments, { ...f, amount: num(f.amount) });
+	const show = tried ? errors : {};
 	const save = async () => {
+		if (hasErrors(errors)) return setTried(true), void focusFirstInvalid("payment-modal");
 		if (await svc.purchasing.recordSupplierPayment(inv.id, { ...f, amount: num(f.amount) })) onClose();
 	};
 	return (
@@ -304,14 +325,17 @@ export function PaymentModal({ invoiceId, open, onClose }) {
 			}
 		>
 			<ModalBody>
-				<div className="form-grid">
+				<FieldError id="pay-general-err" message={errors.general} />
+				<div className="form-grid" style={{ alignItems: "start" }}>
 					<div className="field">
 						<label htmlFor="pay-amount">Amount paid *</label>
-						<NumberInput id="pay-amount" value={f.amount} onChange={(v) => setF((x) => ({ ...x, amount: v }))} autoFocus />
+						<NumberInput id="pay-amount" value={f.amount} onChange={(v) => setF((x) => ({ ...x, amount: v }))} aria-invalid={!!show.amount} aria-describedby="pay-amount-err" autoFocus />
+						<FieldError id="pay-amount-err" message={show.amount} />
 					</div>
 					<div className="field">
 						<label htmlFor="pay-date">Date paid</label>
-						<input className="input" id="pay-date" type="date" value={f.date} onChange={set("date")} />
+						<input className="input" id="pay-date" type="date" value={f.date} onChange={set("date")} aria-invalid={!!show.date} aria-describedby="pay-date-err" />
+						<FieldError id="pay-date-err" message={show.date} />
 					</div>
 					<div className="field">
 						<label htmlFor="pay-method">Method</label>
@@ -323,11 +347,11 @@ export function PaymentModal({ invoiceId, open, onClose }) {
 					</div>
 					<div className="field">
 						<label htmlFor="pay-ref">Reference</label>
-						<input className="input" id="pay-ref" value={f.reference} onChange={set("reference")} placeholder="Transfer or cheque number" />
+						<input className="input" id="pay-ref" value={f.reference} onChange={set("reference")} maxLength={60} placeholder="Transfer or cheque number" />
 					</div>
 					<div className="field full">
 						<label htmlFor="pay-note">Note</label>
-						<input className="input" id="pay-note" value={f.note} onChange={set("note")} />
+						<input className="input" id="pay-note" value={f.note} onChange={set("note")} maxLength={200} />
 					</div>
 				</div>
 			</ModalBody>

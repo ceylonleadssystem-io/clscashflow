@@ -2,8 +2,8 @@
  * Goods receiving dialogs: record a delivery against a purchase order, and look at a goods received note.
  */
 import { useEffect, useState } from "react";
-import { Modal, ModalBody, NumberInput } from "../components/ui";
-import { receivingProgress } from "../domain/purchasing";
+import { FieldError, Modal, ModalBody, NumberInput, focusFirstInvalid } from "../components/ui";
+import { hasErrors, receiptFieldErrors, receivingProgress } from "../domain/purchasing";
 import { today } from "../domain/format";
 import { userName } from "../domain/names";
 import { useData } from "../store/DataProvider";
@@ -26,8 +26,10 @@ export function ReceiveGoodsModal({ poId, open, onClose }) {
 	const [date, setDate] = useState(today());
 	const [notes, setNotes] = useState("");
 	const [rows, setRows] = useState([]);
+	const [tried, setTried] = useState(false);
 	useEffect(() => {
 		if (!open || !po) return;
+		setTried(false);
 		setDate(today());
 		setNotes("");
 		setRows(receivingProgress(po, data.goodsReceipts).map((p, i) => ({ lineIndex: i, accepted: p.outstanding ? String(p.outstanding) : "", damaged: "", rejected: "", excess: "", missing: "", remarks: "" })));
@@ -36,8 +38,11 @@ export function ReceiveGoodsModal({ poId, open, onClose }) {
 	if (!open || !po) return null;
 	const progress = receivingProgress(po, data.goodsReceipts);
 	const setRow = (i, patch) => setRows((list) => list.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+	const lines = rows.map((r) => ({ ...r, ...Object.fromEntries(QTY.map(([k]) => [k, num(r[k])])) }));
+	const errors = { ...receiptFieldErrors(lines, progress), date: date ? "" : "Enter the date received." };
+	const show = tried ? errors : {};
 	const save = async () => {
-		const lines = rows.map((r) => ({ ...r, ...Object.fromEntries(QTY.map(([k]) => [k, num(r[k])])) }));
+		if (hasErrors(errors)) return setTried(true), void focusFirstInvalid("receive-modal");
 		if (await svc.purchasing.receiveGoods(po.id, { receivedDate: date, notes, lines })) onClose();
 	};
 	return (
@@ -60,16 +65,18 @@ export function ReceiveGoodsModal({ poId, open, onClose }) {
 			}
 		>
 			<ModalBody>
-				<div className="form-grid">
+				<div className="form-grid" style={{ alignItems: "start" }}>
 					<div className="field">
 						<label htmlFor="grn-date">Date received</label>
-						<input className="input" id="grn-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+						<input className="input" id="grn-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={!!show.date} aria-describedby="grn-date-err" />
+						<FieldError id="grn-date-err" message={show.date} />
 					</div>
 					<div className="field">
 						<label htmlFor="grn-notes">Delivery note / reference</label>
-						<input className="input" id="grn-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Supplier delivery note, vehicle…" />
+						<input className="input" id="grn-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={200} placeholder="Supplier delivery note, vehicle…" />
 					</div>
 				</div>
+				<FieldError id="grn-general-err" message={show.general} />
 				<div className="table-wrap" style={{ marginTop: 14 }}>
 					<table>
 						<thead>
@@ -93,11 +100,13 @@ export function ReceiveGoodsModal({ poId, open, onClose }) {
 									<td>{progress[i].outstanding}</td>
 									{QTY.map(([k, label]) => (
 										<td key={k} style={{ minWidth: 76 }}>
-											<NumberInput aria-label={`${label} for line ${i + 1}`} value={rows[i]?.[k] ?? ""} onChange={(v) => setRow(i, { [k]: v })} />
+											<NumberInput aria-label={`${label} for line ${i + 1}`} value={rows[i]?.[k] ?? ""} onChange={(v) => setRow(i, { [k]: v })} aria-invalid={!!show.lines?.[i]?.[k]} aria-describedby={`grn-${i}-${k}`} />
+											<FieldError id={`grn-${i}-${k}`} message={show.lines?.[i]?.[k]} />
 										</td>
 									))}
 									<td style={{ minWidth: 180 }}>
-										<input className="input" aria-label={`Remarks for line ${i + 1}`} value={rows[i]?.remarks ?? ""} onChange={(e) => setRow(i, { remarks: e.target.value })} placeholder="Damaged or wrong goods" />
+										<input className="input" aria-label={`Remarks for line ${i + 1}`} value={rows[i]?.remarks ?? ""} onChange={(e) => setRow(i, { remarks: e.target.value })} maxLength={200} placeholder="Damaged or wrong goods" aria-invalid={!!show.lines?.[i]?.remarks} aria-describedby={`grn-${i}-remarks`} />
+										<FieldError id={`grn-${i}-remarks`} message={show.lines?.[i]?.remarks} />
 									</td>
 								</tr>
 							))}
