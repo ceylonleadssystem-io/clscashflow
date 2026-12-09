@@ -6,6 +6,8 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { hasCapability } from "../../config/capabilities";
+import { isOwnerRole } from "../../config/roles";
+import { findApprover } from "../../domain/salesLog";
 import { DetailDrawer, EmptyState } from "../../components/settings/kit/entities";
 import { PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
 import { INTERVALS, PAYMENT_ROWS, formFrom, formProblems, newRegister, registerProblem } from "../../domain/ogfPush";
@@ -17,7 +19,7 @@ import { useUi } from "../../store/UiProvider";
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "never");
 
-export function SalesPushPage() {
+function SalesPushContent() {
 	const { settings, locations } = useData();
 	const { svc } = usePos();
 	const { auth, authKind, syncNow } = useSession();
@@ -310,6 +312,66 @@ export function SalesPushPage() {
 					</>
 				)}
 			</DetailDrawer>
+		</>
+	);
+}
+
+const SENSITIVE_NOTE =
+	"This page holds sensitive information: the client credentials issued by One Galle Face and the settings that control how your sales are reported to the mall. Access is restricted to the business owner. Please keep your PIN confidential and do not share these details.";
+
+/** The page is locked until the owner's PIN is entered; leaving the page locks it again. */
+export function SalesPushPage() {
+	const { users = [], settings } = useData();
+	const [open, setOpen] = useState(false);
+	const [pin, setPin] = useState("");
+	const [error, setError] = useState("");
+	if (!hasCapability(settings.businessType, "salesPush")) return <SalesPushContent />;
+	if (open)
+		return (
+			<>
+				<p className="sk-sensitive" role="note" id="op-sensitive-note">
+					{SENSITIVE_NOTE}
+				</p>
+				<SalesPushContent />
+			</>
+		);
+	const unlock = () => {
+		if (findApprover(users, pin, (u) => isOwnerRole(u.role))) return setOpen(true);
+		setPin("");
+		setError("That PIN does not belong to the business owner.");
+	};
+	return (
+		<>
+			<PageHeader title="Sales push (OGF only)" description="Owner access only." />
+			<SectionCard title="Owner PIN required">
+				<p className="sk-sensitive" role="note" id="op-sensitive-note">
+					{SENSITIVE_NOTE}
+				</p>
+				<SettingRow label="Owner PIN" help="Enter the PIN of the business owner to view or change these settings." htmlFor="op-pin">
+					<input
+						id="op-pin"
+						className="input"
+						type="password"
+						inputMode="numeric"
+						autoComplete="off"
+						maxLength={6}
+						value={pin}
+						onChange={(e) => {
+							setPin(e.target.value);
+							setError("");
+						}}
+						onKeyDown={(e) => e.key === "Enter" && pin && unlock()}
+					/>
+				</SettingRow>
+				{error && (
+					<p className="sk-problems" role="alert" id="op-pin-error">
+						{error}
+					</p>
+				)}
+				<button type="button" className="btn gold" id="op-unlock" disabled={!pin} onClick={unlock}>
+					Unlock
+				</button>
+			</SectionCard>
 		</>
 	);
 }
