@@ -25,6 +25,7 @@ It has **not** been run against OGF's real UAT server yet.
 | 6a / 6b | A sale, then a partial **Refund** |
 | 7 | **Return** |
 | 8 | **Exchange** (the POS does not create these yet: ask OGF how they expect one) |
+| 9 | Five different receipts in one batch (cash, card, split, single item, multi-quantity) |
 | N1 to N4 | Duplicate receipt in a batch, a date in the future, a wrong property code, a negative amount |
 
 ## Rebuild
