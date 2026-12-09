@@ -26,7 +26,7 @@ def receipts(*names):
 def test_ok(expect_records, extra=""):
     return f"""
 pm.test('HTTP 200', () => pm.response.to.have.status(200));
-const j = pm.response.json();
+const r = pm.response.json(); const j = {{}}; Object.keys(r).forEach(k => {{ j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; }});
 pm.test('ReturnStatus is Success', () => pm.expect(j.ReturnStatus).to.eql('Success'));
 pm.test('every record was imported ({expect_records})', () => {{ pm.expect(j.RecordsReceived).to.eql({expect_records}); pm.expect(j.RecordsImported).to.eql({expect_records}); }});
 pm.test('the batch code is echoed back', () => pm.expect(j.BatchCode).to.eql(pm.collectionVariables.get('batchCode')));
@@ -35,7 +35,7 @@ pm.test('no error details', () => pm.expect(j.ErrorDetails || '').to.eql(''));
 
 TEST_REJECTED = """
 pm.test('HTTP 200 (the mall answers, with the failure in the body)', () => pm.response.to.have.status(200));
-const j = pm.response.json();
+const r = pm.response.json(); const j = {}; Object.keys(r).forEach(k => { j[k.charAt(0).toUpperCase() + k.slice(1)] = r[k]; });
 pm.test('the mall did NOT import everything (expected for this negative test)', () => pm.expect(j.RecordsImported).to.be.below(j.RecordsReceived));
 pm.test('the mall says which rows failed or why', () => pm.expect((j.DefectiveRowNos || '') + (j.ErrorDetails || '')).to.not.eql(''));
 console.log('Answer: ' + JSON.stringify(j));
@@ -101,6 +101,11 @@ items.append(request("6a. Sales - receipt that is partly refunded next", "", [BI
 items.append(request("6b. Refund - one Latte back (576.00)", "A refund of part of a sale: only the refunded items, the money returned as the amount.", [rec("rf", "Refund", (495.0, 576.0), [("Latte (Oat)", 500.0, 50.0, 1)], method="Credit Card", tax_rate=16.36, svc=45.0)], test_ok(1), pre=""))
 items.append(request("7. Return (goods come back)", "Same as a refund but the goods are collected back. The POS sends partial refunds as Refund or Return (a setting).", [CASH("rr", kind="Return")], test_ok(1), pre=receipts("rr")))
 items.append(request("8. Exchange", "In the spec's list of sales types. The POS does not create Exchange records yet: this is here to ask OGF how they expect one.", [CASH("rx", kind="Exchange")], test_ok(1), pre=receipts("rx")))
+items.append(request("9. Sales - five different receipts in one batch", "One POST with five different receipts: cash, a restaurant bill on card, a split payment, a single item and a multi-quantity item. All five must import.",
+    [CASH("r9a"), BILL("r9b"), BILL("r9c", method="Cash, Credit Card"),
+     rec("r9d", "Sales", (100.0, 118.0), [("Tea", 100.0, 0.0, 1)], tax_rate=18.0),
+     rec("r9e", "Sales", (900.0, 1062.0), [("3 x Burger", 900.0, 0.0, 3)], method="Credit Card", tax_rate=18.0)],
+    test_ok(5), pre=receipts("r9a", "r9b", "r9c", "r9d", "r9e")))
 neg = []
 neg.append(request("N1. Duplicate receipt in one batch (should be refused)", "OGF checks: no duplicate receipt in a batch.", [CASH("n1"), CASH("n1")], TEST_REJECTED, pre=receipts("n1")))
 neg.append(request("N2. Receipt dated tomorrow (should be refused)", "OGF checks: transaction date not after the submission date.", [rec("n2", "Sales", (500.0, 525.0), [("Apple", 500.0, 0.0, 1)], date="{{futureDate}}", tax_rate=5.0)], TEST_REJECTED, pre=receipts("n2")))

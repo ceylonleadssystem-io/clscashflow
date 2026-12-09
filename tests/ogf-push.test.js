@@ -38,6 +38,7 @@ const server = http.createServer(async (req, res) => {
     mall.batches.push({ batchCode: b.BatchCode, interface: b.POSInterfaceCode, records: b.PosSales, header: b });
     if (problems.length) return send(200, { BatchCode: b.BatchCode, ReturnStatus: 'Failed', RecordsReceived: b.PosSales.length, RecordsImported: 0, ErrorDetails: 'Bad header: ' + problems.join(','), DefectiveRowNos: '' });
     if (mall.behavior.ambiguous) return send(200, { BatchCode: b.BatchCode, ReturnStatus: 'Partial', RecordsReceived: b.PosSales.length, RecordsImported: 1, ErrorDetails: 'Some rows failed', DefectiveRowNos: '' });
+    if (mall.behavior.camelCase && !bad.length) return send(200, { batchCode: b.BatchCode, returnStatus: 'Success', recordReceived: b.PosSales.length, recordImported: b.PosSales.length, recordsReceived: b.PosSales.length, recordsImported: b.PosSales.length, errorDetails: null, defectiveRowNos: 0 });
     return send(200, { BatchCode: b.BatchCode, ReturnStatus: bad.length ? 'Partial' : 'Success', RecordsReceived: b.PosSales.length, RecordsImported: b.PosSales.length - bad.length, ErrorDetails: bad.length ? 'Row errors' : '', DefectiveRowNos: bad.join(',') });
   }
   send(404, {});
@@ -245,4 +246,21 @@ test('sales after the last day of the lease are not sent, and the production add
   assert.ok(push.configProblems(cfg, { r: 'x' }).some((p) => /production address/.test(p)));
   assert.equal(push.configProblems(push.cleanConfig(Object.assign({}, cfg, { testBaseUrl: 'https://d3dsrywsljg161.cloudfront.net' })), { r: 'x' }).length, 0);
   assert.ok(push.configProblems(push.cleanConfig({ propertyCode: 'C', sendFrom: '2026-08-15', sendTo: '2026-01-01', testBaseUrl: 'https://x.example.com', registers: [{ id: 'r', posInterfaceCode: 'P', clientId: 'c' }] }), { r: 'x' }).some((p) => /before the first day/.test(p)));
+});
+
+test('the answer is read in camelCase too, as the real OGF server sends it', async () => {
+  await setup([sale(1)]);
+  mall.behavior.camelCase = true;
+  await run();
+  assert.deepEqual(sentReceipts(), ['ORD-0001:Sales']);
+  const st = await push.statusFor(UID, deps());
+  assert.equal(Object.keys(st.failed || {}).length, 0);
+});
+
+test('a batch refused for one named record (Invalid ReceiptDate on Item Index 1) fails only that receipt; the others go in the next batch', async () => {
+  const a = push.readAnswer({ ok: true, status: 200, json: { returnStatus: 'Failed', recordsReceived: 0, recordsImported: 0, errorDetails: 'Invalid ReceiptDate on Item Index 1.', defectiveRowNos: 0 } }, 3);
+  assert.deepEqual(a.sent, []);
+  assert.deepEqual(a.failed.map((f) => f.index), [1]);
+  const one = push.readAnswer({ ok: true, status: 200, json: { returnStatus: 'Failed', recordsImported: 0, errorDetails: 'Invalid PropertyCode on Item Index 0.' } }, 1);
+  assert.deepEqual(one.failed.map((f) => f.index), [0]);
 });
