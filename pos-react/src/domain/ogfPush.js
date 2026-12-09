@@ -23,6 +23,7 @@ export const blankForm = () => ({
 	importPath: "/api/possale/importpossaleswithitems",
 	intervalMinutes: 60,
 	sendFrom: "",
+	sendTo: "",
 	salesCurrency: "LKR",
 	itemAmountBasis: "before-tax",
 	itemAmountsAfterDiscount: false,
@@ -47,6 +48,8 @@ export const formFrom = (saved) => {
 
 export const newRegister = (n = 1) => ({ id: "reg" + Date.now().toString(36) + n, name: "", locationId: "", deviceId: "", posInterfaceCode: "", clientId: "" });
 
+// OGF's live server: a business must never be pointed at it while testing
+const PRODUCTION = /(^|\/\/)mims\.imonitor\.center/i;
 const https = (v) => /^https:\/\/[^\s/]+\.[^\s/]+/i.test(String(v || "").trim());
 
 /** What is wrong with a register being saved ("" = fine). The secret is only required the first time. */
@@ -62,7 +65,9 @@ export function formProblems(f) {
 	const out = [];
 	if (!f.propertyCode.trim()) out.push("Enter the property code OGF gave you.");
 	const url = f.environment === "live" ? f.liveBaseUrl : f.testBaseUrl;
+	if (f.sendFrom && f.sendTo && f.sendTo < f.sendFrom) out.push("The last day to send is before the first day.");
 	if (!url.trim()) out.push("Enter the " + f.environment + " server address.");
+	else if (f.environment === "test" && PRODUCTION.test(url)) out.push("That is OGF's production address. Use the UAT address for testing.");
 	else if (!https(url)) out.push("The " + f.environment + " server address must start with https://.");
 	if (!f.registers.length) out.push("Add a register with its POS interface code and login.");
 	return out;

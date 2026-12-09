@@ -43,12 +43,21 @@ The page offers a setting for each, with the default that follows the written sp
 
 ## OGF's Postman guide (what it adds)
 `docs/ogf-postman/` has a Postman collection for OGF's UAT test (login, sales, void, refund, return, exchange, and four negative tests) and how to run it.
-- The UAT server is `https://uat2-pos.imonitor.center` (the guide's screenshots say `uat-pos...`): login `POST /connect/token`, import
+- The old guide's UAT server is `https://uat2-pos.imonitor.center` (screenshots `uat-pos...`; OGF has since given a newer one, below): login `POST /connect/token`, import
   `POST /api/possale/importpossaleswithitems`, OAuth 2.0 client credentials with the credentials in the body, then a Bearer token. The POS already does exactly this
   and its default paths are these. The client ID and secret come from OGF's information sheet.
 - Their working example body uses `"SalesType": "SALES"` (capitals) and both spellings of the discount field in one body, so the server probably accepts both. The POS
   sends both spellings and `Sales`.
 - The token in the guide lasts 3000 seconds (the spec says 3600); the POS asks for a new token for every batch.
+
+## UAT address and BREWLAB's details (from OGF)
+- **UAT:** `https://d3dsrywsljg161.cloudfront.net` (login `/connect/token`, import `/api/possale/importpossaleswithitems`). Use this for testing. The production
+  server is `https://mims.imonitor.center`: the settings page refuses it while the server is set to Test. The same client ID and secret work on both, so the secret is as
+  sensitive as a production one: it is only typed into the register's Client secret box (kept on the server), never into files or messages.
+- BREWLAB: mall code CCB1, unit L3-K03A/K03B, lease 15/08/2026 to 14/08/2027 (set **First day to send** and **Last day to send** to these), submission every
+  15 minutes (set **Send every** to 15 minutes).
+- Checked against the real UAT server with a dummy login: the paths exist, the import answers 401 without a valid token, and a **wrong login to the token endpoint
+  is answered with HTTP 200 and null token fields** (not an error status). The sender treats that as "login refused".
 
 ## Limits
 - The push runs on Netlify from the synced cloud copy, so a sale is sent after it has synced (a few seconds online, later after an offline period).

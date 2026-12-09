@@ -224,3 +224,25 @@ test('server addresses must be public https names, and batch numbers are unique 
   assert.notEqual(a, b);
   assert.equal(b, '07112026153001');
 });
+
+test('a login the mall refuses is reported as refused, also when it answers HTTP 200 with null token fields (as OGF\'s server does)', async () => {
+  await setup([]);
+  const realFetch = global.fetch;
+  global.fetch = async (url, init) => (String(url).endsWith('/connect/token') ? new Response(JSON.stringify({ token_type: null, access_token: null, expires_in: 0 }), { status: 200, headers: { 'Content-Type': 'application/json' } }) : realFetch(url, init));
+  try {
+    const r = await push.testConnection(UID, deps(), 'r1');
+    assert.equal(r.ok, false);
+    assert.match(r.message, /refused the login/);
+  } finally { global.fetch = realFetch; }
+});
+
+test('sales after the last day of the lease are not sent, and the production address is refused for testing', async () => {
+  await setup([sale(1, { date: '2026-11-07' }), sale(2, { date: '2026-11-09', createdAt: '2026-11-09T05:00:00Z' })], config({ sendTo: '2026-11-08' }));
+  clock = Date.parse('2026-11-10T00:00:00Z');
+  await run();
+  assert.deepEqual(sentReceipts(), ['ORD-0001:Sales']);
+  const cfg = push.cleanConfig({ environment: 'test', testBaseUrl: 'https://mims.imonitor.center', propertyCode: 'CCB1', registers: [{ id: 'r', posInterfaceCode: 'P', clientId: 'c' }] });
+  assert.ok(push.configProblems(cfg, { r: 'x' }).some((p) => /production address/.test(p)));
+  assert.equal(push.configProblems(push.cleanConfig(Object.assign({}, cfg, { testBaseUrl: 'https://d3dsrywsljg161.cloudfront.net' })), { r: 'x' }).length, 0);
+  assert.ok(push.configProblems(push.cleanConfig({ propertyCode: 'C', sendFrom: '2026-08-15', sendTo: '2026-01-01', testBaseUrl: 'https://x.example.com', registers: [{ id: 'r', posInterfaceCode: 'P', clientId: 'c' }] }), { r: 'x' }).some((p) => /before the first day/.test(p)));
+});

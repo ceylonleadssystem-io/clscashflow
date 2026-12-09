@@ -19,6 +19,7 @@ const KEEP_BATCHES = 60;
 const KEEP_SENT = 20000;
 const LOCK_MS = 4 * 60 * 1000;
 const APP_CODE = 'POS-02';
+const PRODUCTION = /(^|\/\/)mims\.imonitor\.center/i; // OGF's live server: never for testing
 
 const idOf = (uid, kind) => crypto.createHash('sha256').update('ogf:' + kind + ':' + uid).digest('hex').slice(0, 36);
 const text = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
@@ -47,6 +48,7 @@ function cleanConfig(raw) {
     importPath: slash(text(raw.importPath, 160) || '/api/possale/importpossaleswithitems'),
     intervalMinutes: Number.isFinite(interval) ? Math.max(15, Math.min(1440, Math.round(interval))) : 60,
     sendFrom: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.sendFrom || '')) ? raw.sendFrom : '',
+    sendTo: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.sendTo || '')) ? raw.sendTo : '', // the last day of the lease: OGF only takes sales dated inside it
     salesCurrency: text(raw.salesCurrency, 8).toUpperCase() || DEFAULTS.salesCurrency,
     itemAmountBasis: pick(raw.itemAmountBasis, ['before-tax', 'after-tax'], DEFAULTS.itemAmountBasis),
     itemAmountsAfterDiscount: raw.itemAmountsAfterDiscount === true,
@@ -62,6 +64,8 @@ function cleanConfig(raw) {
 function configProblems(cfg, secrets) {
   const out = [];
   if (!cfg.propertyCode) out.push('Enter the property code OGF gave you.');
+  if (cfg.sendFrom && cfg.sendTo && cfg.sendTo < cfg.sendFrom) out.push('The last day to send is before the first day.');
+  if (cfg.environment === 'test' && PRODUCTION.test(cfg.testBaseUrl)) out.push('That is OGF\'s production address. Use the UAT address for testing.');
   if (!(cfg.environment === 'live' ? cfg.liveBaseUrl : cfg.testBaseUrl)) out.push('Enter the ' + cfg.environment + ' server address.');
   if (!cfg.registers.length) out.push('Add at least one register with its POS interface code and login.');
   cfg.registers.forEach(function(r) {
@@ -112,7 +116,10 @@ async function postJson(deps, url, init) {
 async function getToken(deps, base, cfg, register, secret) {
   const form = new URLSearchParams({ grant_type: 'client_credentials', client_id: register.clientId, client_secret: secret }).toString();
   const r = await postJson(deps, base + cfg.tokenPath, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form });
-  if (!r.ok || !r.json || !r.json.access_token) throw new Error(r.status === 400 || r.status === 401 ? 'The mall refused the login (client ID or secret).' : 'The mall did not give a token (' + (r.status || 'no answer') + ').');
+  // OGF's server answers a wrong client ID or secret with HTTP 200 and null fields ({"access_token":null,...}), not with an error status
+  const refused = r.status === 400 || r.status === 401 || (r.ok && r.json && !r.json.access_token);
+  if (refused) throw new Error('The mall refused the login (client ID or secret).');
+  if (!r.ok || !r.json || !r.json.access_token) throw new Error('The mall did not give a token (' + (r.status || 'no answer') + ').');
   return r.json.access_token;
 }
 
@@ -162,6 +169,7 @@ function collect(payload, cfg, state, now) {
     const born = dateTimeOf(sale.createdAt || '', 'Asia/Colombo');
     const day = born ? born.iso.slice(0, 10) : String(sale.date || '');
     if (cfg.sendFrom && day && sale.date && String(sale.date) < cfg.sendFrom) return;
+    if (cfg.sendTo && day && sale.date && String(sale.date) > cfg.sendTo) return;
     if (born && new Date(born.iso).getTime() > now + 60000) return; // dated in the future (clock): the mall refuses it, so wait
     const key = keyOf(sale);
     if (state.held[key]) return;
