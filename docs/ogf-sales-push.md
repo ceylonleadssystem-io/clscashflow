@@ -28,18 +28,28 @@ comma separated, in OGF's names), dates and times in Sri Lanka time. A **void** 
 amounts, and is sent in a later batch than the receipt. Held orders, cancelled orders and anything dated in the future are not sent. Each batch has its own
 batch number; failed rows are retried, rows the mall keeps refusing are held for a person (Status > Send them again), and an outage never counts against a receipt.
 
-## Things the documents leave open (to confirm with OGF)
-The page offers a setting for each, with the default that follows the written spec.
-1. **ItemAmt:** the spec's example adds up to the amount *before* tax; the sample file's items add up to the amount *after* tax. (Item amounts: before / after tax.)
-2. **Discount field name:** the spec says `ItemDiscoumtAmt`, the sample file `ItemDiscountAmt`. By default both are sent.
-3. **NoOfItems:** total quantity or number of lines (the sample file shows 4 with 2 item rows).
-4. **SalesTaxRate:** one rate per receipt; several taxes, or tax not charged on the service charge, give an effective rate that is not a round number.
-5. **Return and Exchange:** a partial refund is sent as Refund (or Return). Exchange is not supported.
-6. **Field lengths:** PaymentMethod (16) and POSInterfaceCode (16) are shorter than OGF's own examples ("CASH, CREDIT CARD", "CCB1-PS-23-00000039"); nothing is cut.
-7. **Void record:** sent with the same receipt number as the sale, as in the briefing's sample data.
-8. **Rejected rows:** `DefectiveRowNos` is read as 1-based row numbers. If a partial answer does not say which rows failed, the batch is held rather than risk a receipt counted twice.
-9. **Server addresses, property code, logins, a test server, lease dates, fixed IP address needed?** None of these are in the documents.
-10. **Reward app:** not built; the Reward API specification has not been received.
+## OGF's answers (December 2026) and what the POS does
+1. **SalesType:** `Sales` and `SALES` both work; use the document's `Sales`. The POS sends `Sales`, `Void`, `Refund`, `Return`.
+2. **Totals:** before tax = net sales (items less discount, no tax, no service charge); after tax = everything, including tax and service charge.
+   The POS sends exactly that. Item amounts stay before tax (setting "Item amounts").
+3. **Discount field:** `ItemDiscountAmt` only (the spec's `ItemDiscoumtAmt` is a misprint). The option to send both was removed.
+4. **NoOfItems:** total quantity (default).
+5. **Voids, returns, refunds, exchanges:** positive values. OGF also wrote that each transaction must keep a unique receipt number sequence whatever its
+   type; the POS sends a void or refund with the original receipt number (UAT accepted it). **To confirm with OGF** (question below).
+6. **Payment methods:** only `CASH` and `CARD` (vouchers count as CARD), comma separated for a split payment. Defaults: Cash = CASH, every other
+   method = CARD; change them under "Payment names".
+7. **Tax rate:** one rate per transaction; the POS sends the effective rate of the receipt.
+8. **Lease:** after the lease ends the POS ID is switched off by OGF; the POS also stops at "Last day to send".
+9. **Timing:** every 15 minutes recommended (now the default); a day's sales must reach OGF by the end of that day. No rate limit, no batch size limit.
+10. **Old sales:** OGF refuses sales older than 30 days. The POS does not send them; it lists them under problems ("Arrange a manual re-sync with OGF").
+11. **UAT test data:** does not need to be cleared or voided before go-live. The same client ID and secret are used for UAT and production.
+12. **Outages and problems:** email OGF's IT department.
+
+Still open with OGF:
+- Does "unique receipt number sequence regardless of type" mean a void or refund needs its **own** receipt number, or only that receipt numbers must not repeat
+  within a type? (Today the POS reuses the original sale's number, which UAT accepted.)
+- "Unrecognised payment methods" meant a name other than CASH or CARD. Is CARD right for bank transfer, online and third-party (delivery app) payments?
+- Is the reward/loyalty API part of the go-live?
 
 ## OGF's Postman guide (what it adds)
 `docs/ogf-postman/` has a Postman collection for OGF's UAT test (login, sales, void, refund, return, exchange, and four negative tests) and how to run it.

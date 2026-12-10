@@ -264,3 +264,11 @@ test('a batch refused for one named record (Invalid ReceiptDate on Item Index 1)
   const one = push.readAnswer({ ok: true, status: 200, json: { returnStatus: 'Failed', recordsImported: 0, errorDetails: 'Invalid PropertyCode on Item Index 0.' } }, 1);
   assert.deepEqual(one.failed.map((f) => f.index), [0]);
 });
+
+test('a sale older than 30 days is not sent (OGF refuses it) and is listed for a manual re-sync', async () => {
+  await setup([sale(1, { createdAt: '2026-09-01T05:00:00.000Z', date: '2026-09-01' }), sale(2)]);
+  await run();
+  assert.deepEqual(sentReceipts(), ['ORD-0002:Sales']);
+  const c = push.collect({ sales: [sale(1, { createdAt: '2026-09-01T05:00:00.000Z', date: '2026-09-01' })] }, push.cleanConfig(config()), { sent: {}, held: {}, failed: {} }, Date.parse('2026-11-07T10:00:00Z'));
+  assert.match(c.problems[0].message, /Older than 30 days/);
+});

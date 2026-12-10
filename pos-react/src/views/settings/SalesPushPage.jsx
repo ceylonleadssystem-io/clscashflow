@@ -1,6 +1,6 @@
 /**
  * Settings > System Options > Sales push (OGF only). A Restaurant (OGF) business sends every completed sale, with its items, to the mall's POS
- * interface about once an hour. This page holds what that needs: the server addresses and property code, one login per register, what is sent
+ * interface every 15 minutes (OGF's recommendation). This page holds what that needs: the server addresses and property code, one login per register, what is sent
  * and how, a test of the login, a preview of the exact records, Send now, and the log of what the mall answered. The client secret is typed here
  * but kept only on the server: it is never shown again.
  */
@@ -112,7 +112,7 @@ function SalesPushContent() {
 		<>
 			<PageHeader
 				title="Sales push (OGF only)"
-				description="Sends every completed sale, with its items, to One Galle Face's POS interface about once an hour. Voids and refunds are sent as their own records."
+				description="Sends every completed sale, with its items, to One Galle Face's POS interface every 15 minutes. Voids and refunds are sent as their own records."
 				actions={
 					<button type="button" className="btn gold" id="save-sales-push" disabled={!dirty} onClick={() => saveForm()}>
 						{dirty ? "Save settings" : "Saved"}
@@ -127,7 +127,7 @@ function SalesPushContent() {
 			<SectionCard title="Sending" description="Test first, then switch to Live when OGF has approved the test.">
 				<ToggleRow id="op-enabled" label="Send sales to One Galle Face" help="Off: nothing is sent." value={form.enabled} onChange={(v) => (v && problems.length ? ui.alert("Not ready yet:\n" + problems.join("\n")) : set("enabled")(v))} />
 				<SelectRow id="op-env" label="Server" help="Test is OGF's test server. Switch to Live only after the go-live test." value={form.environment} options={[{ value: "test", label: "Test" }, { value: "live", label: "Live" }]} onChange={set("environment")} />
-				<SelectRow id="op-interval" label="Send every" help="OGF asks for about once an hour." value={String(form.intervalMinutes)} options={INTERVALS.map((m) => ({ value: String(m), label: m < 60 ? m + " minutes" : m / 60 + (m === 60 ? " hour" : " hours") }))} onChange={(v) => set("intervalMinutes")(Number(v))} />
+				<SelectRow id="op-interval" label="Send every" help="OGF recommends every 15 minutes. All of a day's sales must reach OGF by the end of that day." value={String(form.intervalMinutes)} options={INTERVALS.map((m) => ({ value: String(m), label: m < 60 ? m + " minutes" : m / 60 + (m === 60 ? " hour" : " hours") }))} onChange={(v) => set("intervalMinutes")(Number(v))} />
 				<SettingRow label="First day to send" help="The lease start. Sales before this date are never sent. Leave blank to send everything." htmlFor="op-from">
 					<input id="op-from" className="input" type="date" value={form.sendFrom} onChange={(e) => set("sendFrom")(e.target.value)} />
 				</SettingRow>
@@ -172,14 +172,13 @@ function SalesPushContent() {
 					Add register
 				</button>
 			</SectionCard>
-			<SectionCard title="What is sent" description="OGF's documents leave some of these open. The defaults follow the written spec; change them if OGF says otherwise.">
+			<SectionCard title="What is sent" description="The defaults follow OGF's written answers (December 2026). Change them only if OGF asks.">
 				<SelectRow id="op-basis" label="Item amounts" help="Each item's amount before tax (the spec's example) or after tax (the sample file)." value={form.itemAmountBasis} options={[{ value: "before-tax", label: "Before tax" }, { value: "after-tax", label: "After tax" }]} onChange={set("itemAmountBasis")} />
 				<ToggleRow id="op-afterdisc" label="Take the discount off the item amounts" help="Off: the amount is the item's price and the discount is shown separately." value={form.itemAmountsAfterDiscount} onChange={set("itemAmountsAfterDiscount")} />
 				<SelectRow id="op-count" label="Number of items" help="Total quantity (2 coffees = 2) or the number of lines on the receipt." value={form.noOfItems} options={[{ value: "quantity", label: "Total quantity" }, { value: "lines", label: "Number of lines" }]} onChange={set("noOfItems")} />
-				<SelectRow id="op-discfield" label="Discount field name" help="The spec and its sample file spell it differently; both is safest until OGF confirms." value={form.discountField} options={[{ value: "both", label: "Send both spellings" }, { value: "ItemDiscountAmt", label: "ItemDiscountAmt" }, { value: "ItemDiscoumtAmt", label: "ItemDiscoumtAmt (spec spelling)" }]} onChange={set("discountField")} />
 				<SelectRow id="op-refund" label="Refund of part of a sale is sent as" help="Return = the goods come back. Exchange is not supported." value={form.refundType} options={[{ value: "Refund", label: "Refund" }, { value: "Return", label: "Return" }]} onChange={set("refundType")} />
 				<TextRow id="op-cur" label="Sales currency" help="OGF's base currency code." value={form.salesCurrency} max={8} onChange={(v) => set("salesCurrency")(v.toUpperCase())} />
-				<SettingRow label="Payment names" help="The name OGF should see for each way of paying. Others are sent as they are." wide>
+				<SettingRow label="Payment names" help="OGF supports CASH and CARD only (vouchers count as CARD). Map every other way of paying to one of them." wide>
 					<div className="sk-paymap">
 						{PAYMENT_ROWS.map(([ours, theirs]) => (
 							<label key={ours}>

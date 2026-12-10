@@ -46,14 +46,13 @@ function cleanConfig(raw) {
     propertyCode: text(raw.propertyCode, 8),
     tokenPath: slash(text(raw.tokenPath, 120) || '/connect/token'),
     importPath: slash(text(raw.importPath, 160) || '/api/possale/importpossaleswithitems'),
-    intervalMinutes: Number.isFinite(interval) ? Math.max(15, Math.min(1440, Math.round(interval))) : 60,
+    intervalMinutes: Number.isFinite(interval) ? Math.max(15, Math.min(1440, Math.round(interval))) : 15,
     sendFrom: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.sendFrom || '')) ? raw.sendFrom : '',
     sendTo: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.sendTo || '')) ? raw.sendTo : '', // the last day of the lease: OGF only takes sales dated inside it
     salesCurrency: text(raw.salesCurrency, 8).toUpperCase() || DEFAULTS.salesCurrency,
     itemAmountBasis: pick(raw.itemAmountBasis, ['before-tax', 'after-tax'], DEFAULTS.itemAmountBasis),
     itemAmountsAfterDiscount: raw.itemAmountsAfterDiscount === true,
     noOfItems: pick(raw.noOfItems, ['quantity', 'lines'], DEFAULTS.noOfItems),
-    discountField: pick(raw.discountField, ['both', 'ItemDiscountAmt', 'ItemDiscoumtAmt'], DEFAULTS.discountField),
     refundType: pick(raw.refundType, ['Refund', 'Return'], DEFAULTS.refundType),
     paymentMap: map,
     registers
@@ -185,6 +184,8 @@ function collect(payload, cfg, state, now) {
     const built = recordsForSale(sale, reg, cfg);
     if (built.problem) { out.problems.push({ key, message: built.problem }); return; }
     const done = state.sent[key] || {};
+    // OGF does not accept sales older than 30 days: those need a manual re-sync with OGF, so they are listed, not sent
+    if (!done.s && born && now - new Date(born.iso).getTime() > 30 * 86400000) { out.problems.push({ key, message: 'Older than 30 days: OGF no longer accepts it. Arrange a manual re-sync with OGF.' }); return; }
     if (!done.s) out.newSales.push({ key, register: reg, record: built.sale });
     if (built.void && !(done.v)) out.reversals.push({ key, register: reg, record: built.void, kind: 'v' });
     built.refunds.forEach(function(r) { if (!(done.r && done.r[r.id])) out.reversals.push({ key, register: reg, record: r.record, kind: 'r', refundId: r.id }); });

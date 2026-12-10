@@ -4,14 +4,16 @@
 // Pure: no network, no database. The sender (ogf-push.js) calls it and the settings page's Preview shows its output.
 //
 // Our sale: prices are before tax; lines hold the items, an optional discount line (negative), an optional service charge line and tax lines
-// (code TAX). total = items - discount + service charge + tax. OGF wants, per receipt: total before tax (plus service charge), total after tax,
+// (code TAX). total = items - discount + service charge + tax. OGF wants, per receipt (confirmed by OGF, Dec 2026): total before tax = the net sales
+// (items less discount, no tax, no service charge), total after tax = everything incl. tax and service charge, NoOfItems = total quantity,
 // one tax rate, the service charge, the payment, and the items with their amount and discount. A void or refund is its own record with the
 // same receipt number and positive amounts, sent after the original sale.
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100 + 1e-9) / 100;
 const num = (n) => Number(n) || 0;
 
-const DEFAULT_PAYMENT_NAMES = { Cash: 'Cash', Card: 'Credit Card', 'Bank Transfer': 'Bank Transfer', 'Online Payment': 'Online', 'Gift Card': 'Voucher', '3rd Party': '3rd Party' };
+// OGF supports CASH and CARD (vouchers count as CARD) and asks for every other method to be mapped to one of them
+const DEFAULT_PAYMENT_NAMES = { Cash: 'CASH', Card: 'CARD', 'Bank Transfer': 'CARD', 'Online Payment': 'CARD', 'Gift Card': 'CARD', '3rd Party': 'CARD' };
 
 const DEFAULTS = {
   propertyCode: '',
@@ -19,7 +21,6 @@ const DEFAULTS = {
   itemAmountBasis: 'before-tax', // 'before-tax' (the spec's example) or 'after-tax' (the sample file's amounts)
   itemAmountsAfterDiscount: false, // false: ItemAmt is the line amount and ItemDiscountAmt the share of the discount
   noOfItems: 'quantity', // 'quantity' or 'lines'
-  discountField: 'both', // 'ItemDiscountAmt' (sample file), 'ItemDiscoumtAmt' (the spec's spelling) or 'both'
   refundType: 'Refund', // what a refund of part of a sale is called: 'Refund' or 'Return'
   timeZone: 'Asia/Colombo',
   paymentMap: {}
@@ -82,8 +83,7 @@ function itemRows(rows, b, rate, cfg) {
     usedAmt = r2(usedAmt + amt);
     usedDisc = r2(usedDisc + disc);
     const out = { ItemDesc: describe(x.line), ItemAmt: Math.max(0, amt) };
-    if (cfg.discountField !== 'ItemDiscoumtAmt') out.ItemDiscountAmt = Math.max(0, disc);
-    if (cfg.discountField !== 'ItemDiscountAmt') out.ItemDiscoumtAmt = Math.max(0, disc);
+    out.ItemDiscountAmt = Math.max(0, disc); // OGF: the spec's "ItemDiscoumtAmt" is a misprint
     return out;
   });
 }
@@ -95,7 +95,7 @@ function paymentMethodOf(sale, cfg) {
   const list = sale.payment === 'Split' && Array.isArray(sale.payments) && sale.payments.length
     ? sale.payments.map(function(p) { return p.method; }) : [sale.payment || 'Cash'];
   // not cut to the spec's 16 characters: its own example "CASH, CREDIT CARD" is longer, and a cut name ("Credit Car") is worse than a long one
-  return Array.from(new Set(list.map(name))).join(', ');
+  return Array.from(new Set(list.map(name))).join(', '); // OGF: comma separated
 }
 
 function header(register, cfg, when, receiptNo) {
@@ -110,7 +110,7 @@ function record(sale, register, cfg, kind, when, parts) {
   return Object.assign(header(register, cfg, when, sale.receipt || sale.orderNumber), {
     NoOfItems: Math.max(0, Math.round(count)),
     SalesCurrency: cfg.salesCurrency,
-    TotalSalesAmtB4Tax: r2(parts.after - parts.tax),
+    TotalSalesAmtB4Tax: r2(parts.after - parts.tax - parts.service),
     TotalSalesAmtAfterTax: r2(parts.after),
     SalesTaxRate: rate,
     ServiceChargeAmt: r2(parts.service),

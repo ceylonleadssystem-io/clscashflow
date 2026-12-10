@@ -33,13 +33,13 @@ test('a sale becomes one receipt record with the amounts OGF checks', () => {
   assert.equal(r.SalesCurrency, 'LKR');
   assert.equal(r.PaymentCurrency, 'LKR');
   assert.equal(r.TotalSalesAmtAfterTax, 2016);
-  assert.equal(r.TotalSalesAmtB4Tax, 1732.5); // items less discount, plus the service charge
+  assert.equal(r.TotalSalesAmtB4Tax, 1575); // OGF: net sales, items less discount, without tax or service charge
   assert.equal(r.ServiceChargeAmt, 157.5);
   assert.equal(r.PaymentAmt, 2016);
-  assert.equal(r.PaymentMethod, 'Credit Card');
+  assert.equal(r.PaymentMethod, 'CARD');
   assert.equal(r.NoOfItems, 3);
   // the tax rate is the effective one, so before tax x (1 + rate) gives the total
-  assert.ok(Math.abs(r.TotalSalesAmtB4Tax * (1 + r.SalesTaxRate / 100) - 2016) < 0.5); // the rate has two decimals, so this can be a few cents off
+  assert.ok(Math.abs((r.TotalSalesAmtB4Tax + r.ServiceChargeAmt) * (1 + r.SalesTaxRate / 100) - 2016) < 0.5); // the rate has two decimals, so this can be a few cents off
 });
 
 test('the date and time are the mall\'s (Sri Lanka), in OGF\'s formats', () => {
@@ -55,7 +55,7 @@ test('item rows add up: amounts to the items, the discount shared in proportion,
   assert.equal(sum(r.Items, 'ItemAmt'), 1750);
   assert.equal(sum(r.Items, 'ItemDiscountAmt'), 175);
   assert.equal(r.Items[0].ItemDiscountAmt, 100); // 1000 / 1750 of 175
-  assert.equal(r.Items[0].ItemDiscoumtAmt, 100); // both spellings are sent by default: the spec and its sample file disagree
+  assert.ok(!('ItemDiscoumtAmt' in r.Items[0])); // OGF: the spec's spelling is a misprint
 });
 
 test('options: amounts after tax, after discount, one discount spelling, item lines instead of quantity', () => {
@@ -72,8 +72,8 @@ test('options: amounts after tax, after discount, one discount spelling, item li
 
 test('a split payment lists each method once, in OGF\'s words, and the map can rename them', () => {
   const split = sale({ payment: 'Split', payments: [{ method: 'Cash', amount: 1000 }, { method: 'Card', amount: 800 }, { method: 'Card', amount: 216 }] });
-  assert.equal(recordsForSale(split, REG, CFG).sale.PaymentMethod, 'Cash, Credit Card');
-  assert.equal(recordsForSale(split, REG, Object.assign({}, CFG, { paymentMap: { Card: 'Visa' } })).sale.PaymentMethod, 'Cash, Visa');
+  assert.equal(recordsForSale(split, REG, CFG).sale.PaymentMethod, 'CASH, CARD');
+  assert.equal(recordsForSale(split, REG, Object.assign({}, CFG, { paymentMap: { Card: 'Visa' } })).sale.PaymentMethod, 'CASH, Visa');
 });
 
 test('a sale without discount, service charge or tax still adds up', () => {
