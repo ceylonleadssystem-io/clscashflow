@@ -379,6 +379,38 @@ async function retryHeld(uid, deps) {
   return { ok: true, released: n };
 }
 
+/**
+ * OGF's manual re-sync: every sale dated from..to (Sri Lanka days, YYYY-MM-DD) is marked unsent, with its voids and refunds, so the next run
+ * sends it again. OGF refuses sales older than 30 days, so the range must lie inside the last 30 days.
+ */
+async function resendRange(uid, deps, range) {
+  const from = String((range && range.from) || ''), to = String((range && range.to) || '');
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const today = new Date(deps.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+  const oldest = new Date(deps.now() + 5.5 * 3600000 - 30 * 86400000).toISOString().slice(0, 10);
+  if (!day.test(from) || !day.test(to) || from > to) return { ok: false, message: 'Choose a first and last day, the first not after the last.' };
+  if (to > today) return { ok: false, message: 'The last day cannot be in the future.' };
+  if (from < oldest) return { ok: false, message: 'OGF does not accept sales older than 30 days. Choose ' + oldest + ' or later.' };
+  const payload = await deps.getPayload(uid, null);
+  if (!payload) return { ok: false, message: 'No sales were found for this business.' };
+  const sales = deps.getPayloadSales ? await deps.getPayloadSales(uid, payload, from) : payload;
+  const state = await loadState(deps, uid);
+  let n = 0;
+  (Array.isArray(sales.sales) ? sales.sales : []).forEach(function(sale) {
+    if (!sale) return;
+    const t = dateTimeOf(sale.createdAt || '', 'Asia/Colombo');
+    const d = t ? t.date.split('/').reverse().join('-') : String(sale.date || '');
+    if (!d || d < from || d > to) return;
+    const key = keyOf(sale);
+    if (state.sent[key]) n++;
+    delete state.sent[key];
+    delete state.held[key];
+    Object.keys(state.failed).forEach(function(k) { if (k === key || k.indexOf(key + '|') === 0) delete state.failed[k]; });
+  });
+  await saveState(deps, uid, state);
+  return { ok: true, released: n };
+}
+
 // -------------------------------------------------------------------- live
 function realDeps(lib) {
   const monthsFrom = function(sendFrom, now) {
@@ -414,4 +446,4 @@ function realDeps(lib) {
   };
 }
 
-module.exports = { cleanConfig, configProblems, safeBaseUrl, batchCode, readAnswer, collect, runPush, statusFor, saveSecret, deleteSecret, testConnection, previewFor, retryHeld, register, realDeps, idOf, COLLECTION, pickRegister };
+module.exports = { cleanConfig, configProblems, safeBaseUrl, batchCode, readAnswer, collect, runPush, statusFor, saveSecret, deleteSecret, testConnection, previewFor, retryHeld, resendRange, register, realDeps, idOf, COLLECTION, pickRegister };

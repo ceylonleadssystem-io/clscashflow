@@ -69,6 +69,22 @@ function SalesPushContent() {
 	const showPreview = () => act("preview", { action: "preview", count: 3 }, (r) => (r.ok ? setPreview(r) : ui.alert(r.message || "No preview.")));
 	const sendNow = () =>
 		act("send", { action: "sendNow" }, (r) => ui.alert(r.ok ? (r.sent ? r.sent + " record(s) sent. " : "") + (r.message || "") : r.message || "Nothing was sent."));
+	// OGF's manual re-sync after an outage: mark a date range unsent (inside OGF's 30 days), then send it at once
+	const lankaDay = (ms) => new Date(ms + 5.5 * 3600000).toISOString().slice(0, 10);
+	const today = lankaDay(Date.now());
+	const oldest = lankaDay(Date.now() - 30 * 86400000);
+	const [range, setRange] = useState({ from: "", to: "" });
+	const resend = async () => {
+		const ok = await ui.confirm(
+			"Every sale from " + range.from + " to " + range.to + " will be sent to OGF again, including sales OGF has already received. Agree this re-sync with OGF's IT department first so the sales are not counted twice. Continue?",
+		);
+		if (!ok) return;
+		await act("resend", { action: "resendRange", from: range.from, to: range.to }, async (r) => {
+			if (!r.ok) return ui.alert(r.message || "The range was not resent.");
+			const sent = await ogfCall(auth, { action: "sendNow" });
+			await ui.alert(r.released + " previously sent sale(s) were marked for resending. " + (sent.ok ? (sent.sent || 0) + " record(s) sent. " + (sent.message || "") : sent.message || "Nothing was sent yet; the next run will send them."));
+		});
+	};
 	const retry = async () => {
 		const r = await ogfCall(auth, { action: "retryHeld" });
 		ui.notice(r.ok ? r.released + " held receipt(s) will be sent again." : r.message);
@@ -209,6 +225,17 @@ function SalesPushContent() {
 					</button>
 				</div>
 				<p className="muted">Test and preview use the saved settings and the sales that have synced to the cloud. Make a test sale and wait a moment for it to sync.</p>
+			</SectionCard>
+			<SectionCard title="Re-sync a date range" description="After an outage, OGF asks for the affected days to be sent again. OGF does not accept sales older than 30 days.">
+				<SettingRow label="First day" htmlFor="op-rs-from">
+					<input id="op-rs-from" className="input" type="date" min={oldest} max={today} value={range.from} onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))} />
+				</SettingRow>
+				<SettingRow label="Last day" htmlFor="op-rs-to">
+					<input id="op-rs-to" className="input" type="date" min={range.from || oldest} max={today} value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
+				</SettingRow>
+				<button type="button" className="btn out" id="op-resend" disabled={!cloud || !!busy || !form.enabled || !range.from || !range.to || range.from > range.to} onClick={resend}>
+					{busy === "resend" ? "Resending…" : "Resend this range"}
+				</button>
 			</SectionCard>
 			<SectionCard title="Status" description="What was sent and what the mall answered.">
 				{!status && cloud && <p className="muted">Loading…</p>}

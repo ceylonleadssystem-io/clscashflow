@@ -42,6 +42,8 @@ batch number; failed rows are retried, rows the mall keeps refusing are held for
 8. **Lease:** after the lease ends the POS ID is switched off by OGF; the POS also stops at "Last day to send".
 9. **Timing:** every 15 minutes recommended (now the default); a day's sales must reach OGF by the end of that day. No rate limit, no batch size limit.
 10. **Old sales:** OGF refuses sales older than 30 days. The POS does not send them; it lists them under problems ("Arrange a manual re-sync with OGF").
+    **Re-sync a date range** (on the Sales push page) marks every sale of the chosen days (inside the last 30 days) unsent and sends them again at once,
+    voids and refunds included. Sales OGF already has are sent again too, so agree the re-sync with OGF's IT department first.
 11. **UAT test data:** does not need to be cleared or voided before go-live. The same client ID and secret are used for UAT and production.
 12. **Outages and problems:** email OGF's IT department.
 

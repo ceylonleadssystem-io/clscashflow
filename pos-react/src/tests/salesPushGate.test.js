@@ -25,6 +25,13 @@ describe("Sales push page owner PIN", () => {
 		expect(html).toContain("Only for Restaurant (OGF)");
 		expect(html).not.toContain("Owner PIN");
 	});
+	it("the settings (shown once unlocked) include the date-range re-sync", async () => {
+		type = "ogf";
+		const { readFileSync } = await import("node:fs");
+		const src = readFileSync(new URL("../views/settings/SalesPushPage.jsx", import.meta.url), "utf8");
+		expect(src).toContain('id="op-resend"');
+		expect(src).toContain('action: "resendRange"');
+	});
 	it("only an active owner or admin PIN unlocks", () => {
 		const users = [{ id: 1, role: "owner", pin: "1234" }, { id: 2, role: "cashier", pin: "9999" }, { id: 3, role: "owner", pin: "5555", active: false }];
 		const ok = (pin) => !!findApprover(users, pin, (u) => isOwnerRole(u.role));

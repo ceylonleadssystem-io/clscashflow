@@ -34,6 +34,11 @@ exports.handler = async function handler(event) {
     if (action === 'deleteSecret') return reply(event, 200, await push.deleteSecret(uid, deps, body.registerId));
     if (action === 'test') return reply(event, 200, await push.testConnection(uid, deps, body.registerId));
     if (action === 'preview') return reply(event, 200, Object.assign({ ok: true }, await push.previewFor(uid, deps, Number(body.count) || 3)));
+    if (action === 'resendRange') {
+      const r = await push.resendRange(uid, deps, { from: body.from, to: body.to });
+      log.info('ogf resend range', { from: String(body.from || ''), to: String(body.to || ''), released: r.released || 0 });
+      return reply(event, 200, r);
+    }
     if (action === 'retryHeld') return reply(event, 200, await push.retryHeld(uid, deps));
     if (action === 'sendNow') {
       const r = await push.runPush(uid, { deps, trigger: 'manual' });
