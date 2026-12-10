@@ -3,12 +3,12 @@
  * cleans the same settings again before it uses them, so these checks are for the person typing, not for safety.
  */
 export const PAYMENT_ROWS = [
-	["Cash", "Cash"],
-	["Card", "Credit Card"],
-	["Bank Transfer", "Bank Transfer"],
-	["Online Payment", "Online"],
-	["Gift Card", "Voucher"],
-	["3rd Party", "3rd Party"],
+	["Cash", "CASH"],
+	["Card", "CARD"],
+	["Bank Transfer", "CARD"],
+	["Online Payment", "CARD"],
+	["Gift Card", "CARD"],
+	["3rd Party", "CARD"],
 ];
 
 export const INTERVALS = [15, 30, 60, 120, 240, 720];
@@ -21,14 +21,13 @@ export const blankForm = () => ({
 	propertyCode: "",
 	tokenPath: "/connect/token",
 	importPath: "/api/possale/importpossaleswithitems",
-	intervalMinutes: 60,
+	intervalMinutes: 15,
 	sendFrom: "",
 	sendTo: "",
 	salesCurrency: "LKR",
 	itemAmountBasis: "before-tax",
 	itemAmountsAfterDiscount: false,
 	noOfItems: "quantity",
-	discountField: "both",
 	refundType: "Refund",
 	paymentMap: {},
 	registers: [],

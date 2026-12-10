@@ -3,14 +3,15 @@ import { blankForm, formFrom, formProblems, newRegister, registerProblem, PAYMEN
 import { settingsGroups } from "../views/settings/SettingsHome";
 
 describe("Sales push settings (OGF only)", () => {
-	it("starts switched off on the test server, hourly, with the spec's defaults", () => {
-		expect(blankForm()).toMatchObject({ enabled: false, environment: "test", intervalMinutes: 60, tokenPath: "/connect/token", importPath: "/api/possale/importpossaleswithitems", salesCurrency: "LKR", itemAmountBasis: "before-tax", discountField: "both", registers: [] });
+	it("starts switched off on the test server, every 15 minutes, with OGF's defaults", () => {
+		expect(blankForm()).toMatchObject({ enabled: false, environment: "test", intervalMinutes: 15, tokenPath: "/connect/token", importPath: "/api/possale/importpossaleswithitems", salesCurrency: "LKR", itemAmountBasis: "before-tax", registers: [] });
 		expect(INTERVALS).toContain(60);
+		expect(PAYMENT_ROWS.map((r) => r[1])).toEqual(["CASH", "CARD", "CARD", "CARD", "CARD", "CARD"]);
 		expect(PAYMENT_ROWS.map((r) => r[0])).toEqual(["Cash", "Card", "Bank Transfer", "Online Payment", "Gift Card", "3rd Party"]);
 	});
 	it("fills in whatever a saved setting is missing and keeps what it has", () => {
 		const f = formFrom({ enabled: true, propertyCode: "OGF1", registers: [{ id: "r1", posInterfaceCode: "CCB1-PS-23-00000039" }], paymentMap: { Card: "Visa" } });
-		expect(f).toMatchObject({ enabled: true, propertyCode: "OGF1", environment: "test", intervalMinutes: 60 });
+		expect(f).toMatchObject({ enabled: true, propertyCode: "OGF1", environment: "test", intervalMinutes: 15 });
 		expect(f.registers[0]).toEqual({ id: "r1", name: "", locationId: "", deviceId: "", posInterfaceCode: "CCB1-PS-23-00000039", clientId: "" });
 		expect(f.paymentMap).toEqual({ Card: "Visa" });
 		expect(formFrom(undefined)).toEqual(blankForm());

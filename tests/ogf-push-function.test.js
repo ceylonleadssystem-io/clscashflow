@@ -1,3 +1,5 @@
+
+const RECENT = new Date(Date.now() - 2 * 86400000).toISOString(); // a sale from two days ago: inside OGF's 30 days on any test day
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
@@ -42,7 +44,7 @@ const seed = (type) => {
   docs.clear(); seen.records = 0;
   docs.set('users/owner-1', { email: 'o@x.lk' });
   docs.set('users/owner-1/pos/main', { payload: { settings: { businessType: type, ogfPush: { enabled: true, environment: 'test', testBaseUrl: base, propertyCode: 'OGF1', registers: [{ id: 'r1', name: 'Till', posInterfaceCode: 'CCB1-PS-23-00000039', clientId: 'cid' }] } },
-    sales: [{ id: 's1', receipt: 'ORD-1', createdAt: '2026-11-05T05:00:00Z', date: '2026-11-05', payment: 'Cash', total: 100, locationId: 'l', lines: [{ name: 'Tea', price: 100, qty: 1 }] }] } });
+    sales: [{ id: 's1', receipt: 'ORD-1', createdAt: RECENT, date: RECENT.slice(0, 10), payment: 'Cash', total: 100, locationId: 'l', lines: [{ name: 'Tea', price: 100, qty: 1 }] }] } });
 };
 
 test('a signed-in Restaurant (OGF) business can save its secret, see the status and send; the secret is never returned', async () => {
