@@ -272,3 +272,17 @@ test('a sale older than 30 days is not sent (OGF refuses it) and is listed for a
   const c = push.collect({ sales: [sale(1, { createdAt: '2026-09-01T05:00:00.000Z', date: '2026-09-01' })] }, push.cleanConfig(config()), { sent: {}, held: {}, failed: {} }, Date.parse('2026-11-07T10:00:00Z'));
   assert.match(c.problems[0].message, /Older than 30 days/);
 });
+
+test('re-sync a date range: the sales of those days are sent again; the range must lie inside OGF\'s 30 days', async () => {
+  await setup([sale(1), sale(2, { createdAt: '2026-11-06T05:00:00.000Z', date: '2026-11-06' })]);
+  await run();
+  assert.equal(sentReceipts().length, 2);
+  mall.batches = [];
+  const r = await push.resendRange(UID, deps(), { from: '2026-11-07', to: '2026-11-07' });
+  assert.deepEqual(r, { ok: true, released: 1 });
+  await run();
+  assert.deepEqual(sentReceipts(), ['ORD-0001:Sales']); // only the chosen day, not 6 November
+  assert.equal((await push.resendRange(UID, deps(), { from: '2026-09-01', to: '2026-09-02' })).ok, false);
+  assert.equal((await push.resendRange(UID, deps(), { from: '2026-11-07', to: '2026-11-08' })).ok, false); // tomorrow
+  assert.equal((await push.resendRange(UID, deps(), { from: '2026-11-07', to: '2026-11-06' })).ok, false);
+});
