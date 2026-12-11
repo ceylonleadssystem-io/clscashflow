@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/KDS/KdsApp.jsx": {
-    "mtime": 1795712248.7780178,
-    "seen": 1796019316.490726,
-    "ast_hash": "766f0c90054fbe6288891de672951be4",
+    "mtime": 1796929634.8107655,
+    "seen": 1796929861.71243,
+    "ast_hash": "5b0f25bafef26969bc9aec303dda677b",
     "semantic_hash": ""
   },
   "pos-react/src/KDS/KdsPairing.jsx": {
@@ -510,9 +510,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/checkout/CartLines.jsx": {
-    "mtime": 1794860574.1800106,
-    "seen": 1794865144.768631,
-    "ast_hash": "8d3c66d78f8a8b6e298f77922c22c138",
+    "mtime": 1796929660.592682,
+    "seen": 1796929861.7124631,
+    "ast_hash": "f461ca404e71edf0ebd4833c92750ce7",
     "semantic_hash": ""
   },
   "pos-react/src/components/checkout/CategoryRail.jsx": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/NavIcon.jsx": {
-    "mtime": 1795712248.7925708,
-    "seen": 1796019316.490767,
-    "ast_hash": "62f698a94400623fc57aa3552bc7b533",
+    "mtime": 1796826323.5716527,
+    "seen": 1796927346.5201972,
+    "ast_hash": "78ac4b5bbce94d3d3638e38f45e664cc",
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/Shell.jsx": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/Sidebar.jsx": {
-    "mtime": 1794860574.1813898,
-    "seen": 1794865144.768641,
-    "ast_hash": "dc8fd687b748d84ac1861ef9a3c15653",
+    "mtime": 1796975651.7353816,
+    "seen": 1796975695.1241002,
+    "ast_hash": "9c1721adc14185b2427ef68eb3293c1c",
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/SyncIndicator.jsx": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/config/features.js": {
-    "mtime": 1796823223.7717977,
-    "seen": 1796823394.850184,
-    "ast_hash": "2c39b0622326dcf991700a1dc036ae72",
+    "mtime": 1796929651.4415677,
+    "seen": 1796929861.712495,
+    "ast_hash": "1b3ee5a4fa616cf1d5f4192a844124bd",
     "semantic_hash": ""
   },
   "pos-react/src/config/plans.js": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/domain/cart.js": {
-    "mtime": 1795712248.8060136,
-    "seen": 1796019316.490813,
-    "ast_hash": "11c162e4515a037672c815612dcbe684",
+    "mtime": 1796929621.032226,
+    "seen": 1796929861.712516,
+    "ast_hash": "d7aa215ecb407b0c4261129df8eed5c4",
     "semantic_hash": ""
   },
   "pos-react/src/domain/catalog.js": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/auth.service.js": {
-    "mtime": 1794860574.193612,
-    "seen": 1794865144.7687302,
-    "ast_hash": "39c1b6ae33d70c3373dc553aff1d6b79",
+    "mtime": 1796826719.5972495,
+    "seen": 1796927346.520312,
+    "ast_hash": "02dc2d28afc72c8b34ac153c2d698b8c",
     "semantic_hash": ""
   },
   "pos-react/src/services/billing.js": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/printing/documents.js": {
-    "mtime": 1796544751.9420967,
-    "seen": 1796544916.492533,
-    "ast_hash": "0061760f1939f09a1042b13746980406",
+    "mtime": 1796929634.8092663,
+    "seen": 1796929861.7126029,
+    "ast_hash": "d074fb48b352c857194e3c5d7ae25dd9",
     "semantic_hash": ""
   },
   "pos-react/src/services/printing/imageTools.js": {
@@ -1164,9 +1164,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/printing/orderEmail.js": {
-    "mtime": 1794860574.1968014,
-    "seen": 1794865144.768749,
-    "ast_hash": "1a9082968ee0f0bfd0928a5d0dba5a4e",
+    "mtime": 1796929634.8098783,
+    "seen": 1796929861.712608,
+    "ast_hash": "ab0596c4c144f9798bd17d2481d9adcc",
     "semantic_hash": ""
   },
   "pos-react/src/services/printing/printDocument.js": {
@@ -1266,15 +1266,15 @@
     "semantic_hash": ""
   },
   "pos-react/src/store/PosProvider.jsx": {
-    "mtime": 1796230055.0977178,
-    "seen": 1796480511.643439,
-    "ast_hash": "dd86132c8bd848f99848fa5f9809c609",
+    "mtime": 1796826719.5971696,
+    "seen": 1796927346.52035,
+    "ast_hash": "f361a5dff555b221bd0dbdfc08a64917",
     "semantic_hash": ""
   },
   "pos-react/src/store/SessionProvider.jsx": {
-    "mtime": 1794860574.1990416,
-    "seen": 1794865144.7687612,
-    "ast_hash": "1e2fad956c58320073049204e3f10029",
+    "mtime": 1796826719.5963335,
+    "seen": 1796927346.52035,
+    "ast_hash": "931306992fef78cb0e70ceb3a38fa040",
     "semantic_hash": ""
   },
   "pos-react/src/store/UiProvider.jsx": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/store/locationStore.js": {
-    "mtime": 1791175508.7914786,
-    "seen": 1791902041.2855701,
-    "ast_hash": "60143268a0f1d40ce4c356f70d9e482e",
+    "mtime": 1796826719.5970938,
+    "seen": 1796927346.520351,
+    "ast_hash": "69abfb853b2272f12ec755d73c8725f5",
     "semantic_hash": ""
   },
   "pos-react/src/tests/admin.test.js": {
@@ -1548,9 +1548,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/views/Orders.jsx": {
-    "mtime": 1796544751.9434652,
-    "seen": 1796544916.492629,
-    "ast_hash": "49e220e1556cba80cc19d338c68dcf8c",
+    "mtime": 1796929634.8103669,
+    "seen": 1796929861.7127008,
+    "ast_hash": "9745d005a407f5dde4f8eab6cb940f85",
     "semantic_hash": ""
   },
   "pos-react/src/views/Products.jsx": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/domain/reportBuilders.js": {
-    "mtime": 1796824924.2204485,
-    "seen": 1796824989.8723478,
-    "ast_hash": "d1c8e7a5fc1a67e97ba330038cb6d923",
+    "mtime": 1796929670.8899534,
+    "seen": 1796929861.7125351,
+    "ast_hash": "566e7bf2396bb87a1c75848f5a85f580",
     "semantic_hash": ""
   },
   "pos-react/src/domain/reportFormat.js": {
@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/domain/reportsCatalog.js": {
-    "mtime": 1796824924.220274,
-    "seen": 1796824989.872349,
-    "ast_hash": "2f1f7caee375eedf1e3b8c98efe9ff8a",
+    "mtime": 1796929670.8895442,
+    "seen": 1796929861.712537,
+    "ast_hash": "8f4996c39337586ca6daf5089d0107e3",
     "semantic_hash": ""
   },
   "pos-react/src/hooks/useReportContext.js": {
@@ -2952,9 +2952,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/domain/menuAdmin.js": {
-    "mtime": 1796702724.2379482,
-    "seen": 1796702746.4700642,
-    "ast_hash": "073e9e2ed221a41d765d036a080a87e5",
+    "mtime": 1796929624.2841067,
+    "seen": 1796929861.712527,
+    "ast_hash": "0e9ea1b07401f43bfcd59aaed30c5624",
     "semantic_hash": ""
   },
   "pos-react/src/hooks/useMenuInEffect.js": {
@@ -3252,27 +3252,27 @@
     "semantic_hash": ""
   },
   "netlify/functions/ogf-push.js": {
-    "mtime": 1794860574.1696577,
-    "seen": 1794865144.768563,
-    "ast_hash": "81c65c90c6ad61c989602c9fab932165",
+    "mtime": 1796927490.5479827,
+    "seen": 1796927536.5461109,
+    "ast_hash": "ac4c027b25409a98f4eaa1d425498223",
     "semantic_hash": ""
   },
   "netlify/lib/ogf-push.js": {
-    "mtime": 1796821066.6278086,
-    "seen": 1796821531.262541,
-    "ast_hash": "4c75fca3564c070c795b3b8b503f3f0d",
+    "mtime": 1796927490.547338,
+    "seen": 1796927536.546147,
+    "ast_hash": "bc9dab3979a1913d32ca6233903cf7bd",
     "semantic_hash": ""
   },
   "netlify/lib/ogf-sales.js": {
-    "mtime": 1794860574.1726973,
-    "seen": 1794865144.76859,
-    "ast_hash": "5ededcbd378c8459f06ee21744f216d7",
+    "mtime": 1796927270.0518038,
+    "seen": 1796927346.520148,
+    "ast_hash": "39cf9f37abf2a07ad6a034b838c8f0f1",
     "semantic_hash": ""
   },
   "pos-react/src/domain/ogfPush.js": {
-    "mtime": 1796819584.080461,
-    "seen": 1796821531.262918,
-    "ast_hash": "dab4ff845556004f70c87aef40c295f2",
+    "mtime": 1796927270.0524201,
+    "seen": 1796927346.520256,
+    "ast_hash": "50afc38f9e427f3ced7ae776f867d6c2",
     "semantic_hash": ""
   },
   "pos-react/src/services/ogfPush.js": {
@@ -3282,9 +3282,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/tests/ogfPush.test.js": {
-    "mtime": 1796819584.1564996,
-    "seen": 1796821531.2632902,
-    "ast_hash": "83ede328bd12be4bfe9fdce13621aaf5",
+    "mtime": 1796927315.8945565,
+    "seen": 1796927346.5203881,
+    "ast_hash": "0208b3d3afc2a7e650fd19a20d803bcb",
     "semantic_hash": ""
   },
   "pos-react/src/tests/usbErrors.test.js": {
@@ -3294,27 +3294,27 @@
     "semantic_hash": ""
   },
   "pos-react/src/views/settings/SalesPushPage.jsx": {
-    "mtime": 1796821389.872765,
-    "seen": 1796821531.263443,
-    "ast_hash": "139569799cc97b3348cdc93684626212",
+    "mtime": 1796927499.7204661,
+    "seen": 1796927536.546449,
+    "ast_hash": "7794ad429f2f5e1fba258f2bfad127f2",
     "semantic_hash": ""
   },
   "tests/ogf-push-function.test.js": {
-    "mtime": 1794860574.2135913,
-    "seen": 1794865144.768862,
-    "ast_hash": "8aebadf4fd336fd9c9fc0c0944c6a2ca",
+    "mtime": 1796927294.2195184,
+    "seen": 1796927346.520482,
+    "ast_hash": "8a8603dcc631a34e6e1a13e377a5b844",
     "semantic_hash": ""
   },
   "tests/ogf-push.test.js": {
-    "mtime": 1796821066.632588,
-    "seen": 1796821531.263533,
-    "ast_hash": "ec34ac5128b79ef10d4b513ecaf9f693",
+    "mtime": 1796927504.689764,
+    "seen": 1796927536.5464818,
+    "ast_hash": "af5f3a9f577186da0ff3d5714f253d4c",
     "semantic_hash": ""
   },
   "tests/ogf-sales.test.js": {
-    "mtime": 1794860574.2138855,
-    "seen": 1794865144.768863,
-    "ast_hash": "62a098c1caea3616e5f2cfc2a623ee61",
+    "mtime": 1796927294.219661,
+    "seen": 1796927346.5204842,
+    "ast_hash": "43b3d39d4300a7b252bf962b6e7cfea7",
     "semantic_hash": ""
   },
   "tests/pos-address.test.js": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "docs/ogf-sales-push.md": {
-    "mtime": 1796821076.9887326,
-    "seen": 1796821531.263635,
-    "ast_hash": "13a0278f3e1dc47bf8deb0f2d96a754e",
+    "mtime": 1796927526.620494,
+    "seen": 1796927536.546515,
+    "ast_hash": "c1ae624a0c70649999be0a4b7c6e9fb3",
     "semantic_hash": ""
   },
   "pos-react/src/tests/assignGroup.test.js": {
@@ -3486,20 +3486,20 @@
     "semantic_hash": ""
   },
   "docs/ogf-postman/build.py": {
-    "mtime": 1796820792.864006,
-    "seen": 1796821531.2623968,
-    "ast_hash": "06a7876edabb0bdabe067218593fc142",
+    "mtime": 1796927336.1152024,
+    "seen": 1796927346.520097,
+    "ast_hash": "bb40e564cf9cb5b183aad12e9edd4c06",
     "semantic_hash": ""
   },
   "docs/ogf-postman/ogf-pos02-uat.postman_collection.json": {
-    "mtime": 1796820792.8895535,
-    "seen": 1796821531.2624,
-    "ast_hash": "40168f2621bc108169c986d0c563206f",
+    "mtime": 1796927336.1374557,
+    "seen": 1796927346.520098,
+    "ast_hash": "c7a6a47a0de9dff600f8d76551414d42",
     "semantic_hash": ""
   },
   "docs/ogf-postman/ogf-uat.postman_environment.json": {
-    "mtime": 1796820792.8897157,
-    "seen": 1796821531.262403,
+    "mtime": 1796927336.1377962,
+    "seen": 1796927346.5200992,
     "ast_hash": "3cec92d54f37ceb9a8e609524f27924d",
     "semantic_hash": ""
   },
@@ -4356,9 +4356,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/tests/salesPushGate.test.js": {
-    "mtime": 1796821463.7903442,
-    "seen": 1796821531.263318,
-    "ast_hash": "f3b2cacd0be6fbb88047f3896f126441",
+    "mtime": 1796927512.4151645,
+    "seen": 1796927536.546402,
+    "ast_hash": "420cf355e681d0ace53fa9d6d5c727c6",
     "semantic_hash": ""
   },
   "pos-react/src/db/tables/purchasing.js": {
@@ -4449,6 +4449,18 @@
     "mtime": 1796825553.33664,
     "seen": 1796825798.1818,
     "ast_hash": "908e116d26b965e5d1c5f496267608b4",
+    "semantic_hash": ""
+  },
+  "pos-react/src/modals/CustomAddonModal.jsx": {
+    "mtime": 1796929651.4454212,
+    "seen": 1796929861.712564,
+    "ast_hash": "7762d01aa7e1e2b68b66be5d05ddf9c5",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/customAddons.test.js": {
+    "mtime": 1796929691.4964745,
+    "seen": 1796929861.712641,
+    "ast_hash": "baf198df58be61a682cf7a5abd11c6cb",
     "semantic_hash": ""
   }
 }

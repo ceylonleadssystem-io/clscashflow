@@ -66,6 +66,7 @@ export const FEATURES = [
 	// -------------------------------------------------------------- checkout
 	f("checkout.customerLookup", "checkout", "Customer lookup", "Find a customer by mobile number or add one during checkout.", { requires: ["view.customers"] }),
 	f("checkout.discounts", "checkout", "Order discounts", "Percentage / fixed discounts on the current order."),
+	f("checkout.customAddons", "checkout", "Custom add-ons", "A \"+ Custom add-on\" button on each cart line: staff type an add-on name and price that are added to that item, shown on kitchen tickets and receipts and reported apart from modifiers. Separate from modifier groups. OFF by default.", { default: false }),
 	f("checkout.serviceCharge", "checkout", "Service charge", "Optional percentage added to bills (Restaurant, Café, Salon, Services).", {}),
 	f("checkout.cashTender", "checkout", "Cash received & change", "Cash tender panel with exact-cash button and change calculation."),
 	f("checkout.splitBill", "checkout", "Split bill", "Split a bill equally or by custom amounts across payment methods."),

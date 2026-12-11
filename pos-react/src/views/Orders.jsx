@@ -3,7 +3,7 @@
  */
 import { useMemo, useState } from "react";
 import { money } from "../domain/format";
-import { modifierLabel } from "../domain/menuAdmin";
+import { modifierLabel, shownModifiers } from "../domain/menuAdmin";
 import { orderTotal } from "../domain/orders";
 import { orderProgress, readyToCollect } from "../domain/kitchenReady";
 import { customerName, userName } from "../domain/names";
@@ -110,7 +110,7 @@ export function Orders() {
 												.map((l, i) => (
 													<li key={l.key || i}>
 														{l.qty} × {l.name}
-														{(l.modifiers || []).length > 0 && <small>{l.modifiers.map((m) => modifierLabel(m)).join(", ")}</small>}
+														{shownModifiers(l).length > 0 && <small>{shownModifiers(l).map((m) => modifierLabel(m)).join(", ")}</small>}
 													</li>
 												))}
 										</ul>

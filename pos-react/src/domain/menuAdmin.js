@@ -12,6 +12,7 @@
  * Categories are referred to by name, as everywhere else in this POS.
  */
 import { categoryKey } from "./catalog";
+import { money } from "./format";
 import { catalogDraftChanges } from "./catalogDraft";
 
 export const PAGES = {
@@ -262,3 +263,12 @@ export function limitProblem(group, count, limit) {
 
 /** How a chosen modifier reads on tickets and receipts: "Size: Large", or just "No onion" for a global one. */
 export const modifierLabel = (m) => (m.groupName ? m.groupName + ": " + m.optionName : m.optionName);
+
+/**
+ * What to print under a line on tickets, receipts and screens: its modifiers, then its custom add-ons as "Add-on: name (+price)".
+ * Add-ons are kept apart from modifiers on the line (and in reports); this only shows them the same way.
+ */
+export const shownModifiers = (line) => [
+	...(line.modifiers || []),
+	...(line.addons || []).map((a) => ({ groupName: "Add-on", optionName: a.name + " (+" + money(a.price) + ")", addon: true })),
+];
