@@ -116,7 +116,7 @@ export function KdsApp() {
 					<div className={"kds-item" + (readySet.has(index) ? " ready" : "")} key={index}>
 						<div className="kds-item-text">
 							{l.qty} × {l.name}
-							{(l.modifiers || []).map((m, j) => (
+							{[...(l.modifiers || []), ...(l.addons || []).map((a) => ({ groupName: "Add-on", optionName: `${a.name} (+${Number(a.price || 0).toFixed(2)})` }))].map((m, j) => (
 								<span key={j}>
 									• {m.groupName ? m.groupName + ": " : ""}{m.optionName}
 								</span>

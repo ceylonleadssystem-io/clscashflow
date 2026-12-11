@@ -39,6 +39,35 @@ export function missingRequiredGroup(groups, selected) {
 
 export const selectionExtra = (selections) => selections.reduce((sum, s) => sum + (+s.price || 0), 0);
 
+/** What a line's custom add-ons ([{ name, price }], typed in at checkout) add to its unit price. */
+export const addonsExtra = (addons) => (addons || []).reduce((sum, a) => sum + (+a.price || 0), 0);
+
+/** Why a custom add-on cannot be saved ("" when it can). */
+export function addonError(addon) {
+	if (!String(addon.name || "").trim()) return "Enter the add-on name.";
+	if (!(Number(addon.price) >= 0)) return "Enter a price of 0 or more.";
+	return "";
+}
+
+/**
+ * Replaces a line's custom add-ons and reprices it (base price + modifiers + add-ons). A line with add-ons gets its own key,
+ * so the next tap on the same product starts a plain line instead of adding to this one; with none left it merges back.
+ */
+export function setLineAddons(cart, key, addons) {
+	const line = cart.find((x) => x.key === key);
+	if (!line) return cart;
+	const clean = addons.map((a) => ({ name: String(a.name).trim().slice(0, 60), price: Math.round((+a.price || 0) * 100) / 100 }));
+	const plainKey = line.productId + "|" + modifierSignature(line.modifiers || []);
+	const base = (+line.basePrice || 0) + selectionExtra(line.modifiers || []);
+	if (!clean.length) {
+		const plain = cart.find((x) => x !== line && x.key === plainKey);
+		if (plain) return cart.filter((x) => x !== line).map((x) => (x === plain ? { ...x, qty: x.qty + line.qty } : x));
+		return cart.map((x) => (x === line ? { ...x, key: plainKey, price: base, addons: [] } : x));
+	}
+	const ownKey = line.addons?.length ? line.key : plainKey + "#addon-" + Date.now().toString(36);
+	return cart.map((x) => (x === line ? { ...x, key: ownKey, price: base + addonsExtra(clean), addons: clean } : x));
+}
+
 /**
  * Adds (or edits) a configured line. Returns a new cart array.
  * `lineKey` set => editing an existing line's modifiers (merging duplicates).
@@ -65,9 +94,9 @@ export function addConfiguredLine(cart, product, selections, lineKey = "") {
 	}
 	const line = cart.find((x) => x.key === lineKey);
 	if (!line) return cart;
-	const duplicate = cart.find(
-		(x) => x !== line && x.productId === product.id && modifierSignature(x.modifiers || []) === signature,
-	);
+	const addons = line.addons || [];
+	const duplicate =
+		!addons.length && cart.find((x) => x !== line && !(x.addons || []).length && x.productId === product.id && modifierSignature(x.modifiers || []) === signature);
 	if (duplicate)
 		return cart
 			.filter((x) => x !== line)
@@ -76,8 +105,8 @@ export function addConfiguredLine(cart, product, selections, lineKey = "") {
 		x === line
 			? {
 					...x,
-					key: product.id + "|" + signature,
-					price: +product.price + extra,
+					key: addons.length ? line.key : product.id + "|" + signature,
+					price: +product.price + extra + addonsExtra(addons),
 					basePrice: +product.price,
 					modifiers: selections,
 				}

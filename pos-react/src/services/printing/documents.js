@@ -4,7 +4,7 @@
  */
 import { DEFAULT_BUSINESS_NAME, DEFAULT_RECEIPT_FOOTER } from "../../config/constants";
 import { esc, money } from "../../domain/format";
-import { modifierLabel, receiptName } from "../../domain/menuAdmin";
+import { modifierLabel, receiptName, shownModifiers } from "../../domain/menuAdmin";
 import { discountLabel } from "../../domain/discounts";
 import { receiptDate } from "../../domain/sales";
 
@@ -43,7 +43,7 @@ function kotBody(order, { settings = {}, customerName = "Walk-in Customer", stat
 	const lines = prepLines(order)
 		.map(
 			(l) =>
-				`<div class="item"><b>${l.qty} × ${esc(l.name)}</b>${(l.modifiers || [])
+				`<div class="item"><b>${l.qty} × ${esc(l.name)}</b>${shownModifiers(l)
 					.map((m) => `<span>• ${esc(modifierLabel(m))}</span>`)
 					.join("")}</div>`,
 		)
@@ -83,7 +83,7 @@ export function kotEscPos(ticket) {
 	const lines = prepLines(ticket);
 	for (const l of lines) {
 		out.push(27, 69, 1, ...big(true), ...text(`${l.qty} x ${l.name}`.slice(0, 24)), 10, ...big(false), 27, 69, 0);
-		for (const m of l.modifiers || []) out.push(...text(`   - ${modifierLabel(m)}`.slice(0, 48)), 10);
+		for (const m of shownModifiers(l)) out.push(...text(`   - ${modifierLabel(m)}`.slice(0, 48)), 10);
 	}
 	if (!lines.length) out.push(...text("No preparation items"), 10);
 	out.push(...text("-".repeat(48)), 10, 10, 10, 10, 29, 86, 66, 0); // feed + partial cut
@@ -95,7 +95,7 @@ export function receiptMessage(sale, { settings = {}, customer = null } = {}) {
 	const lines = (sale.lines || [])
 		.map(
 			(l) =>
-				`${l.qty} x ${receiptName(settings, l)}${(l.modifiers || []).length ? " (" + l.modifiers.map((m) => m.optionName).join(", ") + ")" : ""} — ${money(l.price * l.qty)}`,
+				`${l.qty} x ${receiptName(settings, l)}${shownModifiers(l).length ? " (" + shownModifiers(l).map((m) => m.optionName).join(", ") + ")" : ""} — ${money(l.price * l.qty)}`,
 		)
 		.join("\n");
 	const address = settings.address ? "\n" + settings.address : "";
@@ -174,7 +174,7 @@ export function receiptLayout(sale, { settings = {}, location = null } = {}) {
 		main.push(left(padRight(first, 30) + padLeft(money(line.price * line.qty).replace("LKR ", ""), 16)));
 		rest.forEach((r) => main.push(left("  " + r)));
 		if (line.description) wrapLine(line.description, width - 2).forEach((r) => main.push(left("  " + r)));
-		(line.modifiers || []).forEach((m) => main.push(left("  " + modifierLabel(m))));
+		shownModifiers(line).forEach((m) => main.push(left("  " + modifierLabel(m))));
 	});
 	main.push(left(rule));
 	const amountRow = (label, value) => main.push(left(padRight(label, 26) + padLeft(money(value), 20)));

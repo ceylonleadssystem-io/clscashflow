@@ -305,6 +305,19 @@ const MENU = {
 		const rows = [...map.values()].sort((a, b) => b.qty - a.qty);
 		return { cols: [C.text("name", "Modifier"), C.text("group", "Group"), C.text("parent", "Parent Item"), C.num("qty", "Quantity (#)"), C.money("sales", "Modifier Sales")], rows, totals: totalsRow(rows, ["qty", "sales"]), chart: { label: "name", value: "qty" } };
 	},
+	// custom add-ons typed in at checkout (checkout.customAddons): their own revenue, apart from the item's base price and its modifiers
+	"custom-addon-sales"(ctx) {
+		const map = new Map();
+		for (const x of itemLines(ctx)) for (const a of x.line.addons || []) {
+			const key = String(a.name || "").toLowerCase() + "\u0000" + (x.line.name || "");
+			const g = map.get(key) || { name: a.name || "Add-on", parent: x.line.name || "Item", qty: 0, sales: 0 };
+			g.qty += x.qty;
+			g.sales += (+a.price || 0) * x.qty;
+			map.set(key, g);
+		}
+		const rows = [...map.values()].sort((a, b) => b.sales - a.sales || b.qty - a.qty);
+		return { cols: [C.text("name", "Add-on"), C.text("parent", "Parent Item"), C.num("qty", "Quantity (#)"), C.money("sales", "Add-on Sales")], rows, totals: totalsRow(rows, ["qty", "sales"]), chart: { label: "name", value: "sales" }, note: "Custom add-ons typed in at checkout. Their prices are included in item sales and kept apart from modifier sales." };
+	},
 };
 
 // ------------------------------------------------------------------ payroll --

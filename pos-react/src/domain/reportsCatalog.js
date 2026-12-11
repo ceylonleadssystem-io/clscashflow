@@ -29,12 +29,13 @@ export const REPORT_GROUPS = [
 		key: "menu",
 		title: "Menu",
 		icon: "□",
-		blurb: "Sales by category, product mix, best sellers and modifiers.",
+		blurb: "Sales by category, product mix, best sellers, modifiers and custom add-ons.",
 		subs: [
 			{ key: "sales-category", title: "Sales Category" },
 			{ key: "product-category", title: "Product Category" },
 			{ key: "product-mix", title: "Product Mix (Items)" },
 			{ key: "modifier-sales", title: "Modifier Sales" },
+			{ key: "custom-addon-sales", title: "Custom Add-on Sales" },
 		],
 	},
 	{

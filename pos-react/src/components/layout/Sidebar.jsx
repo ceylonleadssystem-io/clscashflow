@@ -11,9 +11,10 @@ import { useSession } from "../../store/SessionProvider";
 import { useData } from "../../store/DataProvider";
 import { useFeature } from "../../store/FeatureProvider";
 import { ReportNav } from "./ReportNav";
+import { devicesOf } from "../../domain/devices";
 
 export function Sidebar() {
-	const { view, go, canView, currentUser, staffLogout, reportNav } = usePos();
+	const { view, go, canView, currentUser, staffLogout, reportNav, deviceId } = usePos();
 	const { signOut } = useSession();
 	const { settings } = useData();
 	const logo = settings.logo;
@@ -81,6 +82,11 @@ export function Sidebar() {
 				<strong id="side-business">{settings.business || "My Business"}</strong>
 				<br />
 				Standalone POS System
+				<br />
+				{/* this device's name from Settings > Device Manager, so staff know which POS they are setting printers for */}
+				<span id="side-device" title="This device's name in Settings, Device Manager">
+					This POS: <b>{devicesOf(settings).find((d) => d.id === deviceId)?.name || "Not registered yet"}</b>
+				</span>
 				<br />
 				<button className="btn out" style={{ marginTop: 10, width: "100%" }} onClick={staffLogout}>
 					Lock POS
