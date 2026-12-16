@@ -73,7 +73,7 @@ export const receiptPrinterId = (deviceId) => "rcpt-" + deviceId;
 /** A receipt letter as stored: one or two capital letters, or "" for the plain ORD numbers. */
 const SERIES = /^[A-Z]{1,2}$/;
 export const cleanSeries = (v) => String(v ?? "").trim().toUpperCase();
-const device = (d) => ({ id: String(d.id), name: text(d.name), kind: d.kind === "orderpad" ? "orderpad" : "register", locationId: String(d.locationId || ""), series: SERIES.test(cleanSeries(d.series)) ? cleanSeries(d.series) : "" });
+const device = (d) => ({ id: String(d.id), name: text(d.name), kind: d.kind === "orderpad" ? "orderpad" : "register", locationId: String(d.locationId || ""), series: SERIES.test(cleanSeries(d.series)) ? cleanSeries(d.series) : "", profile: d.profile && typeof d.profile === "object" ? d.profile : null, lastSeen: Number(d.lastSeen) || 0 });
 
 /** The devices of a location (all of them for "all" / no location). A device saved without a location shows everywhere. */
 export function devicesOf(settings = {}, locationId = "") {

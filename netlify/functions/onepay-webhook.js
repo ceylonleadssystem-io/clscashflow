@@ -25,9 +25,13 @@ exports.handler = async function handler(event) {
     const uid = lib.clean((ev.data.object.metadata || {}).uid || (sub && sub.metadata && sub.metadata.uid), 240);
     const profileDoc = uid ? await lib.getDocument('users', uid) : null;
     const profile = profileDoc && profileDoc.data || {};
-    const plan = onepay.planEvent(ev, sub, profile, new Date().toISOString());
+    const invoiceId = lib.clean((ev.data.object.metadata || {}).invoice, 80);
+    const invoiceDoc = uid && invoiceId && ev.type.indexOf('authorization.') === 0 ? await lib.getDocument('users/' + uid + '/posInvoices', invoiceId) : null;
+    const plan = onepay.planEvent(ev, sub, profile, new Date().toISOString(), invoiceDoc && invoiceDoc.data);
     if (!plan) return reply(200, { ok: true, ignored: true });
-    await lib.upsertDocument('users', plan.uid, Object.assign({ updatedAt: new Date().toISOString() }, plan.patch), true);
+    if (plan.capture) await onepay.api('POST', '/authorizations/' + encodeURIComponent(plan.capture) + '/capture');
+    if (Object.keys(plan.patch).length) await lib.upsertDocument('users', plan.uid, Object.assign({ updatedAt: new Date().toISOString() }, plan.patch), true);
+    if (plan.invoiceUpdate) await lib.upsertDocument('users/' + plan.uid + '/posInvoices', plan.invoiceUpdate.id, plan.invoiceUpdate.fields, true);
     if (plan.payment) {
       const p = plan.payment;
       await lib.upsertDocument('subscriptionPayments', p.id, Object.assign({ uid: plan.uid, email: profile.email || '', businessName: profile.posBusinessName || profile.bizName || '' }, p), true);

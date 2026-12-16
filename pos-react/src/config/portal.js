@@ -56,6 +56,33 @@ export const PORTAL_SECTIONS = [
 	{ key: "shop", view: "shop", title: "Shop", icon: "shop", blurb: "One stop to buy POS hardware: printers, scanners, drawers and screens.", needs: [] },
 ];
 
+/**
+ * The dashboard at dashboard.ceylonrylabs.io: the same portal, signed in with the business email and password only (no PIN), with its own sections.
+ * Reports and Menu are the portal's own pages; Market and Help Center are placeholders for now.
+ */
+export const DASHBOARD_SECTIONS = [
+	PORTAL_SECTIONS.find((s) => s.key === "reports"),
+	PORTAL_SECTIONS.find((s) => s.key === "menu"),
+	{ key: "billing", view: "settings", title: "Billing & Payments", icon: "billing", blurb: "View, download and pay your POS invoices.", needs: [] },
+	{
+		key: "account",
+		view: "settings",
+		title: "Manage Account",
+		icon: "users",
+		blurb: "Business details, users and locations.",
+		needs: ["settings"],
+		subs: [
+			{ view: "business", title: "Business info" },
+			{ view: "users", title: "Users" },
+		],
+	},
+	{ key: "market", view: "settings", title: "Market", icon: "shop", blurb: "Coming soon.", needs: [] },
+	{ key: "help", view: "settings", title: "Help Center", icon: "help", blurb: "Help articles, coming soon.", needs: [] },
+];
+
+/** True on dashboard.ceylonrylabs.io (any host that starts with dashboard.). */
+export const isDashboardHost = (loc = typeof location === "undefined" ? null : location) => !!loc && /^dashboard\./i.test(loc.hostname || "");
+
 /** True when the page was opened at /admin (and not the Ceylonry staff portal at admin.ceylonrylabs.io). */
 export const isPortalPath = (pathname = typeof location === "undefined" ? "" : location.pathname) => /^\/admin\/?$/.test(pathname);
 
@@ -63,8 +90,8 @@ export const isPortalPath = (pathname = typeof location === "undefined" ? "" : l
 export const isAutomobilePath = (loc = typeof location === "undefined" ? null : location) => !!loc && (/^automobile\./i.test(loc.hostname || "") || /^\/automobile\/?$/i.test(loc.pathname || ""));
 
 /** Sections this user may open. `canView` is the POS page check, `can` the permission check; a section with several permissions needs any one. */
-export function visiblePortalSections({ canView = () => true, can = () => true } = {}) {
-	return PORTAL_SECTIONS.filter((s) => !(s.hideWhen && can(s.hideWhen)) && (!s.permission || [].concat(s.permission).some((k) => can(k))) && s.needs.every((v) => canView(v)));
+export function visiblePortalSections({ canView = () => true, can = () => true } = {}, sections = PORTAL_SECTIONS) {
+	return sections.filter((s) => !(s.hideWhen && can(s.hideWhen)) && (!s.permission || [].concat(s.permission).some((k) => can(k))) && s.needs.every((v) => canView(v)));
 }
 
 /** The section a view id belongs to (the Menu Admin section owns every one of its pages). */

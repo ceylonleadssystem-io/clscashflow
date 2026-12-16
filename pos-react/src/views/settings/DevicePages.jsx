@@ -4,6 +4,7 @@
  * printers that each serve a station, and the label printer of this browser); (3) the barcode scanner of this browser. USB printers
  * and scanners are connected from the device itself, because access belongs to the browser it was granted in.
  */
+import { seenText } from "../../domain/deviceProfile";
 import { useMemo, useState } from "react";
 import { DetailDrawer, EmptyState, StatusBadge } from "../../components/settings/kit/entities";
 import { PRINTER_MODELS, printerModelId } from "../../printers";
@@ -191,14 +192,14 @@ export function Printers() {
 							{devices.map((x) => (
 								<button key={x.id} type="button" className={x.id === current.id ? "active" : ""} onClick={() => setPicked(x.id)} data-device={x.id}>
 									<strong>{x.name}</strong>
-									<span>{DEVICE_KINDS.find((k) => k.value === x.kind)?.label}{x.series ? " · Letter " + x.series : ""}{x.id === deviceId ? " · This device" : ""}</span>
+									<span>{DEVICE_KINDS.find((k) => k.value === x.kind)?.label}{x.series ? " · Letter " + x.series : ""}{x.id === deviceId ? " · This device" : " · Seen " + seenText(x.lastSeen)}</span>
 								</button>
 							))}
 						</nav>
 						<div className="sk-device-main">
 							<SectionCard
 								title={current.name}
-								description={mine ? "You are on this device, so you can connect and test its printers." : "To connect or test a printer, open the POS on " + current.name + "."}
+								description={(current.profile ? current.profile.label + " · " + current.profile.screen.replace("x", " × ") + ". " : "") + (mine ? "You are on this device, so you can connect and test its printers." : "To connect or test a printer, open the POS on " + current.name + ".")}
 							>
 								<div className="sk-list-line" style={{ padding: "8px 0" }}>
 									<button type="button" className="btn out" onClick={() => setRenaming({ id: current.id, name: current.name, kind: current.kind, series: current.series })}>
@@ -208,6 +209,19 @@ export function Printers() {
 										<button type="button" className="btn danger" onClick={() => svc.settings.deleteDevice(current.id)}>
 											Remove device
 										</button>
+									)}
+									{devices.length > 1 && (
+										<label className="sk-inline">
+											<span className="muted">Same unit as another entry?</span>
+											<select className="input" aria-label="Merge a duplicate entry with this device" value="" onChange={(e) => e.target.value && svc.settings.mergeDevices(e.target.value, current.id)}>
+												<option value="">Merge with…</option>
+												{devices.filter((x) => x.id !== current.id && x.id !== deviceId).map((x) => (
+													<option key={x.id} value={x.id}>
+														{x.name} · seen {seenText(x.lastSeen)}
+													</option>
+												))}
+											</select>
+										</label>
 									)}
 									{devices.length > 1 && (
 										<label className="sk-inline">

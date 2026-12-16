@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "netlify/lib/security.js": {
-    "mtime": 1795712248.7625318,
-    "seen": 1796019316.490718,
-    "ast_hash": "2ec865da171aeace50882736b75e4dc8",
+    "mtime": 1797433929.2539115,
+    "seen": 1797434093.972957,
+    "ast_hash": "dc0745eb303ddfc2be0bdbb414ae6913",
     "semantic_hash": ""
   },
   "package.json": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/App.jsx": {
-    "mtime": 1795712248.7778332,
-    "seen": 1796019316.490726,
-    "ast_hash": "ded98330a6a8d9c34715bf4f37fb781f",
+    "mtime": 1797433983.5532932,
+    "seen": 1797434093.972964,
+    "ast_hash": "b56d12a8c705a7ad977f28eda2c0edbf",
     "semantic_hash": ""
   },
   "pos-react/src/KDS/KdsApp.jsx": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/settings/panels.jsx": {
-    "mtime": 1794860574.182998,
-    "seen": 1794865144.768652,
-    "ast_hash": "6615b566c280824a9d8f0d9a1063b887",
+    "mtime": 1797433175.323951,
+    "seen": 1797433275.7643871,
+    "ast_hash": "3e10984f68e2b4f44f442ae85adcec2b",
     "semantic_hash": ""
   },
   "pos-react/src/components/ui/FieldError.jsx": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/config/env.js": {
-    "mtime": 1797429761.0964139,
-    "seen": 1797429870.114725,
-    "ast_hash": "6ed9c6b90d1a687f57b6bcebc805ad2e",
+    "mtime": 1797433972.0688488,
+    "seen": 1797434093.973026,
+    "ast_hash": "472fcbca94f42a0b545aba2e0d0025e7",
     "semantic_hash": ""
   },
   "pos-react/src/config/featurePresets.js": {
@@ -2676,9 +2676,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/PortalShell.jsx": {
-    "mtime": 1794860574.18106,
-    "seen": 1794865144.768639,
-    "ast_hash": "8b2a89ff3ff61aeda3e43b4b87c2171f",
+    "mtime": 1797433983.5524676,
+    "seen": 1797434093.973006,
+    "ast_hash": "39a5f60fab082d0d38c14357cd425804",
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/ReportNav.jsx": {
@@ -2688,9 +2688,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/config/portal.js": {
-    "mtime": 1794860574.1839795,
-    "seen": 1794865144.76866,
-    "ast_hash": "a0255520f0df066c69303eda8f0e1c0e",
+    "mtime": 1797433972.0694308,
+    "seen": 1797434093.9730291,
+    "ast_hash": "963c2c0627045a8b8f8ac664a92b0c89",
     "semantic_hash": ""
   },
   "pos-react/src/config/shop.js": {
@@ -2790,9 +2790,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/PortalIcon.jsx": {
-    "mtime": 1794860574.1809156,
-    "seen": 1794865144.768638,
-    "ast_hash": "f2398653c80b8a448069bfc4f0775fe6",
+    "mtime": 1797433972.06991,
+    "seen": 1797434093.973005,
+    "ast_hash": "cc8c4cf55401798a6c87ec65f2d80d21",
     "semantic_hash": ""
   },
   "pos-react/src/components/settings/kit/SettingsShell.jsx": {
@@ -4461,6 +4461,90 @@
     "mtime": 1796929691.4964745,
     "seen": 1796929861.712641,
     "ast_hash": "baf198df58be61a682cf7a5abd11c6cb",
+    "semantic_hash": ""
+  },
+  "netlify/functions/onepay-billing.js": {
+    "mtime": 1797430843.387567,
+    "seen": 1797430923.493907,
+    "ast_hash": "52e0ec6fc741319650f4e5b96c1b6ab4",
+    "semantic_hash": ""
+  },
+  "netlify/functions/onepay-webhook.js": {
+    "mtime": 1797433910.5806785,
+    "seen": 1797434093.9729211,
+    "ast_hash": "e4393955522de37ea702b19c2dce2e15",
+    "semantic_hash": ""
+  },
+  "netlify/lib/onepay.js": {
+    "mtime": 1797433910.580172,
+    "seen": 1797434093.972956,
+    "ast_hash": "7687f351538630cb23002f94746cb768",
+    "semantic_hash": ""
+  },
+  "pos-react/src/services/onepay.js": {
+    "mtime": 1797430849.4293387,
+    "seen": 1797430923.494121,
+    "ast_hash": "ed248a7044911eea92bd0e5e8425ee65",
+    "semantic_hash": ""
+  },
+  "scripts/setup-onepay-plans.mjs": {
+    "mtime": 1797430880.6738882,
+    "seen": 1797430923.494272,
+    "ast_hash": "50feeb4827a888d41050c025b55c4fe7",
+    "semantic_hash": ""
+  },
+  "tests/onepay.test.js": {
+    "mtime": 1797433994.6038024,
+    "seen": 1797434093.973289,
+    "ast_hash": "6726de4bba5d93458fd47c22cf820432",
+    "semantic_hash": ""
+  },
+  "docs/setup/onepay-setup.md": {
+    "mtime": 1797430913.3382964,
+    "seen": 1797430923.494335,
+    "ast_hash": "c6b5771ef4266681ac066dd844c3b589",
+    "semantic_hash": ""
+  },
+  "netlify/functions/dashboard-billing.js": {
+    "mtime": 1797433929.2389655,
+    "seen": 1797434093.9729111,
+    "ast_hash": "0d3c754246cb6563d58757a455ccad8e",
+    "semantic_hash": ""
+  },
+  "pos-react/src/domain/invoiceDoc.js": {
+    "mtime": 1797433972.0496128,
+    "seen": 1797434093.973057,
+    "ast_hash": "2e83f03193404964a32ae303b9e557b7",
+    "semantic_hash": ""
+  },
+  "pos-react/src/services/dashboardBilling.js": {
+    "mtime": 1797433972.0474308,
+    "seen": 1797434093.97312,
+    "ast_hash": "652a09af07183eaf3f249ae002ad4105",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/dashboard.test.js": {
+    "mtime": 1797433994.8727736,
+    "seen": 1797434093.973176,
+    "ast_hash": "81c94ce25cbb7aada7414963c5217c9c",
+    "semantic_hash": ""
+  },
+  "pos-react/src/views/dashboard/BillingPage.jsx": {
+    "mtime": 1797433972.0515895,
+    "seen": 1797434093.973245,
+    "ast_hash": "1595ce99b72b1f564959dcf3b96a1df6",
+    "semantic_hash": ""
+  },
+  "pos-react/src/views/dashboard/ComingSoon.jsx": {
+    "mtime": 1797433972.0535312,
+    "seen": 1797434093.9732459,
+    "ast_hash": "452bc86c738f1178c6ddefacfabb14c7",
+    "semantic_hash": ""
+  },
+  "docs/setup/dashboard-setup.md": {
+    "mtime": 1797434083.7325048,
+    "seen": 1797434093.973331,
+    "ast_hash": "6775827c3104f53965f4f6f2bf32a6ee",
     "semantic_hash": ""
   }
 }

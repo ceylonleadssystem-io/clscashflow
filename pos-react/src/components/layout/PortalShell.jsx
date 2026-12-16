@@ -4,7 +4,7 @@
  * and Shop. While a report is open the sidebar becomes the report list with a Back to home button (see ReportNav).
  */
 import { Suspense, lazy, useEffect, useState } from "react";
-import { PORTAL_SECTIONS, visiblePortalSections } from "../../config/portal";
+import { DASHBOARD_SECTIONS, PORTAL_SECTIONS, isDashboardHost, visiblePortalSections } from "../../config/portal";
 import { planForSettings } from "../../config/plans";
 import { useFeature } from "../../store/FeatureProvider";
 import { useData } from "../../store/DataProvider";
@@ -24,6 +24,8 @@ const Reports = page(() => import("../../views/Reports"), "Reports");
 const PortalSettingsPage = page(() => import("../../views/settings/SettingsHome"), "PortalSettingsPage");
 const Timesheets = page(() => import("../../views/Timesheets"), "Timesheets");
 const Shop = page(() => import("../../views/Shop"), "Shop");
+const BillingPage = page(() => import("../../views/dashboard/BillingPage"), "BillingPage");
+const ComingSoon = page(() => import("../../views/dashboard/ComingSoon"), "ComingSoon");
 
 export function PortalHome({ sections, open }) {
 	return (
@@ -57,9 +59,11 @@ export function PortalShell() {
 	const [sub, setSub] = useState("");
 	const [rail, setRail] = useState(false);
 	const [locationsOpen, setLocationsOpen] = useState(false);
-	const sections = visiblePortalSections({ canView, can });
+	const dash = isDashboardHost();
+	const all = dash ? DASHBOARD_SECTIONS : PORTAL_SECTIONS;
+	const sections = visiblePortalSections({ canView, can }, all);
 	const plan = planForSettings(settings);
-	const current = PORTAL_SECTIONS.find((s) => s.key === section);
+	const current = all.find((s) => s.key === section);
 
 	useEffect(() => {
 		document.body.classList.add("nav-rail");
@@ -73,7 +77,7 @@ export function PortalShell() {
 
 	const open = (key, next = "") => {
 		setSection(key);
-		setSub(next || PORTAL_SECTIONS.find((s) => s.key === key)?.subs?.[0]?.view || "");
+		setSub(next || all.find((s) => s.key === key)?.subs?.[0]?.view || "");
 		setRail(false);
 	};
 	const locName = locations.find((l) => l.id === locationId)?.name || "All locations";
@@ -86,6 +90,10 @@ export function PortalShell() {
 		else if (["menu", "users", "devices"].includes(section)) content = <PortalSettingsPage key={sub} page={sub} onOpen={(k) => open(section, k)} />;
 		else if (section === "timesheets") content = <Timesheets />;
 		else if (section === "shop") content = <Shop />;
+		else if (section === "billing") content = <BillingPage />;
+		else if (section === "account") content = sub === "users" ? <PortalSettingsPage key={sub} page="users" onOpen={(k) => open(section, k)} /> : <Settings only={["business"]} />;
+		else if (section === "market") content = <ComingSoon title="Market" text="Our marketplace for the POS and your business is on its way." />;
+		else if (section === "help") content = <ComingSoon title="Help Center" text="Help articles are on their way." />;
 	}
 
 	return (
@@ -94,7 +102,7 @@ export function PortalShell() {
 				<aside className={"side" + (rail ? " rail-open" : "")}>
 					<div className="brand" aria-label="Powered by Ceylonry POS">
 						Ceylonry<span>POS</span>
-						<small className="plan">Account admin · {plan.name}</small>
+						<small className="plan">{dash ? "Dashboard" : "Account admin"} · {plan.name}</small>
 					</div>
 					<div className="session-user" id="session-user">
 						<strong>{currentUser?.name || "Not signed in"}</strong>
@@ -137,9 +145,11 @@ export function PortalShell() {
 						<a className="btn out" id="portal-open-pos" style={{ marginTop: 10, width: "100%", display: "block", textAlign: "center" }} href="https://pos.ceylonrylabs.io/">
 							Open POS
 						</a>
-						<button className="btn out" style={{ marginTop: 7, width: "100%" }} onClick={staffLogout}>
-							Lock
-						</button>
+						{!dash && (
+							<button className="btn out" style={{ marginTop: 7, width: "100%" }} onClick={staffLogout}>
+								Lock
+							</button>
+						)}
 						<button className="btn out" style={{ marginTop: 7, width: "100%" }} onClick={signOut}>
 							Sign Out Business
 						</button>
@@ -148,7 +158,7 @@ export function PortalShell() {
 				<main className="main">
 					<header className="top">
 						<div className="top-title">
-							<h1 id="title">{current && section !== "home" ? current.title : "Account admin"}</h1>
+							<h1 id="title">{current && section !== "home" ? current.title : dash ? "Dashboard" : "Account admin"}</h1>
 							<p id="subtitle">{settings.business || "My Business"}</p>
 						</div>
 						<div className="top-right">
