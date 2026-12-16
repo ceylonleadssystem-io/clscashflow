@@ -55,9 +55,9 @@ Covers the Appwrite database, storage and cloud-sync work merged to `main` (late
 | Item | Value |
 |---|---|
 | Push check | Every 2.5 s, or 250 ms after an edit |
-| Pull check, in use | Every 3 s (`VITE_SYNC_PULL_MS`) |
-| Pull check, idle | Every 15 s after 2 minutes with no input (`VITE_SYNC_IDLE_AFTER_MS`, `VITE_SYNC_IDLE_PULL_MS`) |
-| Pull check, hidden tab | Every 30 s (`VITE_SYNC_HIDDEN_PULL_MS`) |
+| Pull check, in use | Every 1.5 s (`VITE_SYNC_PULL_MS`) |
+| Pull check, idle | Every 5 s after 2 minutes with no input (`VITE_SYNC_IDLE_AFTER_MS`, `VITE_SYNC_IDLE_PULL_MS`) |
+| Pull check, hidden tab | Every 10 s (`VITE_SYNC_HIDDEN_PULL_MS`) |
 | Back in use | First tap, key press, focus or tab return checks at once and restores full speed |
 | After a failure | Wait 5 s, 10 s, 20 s, 40 s, then 60 s; reset after a success or a tap on the red icon |
 | Sign-in token | Reused for 10 minutes |

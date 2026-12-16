@@ -197,8 +197,8 @@ describe("pullDelay", () => {
 	it("checks at full speed in use, slower when idle or hidden, and always at full speed on a live screen", () => {
 		expect(pullDelay({ idleFor: 1000 })).toBe(env.syncPullMs);
 		expect(pullDelay({ idleFor: 119999 })).toBe(env.syncPullMs);
-		expect(pullDelay({ idleFor: 120000 })).toBe(15000);
-		expect(pullDelay({ idleFor: 0, hidden: true })).toBe(30000);
+		expect(pullDelay({ idleFor: 120000 })).toBe(env.syncIdlePullMs);
+		expect(pullDelay({ idleFor: 0, hidden: true })).toBe(env.syncHiddenPullMs);
 		expect(pullDelay({ idleFor: 999999, hidden: true, live: true })).toBe(env.syncPullMs);
 	});
 });
