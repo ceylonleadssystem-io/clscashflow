@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/settings/panels.jsx": {
-    "mtime": 1797433175.323951,
-    "seen": 1797433275.7643871,
-    "ast_hash": "3e10984f68e2b4f44f442ae85adcec2b",
+    "mtime": 1797437505.1607013,
+    "seen": 1797437560.640782,
+    "ast_hash": "dc435777baaa1f2de3d59655db577062",
     "semantic_hash": ""
   },
   "pos-react/src/components/ui/FieldError.jsx": {
@@ -4512,9 +4512,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/domain/invoiceDoc.js": {
-    "mtime": 1797433972.0496128,
-    "seen": 1797434093.973057,
-    "ast_hash": "2e83f03193404964a32ae303b9e557b7",
+    "mtime": 1797436773.5692587,
+    "seen": 1797436835.356216,
+    "ast_hash": "28bdfc13b8e231e3caad9c2b6f7976d8",
     "semantic_hash": ""
   },
   "pos-react/src/services/dashboardBilling.js": {
@@ -4524,15 +4524,15 @@
     "semantic_hash": ""
   },
   "pos-react/src/tests/dashboard.test.js": {
-    "mtime": 1797433994.8727736,
-    "seen": 1797434093.973176,
-    "ast_hash": "81c94ce25cbb7aada7414963c5217c9c",
+    "mtime": 1797436746.909782,
+    "seen": 1797436835.3563368,
+    "ast_hash": "8455892a75bde4ef034b5d19c04b7121",
     "semantic_hash": ""
   },
   "pos-react/src/views/dashboard/BillingPage.jsx": {
-    "mtime": 1797436072.3410423,
-    "seen": 1797436116.2826061,
-    "ast_hash": "17d57c54cdd3cd4752f7d60a2aa27c22",
+    "mtime": 1797436773.5696998,
+    "seen": 1797436835.356409,
+    "ast_hash": "864096c29845148a474bccd027761cec",
     "semantic_hash": ""
   },
   "pos-react/src/views/dashboard/ComingSoon.jsx": {
@@ -4560,9 +4560,9 @@
     "semantic_hash": ""
   },
   "help/index.html": {
-    "mtime": 1797434442.2003613,
-    "seen": 1797434502.053279,
-    "ast_hash": "a0e85b27ccd2344fe83e7b30c0e540ce",
+    "mtime": 1797436791.9295917,
+    "seen": 1797436835.356504,
+    "ast_hash": "711fb8b5e6a325fd35406ced3f042d76",
     "semantic_hash": ""
   },
   "netlify/functions/billing-scheduled.js": {
