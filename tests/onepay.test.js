@@ -73,3 +73,16 @@ test('an authorized invoice payment is captured; a captured one marks the invoic
   assert.equal(planEvent(authEv('authorization.captured'), null, {}, NOW, { ...inv, status: 'paid' }), null); // a repeated event changes nothing
   assert.equal(planEvent(authEv('authorization.authorized'), null, {}, NOW, null), null); // not a dashboard invoice
 });
+
+test('a saved card turns auto pay on; payment events settle or release the invoice', () => {
+  const now = '2027-01-10T04:00:00.000Z';
+  const saved = planEvent({ type: 'checkout.session.completed', data: { object: { mode: 'setup', customer: 'cus_1', payment_method: 'tok_1', metadata: { uid: 'u1', autopay: '1' } } } }, null, {}, now);
+  assert.deepEqual([saved.uid, saved.patch.posAutopay, saved.patch.posAutopayCustomerId, saved.patch.posAutopayMethod], ['u1', true, 'cus_1', 'tok_1']);
+  assert.equal(planEvent({ type: 'checkout.session.completed', data: { object: { mode: 'setup', customer: 'c', payment_method: 't', metadata: { uid: 'u1' } } } }, null, {}, now), null); // not an auto pay card
+  const inv = { status: 'unpaid', period: 'monthly', periodEnd: '2027-02-10', tier: 'starter' };
+  const paid = planEvent({ type: 'payment.succeeded', data: { object: { id: 'pay_1', amount: 550000, metadata: { uid: 'u1', invoice: 'A' } } } }, null, { posPaid: true }, now, inv);
+  assert.deepEqual([paid.invoiceUpdate.fields.status, paid.invoiceUpdate.fields.paidBy, paid.payment.amountLkr, paid.patch.posNextPaymentDue], ['paid', 'auto pay', 5500, '2027-02-09T18:30:00.000Z']);
+  assert.equal(planEvent({ type: 'payment.succeeded', data: { object: { id: 'pay_1', amount: 1, metadata: { uid: 'u1', invoice: 'A' } } } }, null, {}, now, { ...inv, status: 'paid' }), null);
+  const failed = planEvent({ type: 'payment.failed', data: { object: { decline_code: 'card_declined', metadata: { uid: 'u1', invoice: 'A' } } } }, null, {}, now);
+  assert.deepEqual([failed.invoiceUpdate.id, failed.invoiceUpdate.fields.autopayRef], ['A', '']);
+});

@@ -64,6 +64,10 @@
 [functions."ogf-push-scheduled"]
   schedule = "*/15 * * * *"
 
+# Daily billing run (about 7:30 in Sri Lanka): makes the invoices that are due 5 days ahead, see netlify/lib/billing-cycle.js.
+[functions."billing-scheduled"]
+  schedule = "0 2 * * *"
+
 # Restaurant (OGF) on its own address: ogf.ceylonrylabs.io opens the POS app (same business login). A business whose type is set to Restaurant (OGF) in
 # the admin portal belongs here and gets the Sales push settings. Needs the ogf.ceylonrylabs.io domain added to this Netlify site, a DNS CNAME for it, and the
 # same hostname registered as a Web platform in the Appwrite project (otherwise sign-in fails with "Failed to fetch").

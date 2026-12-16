@@ -28,6 +28,11 @@ export function posAccessProfile(profile, user) {
 		lastPaymentSlipAt: profile.posLastPaymentSlipAt || "",
 		nextPaymentDue: profile.posNextPaymentDue || "",
 		subscriptionCurrentPeriodEnd: profile.posNextPaymentDue || "",
+		// from the oldest unpaid invoice (see netlify/lib/billing-cycle.js): the POS warns from its creation and deactivates at lockAt
+		invoiceNumber: profile.posBillingInvoice || "",
+		invoiceAmount: Number(profile.posBillingAmount) || 0,
+		invoiceDue: profile.posBillingDueAt || "",
+		lockAt: profile.posBillingLockAt || "",
 	};
 }
 
@@ -41,6 +46,8 @@ export function accessAllowed(p, now = Date.now()) {
 	const paymentDue = Date.parse(p.nextPaymentDue || "");
 	if (p.accountPaused === true || status === "paused") return false;
 	if (p.isTestAccount === true) return true;
+	const lockAt = Date.parse(p.lockAt || "");
+	if (lockAt) return now < lockAt; // an unpaid invoice decides: five days after it was due, the POS deactivates
 	if (!paid) return !trialEnd || now < trialEnd;
 	return !paymentDue || now <= paymentDue + DAY;
 }
@@ -60,6 +67,14 @@ export function profileHasPosAccess(profile) {
 /** Banner warning text shown above the content (trial / payment due). */
 export function billingWarning(p, now = Date.now()) {
 	if (p.isTestAccount === true) return "";
+	const dueAt = Date.parse(p.invoiceDue || "");
+	if (p.invoiceNumber && dueAt) {
+		const amount = "LKR " + p.invoiceAmount.toLocaleString("en-US");
+		const date = (v) => new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+		const lock = date(Date.parse(p.lockAt) || dueAt);
+		if (now < dueAt) return "Invoice " + p.invoiceNumber + " (" + amount + ") is due on " + date(dueAt) + ". Pay it in Billing & Payments at dashboard.ceylonrylabs.io.";
+		return "Payment overdue: " + amount + " was due on " + date(dueAt) + ". The POS will be deactivated on " + lock + " unless it is paid. Pay in Billing & Payments at dashboard.ceylonrylabs.io.";
+	}
 	const paid = p.paid === true || ["active", "manual-paid"].includes(String(p.subscriptionStatus || "").toLowerCase());
 	const due = Date.parse(paid ? p.nextPaymentDue : p.trialEnd);
 	if (!due) return "";
