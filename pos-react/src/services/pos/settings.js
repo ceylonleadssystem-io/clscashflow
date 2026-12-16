@@ -10,6 +10,7 @@ import { changedCategoryStations, cleanStations, defaultStationIds, kitchenStati
 import { cleanTax, cleanTaxRules, taxError, taxUses } from "../../domain/taxes";
 import { businessTypeLocked } from "../../domain/businessType";
 import { PAGES as MENU_PAGES, PAGE_KEYS as MENU_KEYS, SALES_DEFAULTS, assignItems, cleanGlobalModifier, cleanItemSetting, cleanLimit, cleanMenu, cleanPrefixes, globalModifierError, itemSettingBlank, limitBlank, limitError, cleanSalesCategory, draftChanges, menuError, nextDrafts, salesCategoryError, workingOf } from "../../domain/menuAdmin";
+import { SEEN_EVERY_MS, lookalikes, rekeyDevice, sameProfile, seenText } from "../../domain/deviceProfile";
 import { copyPrinters, deviceNameError, devicesOf, normalizePrinter, printerError, printersOf, receiptPrinterId, cleanSeries, seriesError, withReceiptLetters } from "../../domain/devices";
 import { ROLE_JOBS, PERMISSION_KEYS, accessFromKeys, accessOf, jobError, jobsOf } from "../../domain/access";
 import { MAIN_FLOOR, floorLayout, floorLayoutKey, floorsFor, floorsKey } from "../../domain/tables";
@@ -419,14 +420,46 @@ export async function saveUserAccess(ctx, userId, { keys, jobs }) {
 const rawPrinters = (settings) => (Array.isArray(settings.devicePrinters) ? settings.devicePrinters : []);
 
 /** Adds the device the POS is running on to the list the first time it is used. Returns true when it was added. */
-export async function registerDevice(ctx) {
+export async function registerDevice(ctx, profile = null) {
 	const { settings } = ctx.data();
 	const { deviceId, locationId } = ctx.session();
+	if (!deviceId) return false;
+	const now = Date.now();
+	const rows = Array.isArray(settings.posDevices) ? settings.posDevices : [];
 	const all = devicesOf(settings);
-	if (!deviceId || all.some((x) => x.id === deviceId)) return false;
-	const device = { id: deviceId, name: "Register " + (all.length + 1), kind: "register", locationId: locationId && locationId !== "all" ? locationId : "" };
-	await patchSettings(ctx, { posDevices: withReceiptLetters([...(Array.isArray(settings.posDevices) ? settings.posDevices : []), device]) });
+	const mine = all.find((x) => x.id === deviceId);
+	if (mine) {
+		// already listed: keep what we know about this unit, and its last-seen time, up to date (at most one write every SEEN_EVERY_MS)
+		if (profile && !(sameProfile(mine.profile, profile) && now - mine.lastSeen < SEEN_EVERY_MS)) await patchSettings(ctx, { posDevices: rows.map((x) => (x.id === deviceId ? { ...x, profile, lastSeen: now } : x)) });
+		return false;
+	}
+	// a new browser id on a unit that is already listed (browser data cleared, new profile): ask before adding a second entry for it
+	for (const c of profile ? lookalikes(devicesOf(settings, locationId), profile, deviceId) : []) {
+		if (!(await ctx.ui.confirm(`Is this ${c.name}? It looks like the same ${profile.label} (last used ${seenText(c.lastSeen, now)}).\n\nOK: yes, keep its name, receipt letter and printers.\nCancel: no, this is a new device.`))) continue;
+		const patch = rekeyDevice(settings, c.id, deviceId);
+		await patchSettings(ctx, { ...patch, posDevices: patch.posDevices.map((x) => (x.id === deviceId ? { ...x, profile, lastSeen: now } : x)) });
+		await settingsAudit(ctx, "device-reclaimed", c.name + " (" + profile.label + ")");
+		log.info("device recognised", { device: c.name });
+		return true;
+	}
+	const device = { id: deviceId, name: "Register " + (all.length + 1), kind: "register", locationId: locationId && locationId !== "all" ? locationId : "", ...(profile ? { profile, lastSeen: now } : {}) };
+	await patchSettings(ctx, { posDevices: withReceiptLetters([...rows, device]) });
 	log.info("device registered", { device: device.name });
+	return true;
+}
+
+/** Merges two entries of the same unit: `fromId` (the older entry, with the setup) moves onto `intoId`, the id of the browser in use. Returns true when merged. */
+export async function mergeDevices(ctx, fromId, intoId) {
+	const { settings } = ctx.data();
+	const devices = devicesOf(settings);
+	const from = devices.find((x) => x.id === fromId);
+	const into = devices.find((x) => x.id === intoId);
+	if (!from || !into || fromId === intoId) return false;
+	if (fromId === ctx.session().deviceId) return void (await ctx.ui.alert("This is the device you are using. Open Device Manager on the other entry's unit, or merge that entry into this one."));
+	if (!(await ctx.ui.confirm(`Merge ${into.name} and ${from.name} into one device called ${from.name}? It keeps the receipt letter and printers of ${from.name}.`))) return false;
+	await patchSettings(ctx, rekeyDevice(settings, fromId, intoId));
+	await settingsAudit(ctx, "device-merged", into.name + " into " + from.name);
+	ctx.ui.notice("Devices merged.");
 	return true;
 }
 

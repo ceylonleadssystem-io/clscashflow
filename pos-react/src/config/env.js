@@ -32,6 +32,7 @@ export const env = {
 	adminLoginUrl: e.VITE_ADMIN_LOGIN_URL || "/.netlify/functions/pos-admin-login",
 	handoffUrl: e.VITE_HANDOFF_FUNCTION_URL || "/.netlify/functions/pos-handoff",
 	onepayUrl: e.VITE_ONEPAY_URL || "/.netlify/functions/onepay-billing",
+	dashboardBillingUrl: e.VITE_DASHBOARD_BILLING_URL || "/.netlify/functions/dashboard-billing",
 	ogfPushUrl: e.VITE_OGF_PUSH_URL || "/.netlify/functions/ogf-push",
 	adminFunctionUrl: e.VITE_ADMIN_FUNCTION_URL || "/.netlify/functions/pos-admin-data",
 	kanbanUrl: e.VITE_KANBAN_URL || "/.netlify/functions/kanban-board",

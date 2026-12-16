@@ -41,12 +41,21 @@ async function api(method, path, body, idempotencyKey, fetchImpl) {
 
 const iso = function(seconds) { return new Date(seconds * 1000).toISOString(); };
 
+// one billing period after `start` (same rule as the administrator's "record payment")
+function addPeriod(start, cycle) {
+  const date = new Date(start);
+  if (cycle === 'annual') date.setUTCFullYear(date.getUTCFullYear() + 1);
+  else date.setUTCMonth(date.getUTCMonth() + 1);
+  return date.toISOString();
+}
+
 /**
  * What an OnePay event changes. `sub` is the subscription the event is about (fetched for invoice events, which only carry its id) and
  * `profile` the current users/{uid} document. Returns null when the event needs nothing, else
- * { uid, patch, payment?, cancelSubscription? } for the caller to write.
+ * { uid, patch, payment?, cancelSubscription?, capture?, invoiceUpdate? } for the caller to write. `invoice` is the POS invoice an
+ * authorization (a one-off card payment from the dashboard) was started for.
  */
-function planEvent(event, sub, profile, nowIso) {
+function planEvent(event, sub, profile, nowIso, invoice) {
   const obj = event && event.data && event.data.object || {};
   profile = profile || {};
   const meta = function(o) { return (o && o.metadata) || {}; };
@@ -85,6 +94,29 @@ function planEvent(event, sub, profile, nowIso) {
     case 'customer.subscription.deleted':
       // ignore the end of a subscription that a newer checkout already replaced
       return meta(obj).uid && profile.posOnepaySubscriptionId === obj.id ? { uid: meta(obj).uid, patch: { posPaid: false, posSubscriptionStatus: 'canceled', posOnepayCancelAtPeriodEnd: false } } : null;
+    case 'authorization.authorized': {
+      // the customer's card is held for a dashboard invoice: collect it now
+      const m = meta(obj);
+      return m.uid && m.invoice && invoice && invoice.status !== 'paid' ? { uid: m.uid, patch: {}, capture: obj.id } : null;
+    }
+    case 'authorization.captured': {
+      const m = meta(obj);
+      if (!m.uid || !m.invoice || !invoice || invoice.status === 'paid') return null; // paid already: a repeated event must not extend access twice
+      const cycle = profile.posBillingCycle === 'annual' ? 'annual' : 'monthly';
+      const base = new Date(Math.max(Date.parse(nowIso), Date.parse(profile.posNextPaymentDue || '') || 0)).toISOString();
+      return {
+        uid: m.uid,
+        patch: {
+          posPaid: true, posAccountPaused: false, posSubscriptionStatus: 'active', posAccountStatus: profile.posAccountStatus === 'test' ? 'test' : 'live',
+          posPaymentVerifiedAtUtc: nowIso, posNextPaymentDue: addPeriod(base, cycle), posPaymentReminderStatus: 'paid'
+        },
+        payment: {
+          id: 'onepay-' + obj.id, status: 'verified', source: 'onepay-invoice', plan: 'pos', tier: invoice.tier || '', billingCycle: cycle,
+          amountLkr: Number(obj.amount) / 100 || 0, currency: 'LKR', period: nowIso.slice(0, 7), receivedAtUtc: nowIso, verifiedAtUtc: nowIso, onepayInvoiceId: m.invoice
+        },
+        invoiceUpdate: { id: m.invoice, fields: { status: 'paid', paidAtUtc: nowIso, paidBy: 'card', onepayAuthorizationId: obj.id, onepayTransactionId: obj.onepay_transaction_id || '' } }
+      };
+    }
     default:
       return null;
   }

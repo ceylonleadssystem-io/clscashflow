@@ -13,6 +13,8 @@ const PATHS = {
 	system: <><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></>,
 	devices: <><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3" /><rect x="7" y="14" width="10" height="7" rx="1" /></>,
 	timesheets: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+	billing: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></>,
+	help: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h0" /></>,
 	shop: <><path d="M3 9l1.5-5h15L21 9" /><path d="M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5" /></>,
 };
 

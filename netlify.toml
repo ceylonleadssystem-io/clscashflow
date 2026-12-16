@@ -28,6 +28,15 @@
   status = 200
   force = true
 
+# The business dashboard on its own address: dashboard.ceylonrylabs.io opens the POS app in dashboard mode (business email and password, no PIN; reports, menu,
+# billing and payments, account). Needs the dashboard.ceylonrylabs.io domain added to this Netlify site, a DNS CNAME for it, and the same hostname
+# registered as a Web platform in the Appwrite project (otherwise sign-in fails with "Failed to fetch").
+[[redirects]]
+  from = "https://dashboard.ceylonrylabs.io/"
+  to = "/pos-react/dist/index.html"
+  status = 200
+  force = true
+
 # The old POS address ceylonrylabs.io/posv2/ moves to pos.ceylonrylabs.io (main address only: the other addresses still load the POS files from /posv2/assets/).
 [[redirects]]
   from = "https://ceylonrylabs.io/posv2"

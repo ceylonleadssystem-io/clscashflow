@@ -2,6 +2,7 @@
  * Register session: who is signed in by PIN, active location, current screen and navigation, access control,
  * kiosk/layout flags and body classes, theme, background data maintenance, and the bound action services (svc).
  */
+import { deviceProfile } from "../domain/deviceProfile";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { locationStore } from "./locationStore";
 import { STORAGE, UI_THEMES } from "../config/constants";
@@ -201,8 +202,11 @@ export function PosProvider({ children }) {
 	// Settings > Device Manager: the first time a signed-in browser is used it adds itself to the list of devices (only once the saved list has loaded)
 	useEffect(() => {
 		if (currentUser && data.ready && !support && !assist) {
-			svc.settings.registerDevice().catch((e) => log.warn("device registration failed", e));
+			const register = () => svc.settings.registerDevice(deviceProfile()).catch((e) => log.warn("device registration failed", e));
+			register();
 			svc.settings.seedRoleJobs().catch((e) => log.warn("seeding jobs failed", e)); // one job per role, the first time
+			const id = setInterval(register, 30 * 60 * 1000); // keeps this device's "last seen" time current while it stays open
+			return () => clearInterval(id);
 		}
 	}, [currentUser?.id, data.ready, support, assist, svc]); // eslint-disable-line react-hooks/exhaustive-deps
 	// receipt letters: every device but one gets its own number series, also devices added before letters existed or synced from elsewhere

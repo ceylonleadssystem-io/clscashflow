@@ -19,7 +19,7 @@ import { assistActive, assistRequested } from "./services/assist";
 import { Shell } from "./components/layout/Shell";
 import { PortalShell } from "./components/layout/PortalShell";
 import { AutomobileShell } from "./components/layout/AutomobileShell";
-import { isPortalPath, isAutomobilePath } from "./config/portal";
+import { isPortalPath, isAutomobilePath, isDashboardHost } from "./config/portal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { GearLoader } from "./components/ui/GearLoader";
 import { usePublicMenuSync } from "./hooks/usePublicMenuSync";
@@ -109,6 +109,20 @@ function SupportBridge() {
 	return null;
 }
 
+/** The dashboard has no PIN: the business email and password already identify the owner, so the owner user is signed in straight away. */
+function DashboardEntry() {
+	const { staffLogin } = usePos();
+	const data = useData();
+	const owner = data.users.find((u) => u.active !== false && u.role === "owner" && u.pin);
+	const [error, setError] = useState("");
+	useEffect(() => {
+		if (owner && data.ready) staffLogin({ userId: owner.id, pin: owner.pin, location: "" }).then(setError);
+	}, [owner?.id, data.ready]); // eslint-disable-line react-hooks/exhaustive-deps
+	if (!data.ready) return <Loading>Opening your dashboard...</Loading>;
+	if (!owner || error) return <StaffGate />; // no owner user to sign in as: fall back to the PIN screen
+	return <Loading>Opening your dashboard...</Loading>;
+}
+
 function Gate() {
 	const { currentUser, support, chooserOpen } = usePos();
 	const { billing, restoredNotice } = useSession();
@@ -123,6 +137,7 @@ function Gate() {
 		if (restoredNotice) ui.notice("Your saved POS items were restored and synced.");
 	}, [restoredNotice, ui]);
 	if (!billing.allowed) return <Loading>Subscription payment required. Complete the payment dialog to continue.</Loading>;
+	if (!currentUser && !support && isDashboardHost()) return <DashboardEntry />;
 	if (!currentUser && !support)
 		return (
 			<>
@@ -131,7 +146,7 @@ function Gate() {
 			</>
 		);
 	if (hash === "#/count" && !support) return <StockCount />;
-	if (isPortalPath()) return <PortalShell />;
+	if (isPortalPath() || isDashboardHost()) return <PortalShell />;
 	if (isAutomobilePath()) return <AutomobileShell />;
 	return (
 		<>

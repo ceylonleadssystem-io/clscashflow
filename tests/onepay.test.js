@@ -60,3 +60,16 @@ test('other events are ignored', () => {
   assert.equal(planEvent({ type: 'customer.created', data: { object: {} } }, null, {}, NOW), null);
   assert.equal(planEvent({ type: 'invoice.paid', data: { object: { id: 'x' } } }, { id: 's', metadata: {} }, {}, NOW), null);
 });
+
+const inv = { status: 'unpaid', tier: 'business' };
+const authEv = (type) => ({ type, data: { object: { id: 'auth_1', amount: 750000, onepay_transaction_id: 'T1', metadata: { uid: 'u1', invoice: 'INV-1' } } } });
+
+test('an authorized invoice payment is captured; a captured one marks the invoice paid and extends access once', () => {
+  assert.equal(planEvent(authEv('authorization.authorized'), null, {}, NOW, inv).capture, 'auth_1');
+  const r = planEvent(authEv('authorization.captured'), null, { posNextPaymentDue: '2027-01-10T00:00:00.000Z', posBillingCycle: 'monthly' }, NOW, inv);
+  assert.equal(r.invoiceUpdate.fields.status, 'paid');
+  assert.equal(r.patch.posNextPaymentDue, '2027-02-10T00:00:00.000Z'); // a month on from the current due date, which is still ahead
+  assert.equal(r.payment.amountLkr, 7500);
+  assert.equal(planEvent(authEv('authorization.captured'), null, {}, NOW, { ...inv, status: 'paid' }), null); // a repeated event changes nothing
+  assert.equal(planEvent(authEv('authorization.authorized'), null, {}, NOW, null), null); // not a dashboard invoice
+});
