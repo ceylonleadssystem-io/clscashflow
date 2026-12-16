@@ -17,5 +17,13 @@ describe("dashboard", () => {
 		expect(html).toContain("POS &lt;Starter&gt;");
 		expect(html).toContain("Cafe &amp; Co");
 		expect(html).toContain("LKR 5,500.00");
+		expect(html).not.toContain('class="seal"'); // no seal until it is paid
+	});
+	it("puts a PAID seal on a paid invoice, and the logo on every invoice", () => {
+		const paid = invoiceHtml({ number: "INV-2", status: "paid", paidAtUtc: "2026-12-22T05:00:00Z", amount: 100, lines: [] }, "Cafe", "https://x.test");
+		expect(paid).toContain('class="seal"');
+		expect(paid).toContain("PAID");
+		expect(paid).toContain("https://x.test/assets/ceylonry-pos-logo.png");
+		expect(paid).not.toContain("Pay by card");
 	});
 });
