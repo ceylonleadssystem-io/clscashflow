@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help Center · Ceylonry POS</title>
+<meta name="description" content="Help articles for Ceylonry POS: signing in, billing, the dashboard, printers, kitchen display and more.">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<style>
+:root{--brand:#E9651B;--ink:#1B1A18;--muted:#6B6258;--sand:#F6F3EF;--line:#E6E1DA}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "DM Sans","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:#A8430A}
+header{background:var(--sand);border-bottom:1px solid var(--line);padding:28px 16px}
+.wrap{max-width:1040px;margin:0 auto}
+h1{margin:0 0 6px;font-size:clamp(26px,4vw,36px);line-height:1.15}
+header p{margin:0 0 16px;color:var(--muted)}
+.brandlink{display:inline-block;margin-bottom:12px;font-weight:700;text-decoration:none;color:var(--ink)}
+.brandlink span{color:var(--brand)}
+#q{width:100%;max-width:480px;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+#q:focus,a:focus-visible,button:focus-visible{outline:3px solid #FBBF8F;outline-offset:2px}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:32px;padding:28px 16px 56px}
+nav ul{list-style:none;margin:0;padding:0}
+nav a{display:block;padding:9px 12px;border-radius:10px;text-decoration:none;color:var(--ink);min-height:44px}
+nav a:hover{background:var(--sand)}
+nav a[aria-current=page]{background:var(--peach,#FBE1D0);font-weight:700}
+nav .none{color:var(--muted);padding:9px 12px}
+article h2{margin:0 0 4px;font-size:26px;line-height:1.2}
+article .sum{margin:0 0 18px;color:var(--muted)}
+article h3{margin:22px 0 4px;font-size:18px}
+article li{margin:4px 0}
+.note{background:var(--sand);border-left:4px solid var(--brand);padding:10px 14px;border-radius:8px;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px}
+.cards a{border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink);display:block}
+.cards a:hover{border-color:var(--brand)}
+.cards b{display:block;margin-bottom:4px}.cards span{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:20px 16px;color:var(--muted);font-size:14px}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brandlink" href="/">Ceylonry<span>POS</span></a>
+    <h1>Help Center</h1>
+    <p>Answers for owners and staff using Ceylonry POS.</p>
+    <label for="q" class="sr" style="position:absolute;left:-9999px">Search help articles</label>
+    <input id="q" type="search" placeholder="Search articles" autocomplete="off">
+  </div>
+</header>
+<main class="wrap layout">
+  <nav aria-label="Help articles"><ul id="list"></ul></nav>
+  <article id="view" aria-live="polite"></article>
+</main>
+<footer><div class="wrap">Cannot find your answer? WhatsApp <a href="https://wa.me/94778815628">+94 77 881 5628</a> or email <a href="mailto:hello@ceylonrylabs.io">hello@ceylonrylabs.io</a>.</div></footer>
+<script>
+var ARTICLES = [
+{ id: "sign-in", title: "Sign in to the POS", sum: "Business login first, then your staff PIN.", body:
+ "<p>Signing in takes two steps.</p><ol><li>Enter the <b>business email and password</b> of the account.</li><li>Each staff member then types their own <b>PIN</b>. The PIN tells the POS who is working.</li></ol>" +
+ "<p>Owners and managers add staff and set PINs in <b>User Admin</b>. A PIN belongs to one person, so do not share it.</p>" +
+ "<div class='note'>Your sales are stored on the device if the internet drops and sync when it returns. See <a href='#offline'>Working offline</a>.</div>" },
+{ id: "forgot-password", title: "Forgot your password", sum: "Reset the business password by email.", body:
+ "<ol><li>On the business sign-in screen, choose <b>Forgot password?</b></li><li>Enter the business email. We send a reset link to it.</li><li>Open the link and choose a new password.</li></ol>" +
+ "<p>If the email does not arrive within a few minutes, check the spam folder, then contact us. A forgotten <b>staff PIN</b> is changed by the owner in User Admin.</p>" },
+{ id: "trial-and-plans", title: "Your 7-day trial and plans", sum: "What each plan includes and costs.", body:
+ "<p>New accounts start with a 7-day trial. Plans are priced in LKR; taxes, if any, are extra.</p>" +
+ "<ul><li><b>POS Starter</b>: LKR 5,500 a month (LKR 62,000 a year). Up to 2 users, sales and inventory, customers, reports, receipt printing, cloud access.</li>" +
+ "<li><b>POS Business</b>: LKR 7,500 a month (LKR 83,000 a year). Up to 10 users, barcode and label printing, CRM with loyalty, up to 3 locations, advanced reports.</li>" +
+ "<li><b>POS Pro</b>: LKR 15,500 a month (LKR 180,000 a year). Unlimited users and locations, advanced inventory and analytics, role-based access, priority support.</li>" +
+ "<li><b>POS Enterprise</b>: a quoted, tailor-made solution. Contact us.</li></ul>" +
+ "<p>To change plan, contact us and we will update your account.</p>" },
+{ id: "pay-subscription", title: "Pay your subscription", sum: "By bank transfer, or by card where it is switched on.", body:
+ "<p>Open <b>Settings, Billing</b> in the POS.</p><h3>Bank transfer</h3><ol><li>Choose <b>Pay by bank transfer</b> and follow the bank details shown.</li><li>Upload the payment slip. We confirm it and your next payment date updates.</li></ol>" +
+ "<h3>Card</h3><p>If your account shows <b>Pay by card</b>, choose Monthly or Yearly and enter your card on OnePay's secure page. Your card is then charged automatically each period. We never see your card number. Choose <b>Stop card renewals</b> at any time; it ends at the end of the period you paid for.</p>" +
+ "<div class='note'>If a card renewal is declined, access continues until the due date plus one day. Choose <b>Change card or plan</b> to pay with another card.</div>" },
+{ id: "dashboard", title: "Using the dashboard", sum: "Reports, menu, billing and account from any browser.", body:
+ "<p>The dashboard is at <b>dashboard.ceylonrylabs.io</b>. Sign in with the business email and password. No PIN is needed.</p>" +
+ "<ul><li><b>Reports</b>: sales, menu, payroll, kitchen and more.</li><li><b>Menu Admin</b>: items, categories, modifiers, availability and taxes.</li><li><b>Billing &amp; Payments</b>: your POS invoices.</li><li><b>Manage Account</b>: business details and users.</li><li><b>Market</b>: coming soon.</li></ul>" +
+ "<p>To take orders, use the POS itself at pos.ceylonrylabs.io.</p>" },
+{ id: "invoices", title: "View, download and pay invoices", sum: "Billing & Payments in the dashboard.", body:
+ "<ol><li>Open the dashboard and choose <b>Billing &amp; Payments</b>.</li><li>Pending invoices are listed first.</li><li><b>View / Download</b> opens the invoice. Use your browser's Print and choose Save as PDF.</li><li><b>Pay by card</b> (when available) asks for a contact phone number, then opens OnePay's secure card page.</li></ol>" +
+ "<p>After you pay, the invoice shows <b>Paid</b> within a minute or two. Otherwise pay by bank transfer as described in <a href='#pay-subscription'>Pay your subscription</a>.</p>" },
+{ id: "printers", title: "Set up a printer", sum: "Per device, in Device Manager.", body:
+ "<p>Each register has its own name, shown at the bottom of the left menu as <b>This POS</b> (for example Register 1). Use that name to know which device you are setting up.</p>" +
+ "<ol><li>Open <b>Settings, Device Manager</b>.</li><li>Choose <b>Printers</b> and pick the printer for receipts, kitchen tickets or labels for this device.</li><li>Print a test receipt to confirm.</li></ol>" +
+ "<p>Printers are chosen per device, so repeat these steps on each register.</p>" },
+{ id: "kitchen-display", title: "Kitchen display (KDS)", sum: "Show orders on a kitchen screen.", body:
+ "<p>Open <b>Device Manager, KDS</b> to connect a kitchen screen, and <b>Stations</b> to choose which items go to which station.</p>" +
+ "<p>A kitchen screen must always show new orders. In <b>Settings, Operations</b> switch on <b>Always live screen</b> on that device so it keeps checking for new orders even when nobody touches it.</p>" },
+{ id: "custom-addons", title: "Add a custom add-on to an item", sum: "Extra cheese, gift wrap and other one-off extras.", body:
+ "<p>When this is switched on for your account, every cart line has a <b>+ Custom add-on</b> button.</p>" +
+ "<ol><li>Tap <b>+ Custom add-on</b> on the item.</li><li>Enter a name and a price (0 or more) and save.</li></ol>" +
+ "<p>The add-on is added to the item price and the total. You can edit or remove it before payment. It prints on the kitchen ticket and receipt and appears in <b>Reports, Menu, Custom Add-on Sales</b>.</p>" +
+ "<div class='note'>It is off by default. Ask us to switch on <b>Custom add-ons</b> for your business.</div>" },
+{ id: "offline", title: "Working offline and syncing", sum: "What happens when the internet drops.", body:
+ "<p>The POS keeps working when the connection drops. Sales are saved on the device and sent to the cloud when the connection returns.</p>" +
+ "<ul><li>A status icon in the top bar shows whether the device is synced.</li><li>Changes made on one device appear on your other devices within a few seconds when they are online.</li><li>Cloud features such as billing, email receipts and card payments need a connection.</li></ul>" },
+{ id: "contact", title: "Contact support", sum: "We are here to help.", body:
+ "<ul><li>WhatsApp: <a href='https://wa.me/94778815628'>+94 77 881 5628</a></li><li>Email: <a href='mailto:hello@ceylonrylabs.io'>hello@ceylonrylabs.io</a></li></ul>" +
+ "<p>Tell us your business name, the device you are using and what you saw on screen.</p>" }
+];
+var list = document.getElementById("list"), view = document.getElementById("view"), q = document.getElementById("q");
+function text(a) { return (a.title + " " + a.sum + " " + a.body.replace(/<[^>]+>/g, " ")).toLowerCase(); }
+function current() { return (location.hash || "").slice(1); }
+function renderList() {
+  var term = q.value.trim().toLowerCase(), cur = current();
+  var shown = ARTICLES.filter(function (a) { return !term || text(a).indexOf(term) !== -1; });
+  list.innerHTML = shown.length ? shown.map(function (a) { return '<li><a href="#' + a.id + '"' + (a.id === cur ? ' aria-current="page"' : "") + ">" + a.title + "</a></li>"; }).join("") : '<li class="none">No articles match.</li>';
+}
+function renderView() {
+  var a = ARTICLES.filter(function (x) { return x.id === current(); })[0];
+  if (!a) {
+    view.innerHTML = "<h2>How can we help?</h2><p class='sum'>Choose an article.</p><div class='cards'>" + ARTICLES.map(function (x) { return '<a href="#' + x.id + '"><b>' + x.title + "</b><span>" + x.sum + "</span></a>"; }).join("") + "</div>";
+    document.title = "Help Center · Ceylonry POS";
+  } else {
+    view.innerHTML = "<h2>" + a.title + "</h2><p class='sum'>" + a.sum + "</p>" + a.body;
+    document.title = a.title + " · Help Center · Ceylonry POS";
+  }
+  renderList();
+}
+q.addEventListener("input", renderList);
+window.addEventListener("hashchange", function () { renderView(); window.scrollTo(0, 0); });
+renderView();
+</script>
+</body>
+</html>

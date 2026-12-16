@@ -77,7 +77,7 @@ export const DASHBOARD_SECTIONS = [
 		],
 	},
 	{ key: "market", view: "settings", title: "Market", icon: "shop", blurb: "Coming soon.", needs: [] },
-	{ key: "help", view: "settings", title: "Help Center", icon: "help", blurb: "Help articles, coming soon.", needs: [] },
+	{ key: "help", view: "settings", title: "Help Center", icon: "help", blurb: "Articles and answers.", needs: [] },
 ];
 
 /** True on dashboard.ceylonrylabs.io (any host that starts with dashboard.). */
