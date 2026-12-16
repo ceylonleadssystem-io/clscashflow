@@ -530,7 +530,7 @@ export function BillingPanel() {
 				)}
 				<div className="modal-body">
 					<div className="plan-settings-note billing-settings-note">
-						Monthly renewals show the next monthly due date. Annual renewals show the next yearly due date. Warnings begin three days before payment is due; the due date has a one-day grace period before access pauses.
+						Monthly invoices are created on the 5th and due on the 10th; yearly invoices are due on your joining date each year. A warning shows from the day an invoice is created. If it is still unpaid 5 days after the due date, the POS is deactivated until it is paid. Pay or turn on Auto pay at dashboard.ceylonrylabs.io under Billing & Payments.
 					</div>
 				</div>
 			</div>
