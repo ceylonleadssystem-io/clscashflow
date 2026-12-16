@@ -2,7 +2,7 @@
  * All Settings panels: business profile, locations, POS type, service charge, appearance theme,
  * text size and thickness, receipts and printing, customer feedback, billing, and plan and support.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BUSINESS_TYPE_OPTIONS, POS_TYPE_PRESETS } from "../../config/presets";
 import { hasCapability } from "../../config/capabilities";
 import { ORDER_CHANNELS, UI_THEMES } from "../../config/constants";
@@ -18,6 +18,7 @@ import { useFeature } from "../../store/FeatureProvider";
 import { usePos } from "../../store/PosProvider";
 import { useSession } from "../../store/SessionProvider";
 import { openBankTransfer } from "../../services/platform.service";
+import { onepayCall } from "../../services/onepay";
 import { LocationEditorModal } from "../../modals/LocationEditorModal";
 import { FONT_SIZES, FONT_WEIGHTS, useDisplayPrefs } from "../../hooks/useDisplayPrefs";
 import { applyDark, resolveDark, storedDark } from "../../utils/theme";
@@ -463,8 +464,31 @@ export function FeedbackPanel({ form, set }) {
 }
 
 export function BillingPanel() {
-	const { billing, authKind } = useSession();
-	if (authKind !== "appwrite" || !billing.profile) return null;
+	const { billing, authKind, auth } = useSession();
+	const [card, setCard] = useState({ enabled: false, subscribed: false, cancelAtPeriodEnd: false });
+	const [cycle, setCycle] = useState("monthly");
+	const [cardMsg, setCardMsg] = useState(() => (new URLSearchParams(location.search).get("card") === "done" ? "Card payment received. Your plan updates within a minute." : ""));
+	const hasProfile = authKind === "appwrite" && !!billing.profile;
+	useEffect(() => {
+		if (!hasProfile) return undefined;
+		let live = true;
+		onepayCall(auth, { action: "status" }).then((r) => live && r.ok && setCard(r));
+		return () => {
+			live = false;
+		};
+	}, [auth, hasProfile]);
+	if (!hasProfile) return null;
+	const payByCard = async () => {
+		setCardMsg("Opening the secure card page...");
+		const r = await onepayCall(auth, { action: "checkout", cycle });
+		if (r.ok && r.url) location.assign(r.url);
+		else setCardMsg(r.message || "Could not start the card payment.");
+	};
+	const stopCard = async () => {
+		const r = await onepayCall(auth, { action: "cancel" });
+		setCardMsg(r.ok ? "Card renewals will stop at the end of this period." : r.message);
+		if (r.ok) setCard((c) => ({ ...c, cancelAtPeriodEnd: true }));
+	};
 	const p = billing.profile;
 	const paid = p.paid === true || ["active", "manual-paid", "receipt-submitted", "payment-submitted"].includes(String(p.subscriptionStatus || "").toLowerCase());
 	const due = paid ? p.nextPaymentDue : p.trialEnd;
@@ -483,6 +507,27 @@ export function BillingPanel() {
 						Pay by bank transfer
 					</button>
 				</div>
+				{card.enabled && (
+					<div className="modal-body" id="billing-card">
+						<div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+							<select className="input" aria-label="Billing period" value={cycle} onChange={(e) => setCycle(e.target.value)} style={{ width: "auto" }}>
+								<option value="monthly">Monthly</option>
+								<option value="annual">Yearly</option>
+							</select>
+							<button className="btn gold" type="button" onClick={payByCard}>
+								{card.subscribed ? "Change card or plan" : "Pay by card"}
+							</button>
+							{card.subscribed && !card.cancelAtPeriodEnd && (
+								<button className="btn out" type="button" onClick={stopCard}>
+									Stop card renewals
+								</button>
+							)}
+						</div>
+						<div className="muted" role="status" style={{ marginTop: 6 }}>
+							{cardMsg || (card.subscribed ? (card.cancelAtPeriodEnd ? "Card renewals stop at the end of this period." : "Your card is charged automatically each period.") : "Your card is charged automatically each period, and you can stop at any time. Card details are entered on OnePay's secure page.")}
+						</div>
+					</div>
+				)}
 				<div className="modal-body">
 					<div className="plan-settings-note billing-settings-note">
 						Monthly renewals show the next monthly due date. Annual renewals show the next yearly due date. Warnings begin three days before payment is due; the due date has a one-day grace period before access pauses.
