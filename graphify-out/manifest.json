@@ -2676,9 +2676,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/PortalShell.jsx": {
-    "mtime": 1797433983.5524676,
-    "seen": 1797434093.973006,
-    "ast_hash": "39a5f60fab082d0d38c14357cd425804",
+    "mtime": 1797434469.7921443,
+    "seen": 1797434502.05293,
+    "ast_hash": "3e9987e77c5870ddf5c38a9559060f82",
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/ReportNav.jsx": {
@@ -2688,9 +2688,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/config/portal.js": {
-    "mtime": 1797433972.0694308,
-    "seen": 1797434093.9730291,
-    "ast_hash": "963c2c0627045a8b8f8ac664a92b0c89",
+    "mtime": 1797434469.792421,
+    "seen": 1797434502.0529542,
+    "ast_hash": "15f089425dd9130b7f046629459b3099",
     "semantic_hash": ""
   },
   "pos-react/src/config/shop.js": {
@@ -4536,9 +4536,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/views/dashboard/ComingSoon.jsx": {
-    "mtime": 1797433972.0535312,
-    "seen": 1797434093.9732459,
-    "ast_hash": "452bc86c738f1178c6ddefacfabb14c7",
+    "mtime": 1797434469.791659,
+    "seen": 1797434502.053185,
+    "ast_hash": "6cfd9a3d6308aeaf3e3810a85c5d5524",
     "semantic_hash": ""
   },
   "docs/setup/dashboard-setup.md": {
@@ -4557,6 +4557,12 @@
     "mtime": 1797434251.7623358,
     "seen": 1797434278.677513,
     "ast_hash": "d247051408a0ae59ba81d137372bc88e",
+    "semantic_hash": ""
+  },
+  "help/index.html": {
+    "mtime": 1797434442.2003613,
+    "seen": 1797434502.053279,
+    "ast_hash": "a0e85b27ccd2344fe83e7b30c0e540ce",
     "semantic_hash": ""
   }
 }

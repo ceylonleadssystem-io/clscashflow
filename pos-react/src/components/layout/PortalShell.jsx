@@ -26,6 +26,7 @@ const Timesheets = page(() => import("../../views/Timesheets"), "Timesheets");
 const Shop = page(() => import("../../views/Shop"), "Shop");
 const BillingPage = page(() => import("../../views/dashboard/BillingPage"), "BillingPage");
 const ComingSoon = page(() => import("../../views/dashboard/ComingSoon"), "ComingSoon");
+const HelpCenterLink = page(() => import("../../views/dashboard/ComingSoon"), "HelpCenterLink");
 
 export function PortalHome({ sections, open }) {
 	return (
@@ -93,7 +94,7 @@ export function PortalShell() {
 		else if (section === "billing") content = <BillingPage />;
 		else if (section === "account") content = sub === "users" ? <PortalSettingsPage key={sub} page="users" onOpen={(k) => open(section, k)} /> : <Settings only={["business"]} />;
 		else if (section === "market") content = <ComingSoon title="Market" text="Our marketplace for the POS and your business is on its way." />;
-		else if (section === "help") content = <ComingSoon title="Help Center" text="Help articles are on their way." />;
+		else if (section === "help") content = <HelpCenterLink />;
 	}
 
 	return (
