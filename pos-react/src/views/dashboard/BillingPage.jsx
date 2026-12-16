@@ -90,7 +90,8 @@ function InvoiceTable({ rows, loading, empty, business, onPay }) {
 							<td>{money(inv.amount)}</td>
 							<td>{{ paid: "Paid", void: "Void", waived: "Waived" }[inv.status] || "Unpaid"}</td>
 							<td style={{ whiteSpace: "nowrap" }}>
-								<button className="btn out" type="button" onClick={() => openInvoice(inv, business)}>View / Download</button>{" "}
+								<button className="btn out" type="button" onClick={() => openInvoice(inv, business)}>View</button>{" "}
+								<button className="btn out" type="button" onClick={() => openInvoice(inv, business, true)}>Download</button>{" "}
 								{onPay && inv.status === "unpaid" && (
 									<button className="btn gold" type="button" onClick={() => onPay(inv)}>Pay by card</button>
 								)}
