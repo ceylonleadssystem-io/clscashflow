@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/config/env.js": {
-    "mtime": 1795712248.7959273,
-    "seen": 1796019316.4907908,
-    "ast_hash": "e320c773a2b9c5e01b64a9a86c73d594",
+    "mtime": 1797429761.0964139,
+    "seen": 1797429870.114725,
+    "ast_hash": "6ed9c6b90d1a687f57b6bcebc805ad2e",
     "semantic_hash": ""
   },
   "pos-react/src/config/featurePresets.js": {
@@ -1326,9 +1326,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/tests/cloud.test.js": {
-    "mtime": 1793069601.1074398,
-    "seen": 1793292707.863892,
-    "ast_hash": "1439a5ba7be4db60b8d97f216da26e3a",
+    "mtime": 1797429770.8444269,
+    "seen": 1797429870.11489,
+    "ast_hash": "7f080ff2e6c04657dbf87678ea908bcd",
     "semantic_hash": ""
   },
   "pos-react/src/tests/customers.test.js": {
@@ -1926,9 +1926,9 @@
     "semantic_hash": ""
   },
   "docs/reference/database-and-sync-changes.md": {
-    "mtime": 1791904987.8084402,
-    "seen": 1792303007.45456,
-    "ast_hash": "8ad7944d8d7b95bcd4739c237067e4c7",
+    "mtime": 1797429761.0976007,
+    "seen": 1797429870.115052,
+    "ast_hash": "c784743f2913da601c4a825ef8cf5a97",
     "semantic_hash": ""
   },
   "docs/reference/logging.md": {
@@ -2004,9 +2004,9 @@
     "semantic_hash": ""
   },
   "pos-react/README.md": {
-    "mtime": 1794860574.1735103,
-    "seen": 1794865144.768907,
-    "ast_hash": "0afb689635871d6366fbcb001985495c",
+    "mtime": 1797429761.0979736,
+    "seen": 1797429870.115072,
+    "ast_hash": "418c476f2cf5c5ee5e1bc86df7aec7af",
     "semantic_hash": ""
   },
   "pos-react/admin.html": {
