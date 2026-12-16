@@ -8,6 +8,7 @@ const { createPurger, realDeps, businessLabel, confirmWord } = require('../lib/a
 const { cleanNewAccount, buildNewAccount, BUSINESS_TYPES } = require('../lib/new-account');
 const configMerge = require('../lib/config-merge');
 const { appsUsed } = require('../lib/apps-used');
+const billing = require('../lib/billing-cycle');
 
 
 function headers() {
@@ -448,6 +449,7 @@ async function handle(event) {
       if(!receiptId)return response(400,{ok:false,error:'Select a payment receipt.'});
       await db.collection('subscriptionPayments').doc(receiptId).set({status:'verified',verifiedAtUtc:now,verifiedBy:ADMIN_EMAIL,billingCycle:cycle,amountLkr:amount},{merge:true});
       await db.collection('users').doc(uid).set({posPaid:true,posAccountPaused:false,posSubscriptionStatus:'active',posAccountStatus:accountStatus(profile)==='test'?'test':'live',posBillingCycle:cycle,posPaymentVerifiedAtUtc:now,posNextPaymentDue:addBillingPeriod(now,cycle),posPaymentReminderStatus:'paid',updatedAt:admin.firestore.FieldValue.serverTimestamp()},{merge:true});
+      await billing.settleOldest(lib, uid, 'bank-transfer').catch(function(e){ log.warn('invoice not settled', { uid, status: e.statusCode }); });
       log.info('payment confirmed',{uid,receiptId,cycle});
       return response(200,{ok:true,nextPaymentDue:addBillingPeriod(now,cycle)});
     }
@@ -456,8 +458,30 @@ async function handle(event) {
       const cycle=body.billingCycle==='annual'?'annual':'monthly',now=new Date().toISOString(),amount=Number(body.amountLkr)||(cycle==='annual'?62000:5500),paymentId='pos-admin-'+uid+'-'+Date.now();
       await db.collection('subscriptionPayments').doc(paymentId).set({uid,email:profile.email||'',businessName:profile.posBusinessName||profile.bizName||'',plan:'pos',status:'verified',source:'admin-confirmed',billingCycle:cycle,amountLkr:amount,period:now.slice(0,7),receivedAtUtc:now,verifiedAtUtc:now,verifiedBy:ADMIN_EMAIL});
       const nextPaymentDue=addBillingPeriod(now,cycle);await db.collection('users').doc(uid).set({posPaid:true,posAccountPaused:false,posSubscriptionStatus:'active',posAccountStatus:accountStatus(profile)==='test'?'test':'live',posBillingCycle:cycle,posPaymentVerifiedAtUtc:now,posNextPaymentDue:nextPaymentDue,posPaymentReminderStatus:'paid',updatedAt:admin.firestore.FieldValue.serverTimestamp()},{merge:true});
+      await billing.settleOldest(lib, uid, 'admin').catch(function(e){ log.warn('invoice not settled', { uid, status: e.statusCode }); });
       log.info('payment recorded',{uid,paymentId,cycle});
       return response(200,{ok:true,nextPaymentDue,paymentId});
+    }
+
+    if (action === 'relief') {
+      // Relief for a client: waive one invoice (their period is treated as paid), or move the lock date later by some days.
+      const path = 'users/' + uid + '/posInvoices', now = new Date().toISOString();
+      if (body.waive === true) {
+        const row = await lib.getDocument(path, clean(body.invoiceId, 80));
+        if (!row || row.data.status !== 'unpaid') return response(400, { ok: false, error: 'Choose an unpaid invoice to waive.' });
+        await lib.upsertDocument(path, row.id, { status: 'waived', waivedAtUtc: now, waivedBy: ADMIN_EMAIL }, true);
+        await billing.settle(lib, uid, row.data);
+        log.info('invoice waived', { uid, invoice: row.id });
+        return response(200, { ok: true });
+      }
+      const days = Math.floor(Number(body.days));
+      if (!(days >= 1 && days <= 60)) return response(400, { ok: false, error: 'Choose between 1 and 60 days.' });
+      const current = await billing.recompute(lib, uid);
+      const until = new Date(Math.max(Date.parse(current.posBillingLockAt || '') || 0, Date.parse(now)) + days * 86400000).toISOString();
+      await lib.upsertDocument('users', uid, { posBillingReliefUntil: until, posBillingReliefAtUtc: now, posBillingReliefBy: ADMIN_EMAIL }, true);
+      const next = await billing.recompute(lib, uid);
+      log.info('relief given', { uid, days });
+      return response(200, { ok: true, lockAt: next.posBillingLockAt });
     }
 
     if (action === 'extendTrial') {
@@ -618,7 +642,12 @@ async function handle(event) {
       };
       if (inv.tax && typeof inv.tax === 'object') doc.tax = { enabled: inv.tax.enabled === true, rate: clampNum(inv.tax.rate, 0, 100), amount: clampNum(inv.tax.amount, 0, 1e12) };
       if (inv.extras && typeof inv.extras === 'object') doc.extras = { description: clean(inv.extras.description, 200), amount: clampNum(inv.extras.amount, 0, 1e12) };
+      const prev = await lib.getDocument('users/' + uid + '/posInvoices', number).catch(function() { return null; });
+      const becamePaid = doc.status === 'paid' && !(prev && prev.data && prev.data.status === 'paid');
+      if (becamePaid) { doc.paidAtUtc = now; doc.paidBy = 'admin'; }
       await db.collection('users/' + uid + '/posInvoices').doc(number).set(doc, { merge: true });
+      // paying an invoice moves the paid-through date to the end of its period; any save refreshes the POS warning and lock date
+      await (becamePaid ? billing.settle(lib, uid, Object.assign({}, prev && prev.data, doc)) : billing.recompute(lib, uid)).catch(function(e) { log.warn('billing state not refreshed', { uid, status: e.statusCode }); });
       return response(200, { ok: true, invoice: doc });
     }
 

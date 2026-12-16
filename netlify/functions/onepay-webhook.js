@@ -3,6 +3,7 @@
 // every change is "set the account to this state", never "add to it".
 const lib = require('../lib/appwrite');
 const onepay = require('../lib/onepay');
+const billing = require('../lib/billing-cycle');
 const log = require('../lib/log').createLogger('onepay-webhook');
 
 const reply = function(statusCode, body) { return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }; };
@@ -26,12 +27,13 @@ exports.handler = async function handler(event) {
     const profileDoc = uid ? await lib.getDocument('users', uid) : null;
     const profile = profileDoc && profileDoc.data || {};
     const invoiceId = lib.clean((ev.data.object.metadata || {}).invoice, 80);
-    const invoiceDoc = uid && invoiceId && ev.type.indexOf('authorization.') === 0 ? await lib.getDocument('users/' + uid + '/posInvoices', invoiceId) : null;
+    const invoiceDoc = uid && invoiceId && (ev.type.indexOf('authorization.') === 0 || ev.type === 'payment.succeeded') ? await lib.getDocument('users/' + uid + '/posInvoices', invoiceId) : null;
     const plan = onepay.planEvent(ev, sub, profile, new Date().toISOString(), invoiceDoc && invoiceDoc.data);
     if (!plan) return reply(200, { ok: true, ignored: true });
     if (plan.capture) await onepay.api('POST', '/authorizations/' + encodeURIComponent(plan.capture) + '/capture');
     if (Object.keys(plan.patch).length) await lib.upsertDocument('users', plan.uid, Object.assign({ updatedAt: new Date().toISOString() }, plan.patch), true);
     if (plan.invoiceUpdate) await lib.upsertDocument('users/' + plan.uid + '/posInvoices', plan.invoiceUpdate.id, plan.invoiceUpdate.fields, true);
+    if (plan.invoiceUpdate) await billing.recompute(lib, plan.uid); // the warning and the lock date follow the invoices
     if (plan.payment) {
       const p = plan.payment;
       await lib.upsertDocument('subscriptionPayments', p.id, Object.assign({ uid: plan.uid, email: profile.email || '', businessName: profile.posBusinessName || profile.bizName || '' }, p), true);

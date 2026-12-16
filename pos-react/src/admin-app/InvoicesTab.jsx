@@ -63,6 +63,26 @@ export function InvoicesTab({ account, profile, settings, save, saving, invoices
 		await adminApi({ action: "saveInvoice", userId: account.id, invoice: { ...inv, status } });
 		reload();
 	};
+	const [reliefDays, setReliefDays] = useState("5");
+	// relief: move the lock date later, or waive one unpaid invoice (its period is then treated as paid)
+	const giveRelief = async () => {
+		try {
+			const r = await adminApi({ action: "relief", userId: account.id, days: Number(reliefDays) });
+			ui.notice("Relief given" + (r.lockAt ? ". The POS now deactivates on " + new Date(r.lockAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "") + ".");
+			reload();
+		} catch (e) {
+			ui.alert(e.message);
+		}
+	};
+	const waive = async (inv) => {
+		if (!(await ui.confirm("Waive invoice " + inv.number + "? The client is treated as having paid it."))) return;
+		try {
+			await adminApi({ action: "relief", userId: account.id, waive: true, invoiceId: inv.id });
+			reload();
+		} catch (e) {
+			ui.alert(e.message);
+		}
+	};
 	const plainTier = PLANS.find((p) => p.id === tier);
 	return (
 		<div className="admin-two">
@@ -171,6 +191,12 @@ export function InvoicesTab({ account, profile, settings, save, saving, invoices
 				<div className="panel-head">
 					<div className="panel-title">Invoice history</div>
 				</div>
+				<div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
+					<span className="muted">Relief: give the client</span>
+					<input className="input" type="number" min="1" max="60" aria-label="Relief days" style={{ width: 80 }} value={reliefDays} onChange={(e) => setReliefDays(e.target.value)} />
+					<span className="muted">more days before the POS deactivates</span>
+					<button className="btn out" type="button" onClick={giveRelief}>Give relief</button>
+				</div>
 				<div className="table-wrap">
 					<table style={{ minWidth: 0 }}>
 						<thead>
@@ -188,6 +214,9 @@ export function InvoicesTab({ account, profile, settings, save, saving, invoices
 										{inv.number}
 										<small className="table-subcategory">
 											{inv.period} · {inv.exception ? "fixed" : inv.tier}
+											{inv.periodStart ? " · " + inv.periodStart + " to " + inv.periodEnd : ""}
+											{inv.dueDate ? " · due " + String(inv.dueDate).slice(0, 10) : ""}
+											{inv.paidBy ? " · paid by " + inv.paidBy : ""}
 											{inv.tax?.amount ? " · tax " + fmt(inv.tax.amount) : ""}
 											{inv.emailedTo ? " · e-mailed" : ""}
 										</small>
@@ -198,12 +227,18 @@ export function InvoicesTab({ account, profile, settings, save, saving, invoices
 											<option value="unpaid">Unpaid</option>
 											<option value="paid">Paid</option>
 											<option value="void">Void</option>
+											<option value="waived">Waived</option>
 										</select>
 									</td>
 									<td>
 										<button className="btn out" onClick={() => resend(inv)}>
 											E-mail
 										</button>
+										{inv.status === "unpaid" && (
+											<button className="btn out" type="button" onClick={() => waive(inv)}>
+												Waive
+											</button>
+										)}
 									</td>
 								</tr>
 							))}

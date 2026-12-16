@@ -234,7 +234,7 @@ export function SessionProvider({ children }) {
 				const allowed = accessAllowed(profile);
 				setPlatformProfile(profile);
 				setBilling((b) => {
-					if (b.allowed === allowed && b.profile?.subscriptionStatus === profile.subscriptionStatus) return b;
+					if (b.allowed === allowed && b.profile?.subscriptionStatus === profile.subscriptionStatus && b.warning === billingWarning(profile)) return b;
 					return { profile, allowed, warning: billingWarning(profile) };
 				});
 				if (!allowed) renderPaywall(profile);

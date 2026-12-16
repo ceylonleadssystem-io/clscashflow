@@ -6,6 +6,7 @@
 // make to them, so the bank-transfer flow and the card flow end in the same state and the paywall needs no change.
 
 const crypto = require('crypto');
+const billing = require('./billing-cycle');
 
 const API = 'https://api.onepay.lk/v4';
 const TIERS = ['starter', 'business', 'pro']; // Enterprise is a one-time, quoted price: not sold by card
@@ -61,6 +62,10 @@ function planEvent(event, sub, profile, nowIso, invoice) {
   const meta = function(o) { return (o && o.metadata) || {}; };
   switch (event && event.type) {
     case 'checkout.session.completed': {
+      // a card saved for auto pay: invoices are charged to it on their due date (billing-scheduled)
+      if (obj.mode === 'setup' && meta(obj).uid && meta(obj).autopay && obj.customer && obj.payment_method) {
+        return { uid: meta(obj).uid, patch: { posAutopay: true, posAutopayCustomerId: obj.customer, posAutopayMethod: obj.payment_method, posAutopayAtUtc: nowIso } };
+      }
       if (obj.mode !== 'subscription' || !obj.subscription || !meta(obj).uid) return null;
       const old = profile.posOnepaySubscriptionId;
       return {
@@ -99,22 +104,29 @@ function planEvent(event, sub, profile, nowIso, invoice) {
       const m = meta(obj);
       return m.uid && m.invoice && invoice && invoice.status !== 'paid' ? { uid: m.uid, patch: {}, capture: obj.id } : null;
     }
+    case 'payment.failed': {
+      const m = meta(obj);
+      if (!m.uid || !m.invoice) return null;
+      return { uid: m.uid, patch: {}, invoiceUpdate: { id: m.invoice, fields: { autopayRef: '', autopayFailedAtUtc: nowIso, autopayDecline: String(obj.decline_code || obj.message || '').slice(0, 100) } } }; // tried again on the next daily run
+    }
+    case 'payment.succeeded':
     case 'authorization.captured': {
       const m = meta(obj);
       if (!m.uid || !m.invoice || !invoice || invoice.status === 'paid') return null; // paid already: a repeated event must not extend access twice
-      const cycle = profile.posBillingCycle === 'annual' ? 'annual' : 'monthly';
+      // an invoice with a period (made by the billing run) is paid through the end of that period; an older administrator invoice adds one period
+      const cycle = invoice.period === 'yearly' ? 'annual' : invoice.period === 'monthly' ? 'monthly' : profile.posBillingCycle === 'annual' ? 'annual' : 'monthly';
       const base = new Date(Math.max(Date.parse(nowIso), Date.parse(profile.posNextPaymentDue || '') || 0)).toISOString();
       return {
         uid: m.uid,
         patch: {
           posPaid: true, posAccountPaused: false, posSubscriptionStatus: 'active', posAccountStatus: profile.posAccountStatus === 'test' ? 'test' : 'live',
-          posPaymentVerifiedAtUtc: nowIso, posNextPaymentDue: addPeriod(base, cycle), posPaymentReminderStatus: 'paid'
+          posPaymentVerifiedAtUtc: nowIso, posBillingCycle: cycle, posNextPaymentDue: invoice.periodEnd ? billing.dayStartIso(invoice.periodEnd) : addPeriod(base, cycle), posPaymentReminderStatus: 'paid'
         },
         payment: {
           id: 'onepay-' + obj.id, status: 'verified', source: 'onepay-invoice', plan: 'pos', tier: invoice.tier || '', billingCycle: cycle,
           amountLkr: Number(obj.amount) / 100 || 0, currency: 'LKR', period: nowIso.slice(0, 7), receivedAtUtc: nowIso, verifiedAtUtc: nowIso, onepayInvoiceId: m.invoice
         },
-        invoiceUpdate: { id: m.invoice, fields: { status: 'paid', paidAtUtc: nowIso, paidBy: 'card', onepayAuthorizationId: obj.id, onepayTransactionId: obj.onepay_transaction_id || '' } }
+        invoiceUpdate: { id: m.invoice, fields: { status: 'paid', paidAtUtc: nowIso, paidBy: event.type === 'payment.succeeded' ? 'auto pay' : 'card', onepayAuthorizationId: obj.id, onepayTransactionId: obj.onepay_transaction_id || '' } }
       };
     }
     default:

@@ -2,7 +2,7 @@
  * Root of the POS app: builds the provider tree (UI, session, data, features, modals, POS, checkout) and
  * chooses what to show - loading bar, business sign-in, staff PIN gate, stock-count page or the main Shell.
  */
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { UiProvider, useUi } from "./store/UiProvider";
 import { SessionProvider, useSession } from "./store/SessionProvider";
 import { DataProvider, useData } from "./store/DataProvider";
@@ -109,6 +109,8 @@ function SupportBridge() {
 	return null;
 }
 
+const BillingPage = lazy(() => import("./views/dashboard/BillingPage").then((m) => ({ default: m.BillingPage })));
+
 /** The dashboard has no PIN: the business email and password already identify the owner, so the owner user is signed in straight away. */
 function DashboardEntry() {
 	const { staffLogin } = usePos();
@@ -121,6 +123,21 @@ function DashboardEntry() {
 	if (!data.ready) return <Loading>Opening your dashboard...</Loading>;
 	if (!owner || error) return <StaffGate />; // no owner user to sign in as: fall back to the PIN screen
 	return <Loading>Opening your dashboard...</Loading>;
+}
+
+/** The dashboard of a business whose POS is deactivated for non-payment: only Billing & Payments, so the invoice can be paid. */
+function BillingOnly() {
+	const { signOut } = useSession();
+	return (
+		<main className="main" style={{ maxWidth: 960, margin: "0 auto", padding: 16 }}>
+			<h1>Billing &amp; Payments</h1>
+			<p className="muted">Your POS is deactivated until the invoice below is paid. It reactivates as soon as the payment is confirmed.</p>
+			<Suspense fallback={<Loading>Loading…</Loading>}>
+				<BillingPage />
+			</Suspense>
+			<button className="btn out" type="button" onClick={signOut} style={{ marginTop: 12 }}>Sign Out Business</button>
+		</main>
+	);
 }
 
 function Gate() {
@@ -136,7 +153,8 @@ function Gate() {
 	useEffect(() => {
 		if (restoredNotice) ui.notice("Your saved POS items were restored and synced.");
 	}, [restoredNotice, ui]);
-	if (!billing.allowed) return <Loading>Subscription payment required. Complete the payment dialog to continue.</Loading>;
+	if (!billing.allowed && isDashboardHost()) return <BillingOnly />; // a locked business can still reach its invoices to pay
+	if (!billing.allowed) return <Loading>Subscription payment required. Pay your invoice at dashboard.ceylonrylabs.io, or complete the payment dialog.</Loading>;
 	if (!currentUser && !support && isDashboardHost()) return <DashboardEntry />;
 	if (!currentUser && !support)
 		return (

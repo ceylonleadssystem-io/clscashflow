@@ -1,46 +1,46 @@
 # Graph Report - clscashflow  (2026-12-16)
 
 ## Corpus Check
-- 633 files · ~1,471,285 words
+- 637 files · ~1,476,316 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: .css 16, (none) 5, .webmanifest 2)
 
 ## Summary
-- 5787 nodes · 17931 edges · 298 communities (203 shown, 95 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 658 edges (avg confidence: 0.86)
+- 5836 nodes · 18034 edges · 307 communities (210 shown, 97 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 674 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6ef5899f`
+- Built from commit: `733876dc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - ai-keys.js
-- pos/supplierBilling.js
-- menuAdmin.js
+- pos/purchasing.js
+- database.js
 - helper/package.json
 - Ceylo.jsx
 - appwrite.js
 - c
 - __awaiter
 - lib/invoice-share.js
-- printing.js
+- diagnostics.service.js
 - settings.js
-- shopify-webhook.js
+- security.js
 - assets/catalog.js
 - pos/onlineOrders.js
 - logger.js
 - admin-data.js
 - PosStore.js
-- timesheetEdit.test.js
+- pos/staff.js
 - ceylonry-site-runtime.js
 - labelPrinter.js
 - b
 - store.mjs
 - pos.mjs
 - esc
-- OnlineOrders.jsx
+- PosProvider.jsx
 - pos-routing.test.js
 - SessionProvider.jsx
 - LocalAuthProvider
@@ -49,21 +49,21 @@
 - appwrite-compat.js
 - pos-industry-tools.js
 - public/assets/platform.js
-- pos/catalog.js
-- tables/index.js
-- onepay.test.js
+- menuAdmin.js
+- defineTable.js
+- billing-cycle.js
 - vitest
 - invoiceEscape
 - reportBuilders.js
 - pos-admin-accounts.test.js
 - invoiceEscape
-- CheckoutProvider.jsx
-- ref_node_fs
-- KanbanApp.jsx
+- imageTools.js
+- pagePath
+- AdminApp.jsx
 - d
 - money
 - security-endpoints.test.js
-- systemOptions.js
+- SettingsHome.jsx
 - qrBrand.js
 - Modal
 - render
@@ -75,16 +75,16 @@
 - render
 - pos/sales.js
 - mountBillingWidget
-- useUi
+- usePos
 - documents.js
-- salesLog.js
+- ViewRouter.jsx
 - logic.mjs
 - pos-react/package.json
 - boot
-- domain.test.js
+- plans.js
 - getAuthUser
-- localAdmin.js
-- react
+- BarcodeModal.jsx
+- react-dom
 - pos/detailing.js
 - Client
 - Z
@@ -93,7 +93,7 @@
 - kds-store.js
 - mountBillingWidget
 - cloud.service.js
-- supportProtocol.test.js
+- hash-admin-password.mjs
 - EodPanel.jsx
 - m
 - xk
@@ -107,29 +107,29 @@
 - serviceWorker.test.js
 - assist.js
 - appwrite-compat-session.test.js
-- account-purge.test.js
+- functions/menu-share.js
 - ready.js
-- buildReport
+- dateStr
 - nowIso
 - UsersPages.jsx
 - guard
 - Root test-suite audit (169 failing tests)
-- businessTypeLocked
+- Settings section: build status and plan
 - User guide
 - pos-admin-support-role.test.js
-- DevicePages.jsx
+- printing.js
 - admin-auth.js
 - ni
 - Administrator guide
-- useData
+- react
 - kanban-board.js
 - kds-pair.test.js
 - Locale
 - shopifyOrders.test.js
 - 5. Phases
-- orders.js
+- domain.test.js
 - Tables.jsx
-- security.js
+- appwriteAdmin
 - supportLive.js
 - functions/support-session.js
 - Ce
@@ -143,19 +143,19 @@
 - B
 - lib/ogf-push.js
 - diagnosticsShared.js
-- usePos
+- reports.test.js
 - KdsApp.jsx
 - isAppwrite
 - Detailing.jsx
 - Ceylonry POS — React + WatermelonDB
-- supportViewerState.js
+- dashboard-billing.js
 - Migration plan: from Netlify and Appwrite to our own server (Peek Hosting VPS)
-- AdminApp.jsx
-- kanban-board.test.js
-- createLogger
+- AccountDetail.jsx
+- ogf-push-function.test.js
+- receiptPrinter.js
 - diagnostics-store.js
-- scanner.js
-- lib/shopify-oauth.js
+- barcodeScanner
+- shopify-store.js
 - appwrite-files.js
 - setup.js
 - payable-create-checkout.js
@@ -164,77 +164,86 @@
 - pos-admin-rollup.test.js
 - POS variants (verticals)
 - landing-motion.js
-- PosProvider.jsx
-- PortalShell.jsx
+- link.js
+- App.jsx
 - config-merge.js
 - build.py
-- InsightPanels.jsx
-- Ceylonry POS: New Feature Roll-out Notes
-- adminApi.js
-- Features
 - adminInsights.js
+- Ceylonry POS: New Feature Roll-out Notes
+- supportViewerState.js
+- Features
+- systemOptions.js
 - Ceylonry POS: release notes, 2026-11-23
 - dependencies
 - env.js
 - Features
 - ogf-push.test.js
-- common.js
+- pos/inventory.js
 - package.json
 - SupportViewer.jsx
 - OGF POS-02 UAT in Postman
 - Live support session: relay server and testing
 - lib/support-session.js
-- growth-partner-commissions.test.js
-- taxes.test.js
+- Architecture
+- salesLog.js
 - SystemOptionsPages.jsx
-- subscription.js
+- localAdmin.js
 - OnePay card payments (subscription billing)
 - Role
 - Ceylonry POS: Release Notes, 2026-11-18
 - labelPrinter
 - README.md
-- account-danger-zone.js
+- supportProtocol.test.js
 - pos-address.test.js
-- form
+- usb.js
 - Deployment & operations
-- domain/inventory.js
+- growth-partner-commissions.test.js
 - printer-logo.test.js
 - POS administration portal
 - hardware-order.js
 - Functions
-- react-dom
+- AssignmentTree
 - supportControl.js
-- MenuTab.jsx
+- domain/catalog.js
 - adminAnalytics.js
-- Settings section: build status and plan
-- LiveSupportPanel.jsx
+- scanner.js
+- appwriteCompat.test.js
 - Databases
-- link.js
+- net.js
 - print-helper.test.js
 - useInstall.js
-- POS app (browser)
+- migrate-pos-to-own-database.js
 - boot
-- hasCapability
-- pos/purchasing.js
+- useData
+- pos-admin-catalog.test.js
 - analytics.js
 - step
 - Graphql
-- pos-handoff.test.js
+- Shopify orders into the POS: feasibility
 - Messaging
-- imageStorage.test.js
+- node-appwrite
 - KdsHealthPages.jsx
 - normalizePlan
+- Shopify online orders: setup guide (for people and agents)
+- fetch-helper-installers.mjs
 - AppwriteAuthProvider
-- deviceProfile.test.js
+- SupportBanner.jsx
+- networkPrinter.js
 - onboarding-terms-acceptance.test.js
+- admin-visits-conversion.test.js
 - Project structure
 - FakePc
+- priority-support-chat.test.js
 - Development guide
 - insightsRollup
 - adminInsightsParity.test.js
-- SettingsHome.jsx
+- devDependencies
+- scripts
+- vite.config.js
+- POS app (browser)
+- Test plan
 - Business dashboard (dashboard.ceylonrylabs.io)
-- pos-reported-bugs.test.js
+- ref_node_fs
 - app.mjs
 
 ## God Nodes (most connected - your core abstractions)
@@ -243,7 +252,7 @@
 3. `react` - 154 edges
 4. `money()` - 112 edges
 5. `useFeature()` - 103 edges
-6. `vitest` - 98 edges
+6. `vitest` - 99 edges
 7. `__awaiter()` - 93 edges
 8. `Modal()` - 76 edges
 9. `nowIso()` - 76 edges
@@ -256,27 +265,27 @@
   docs/migration/self-hosting-plan.md → netlify/lib/appwrite.js
 - `Troubleshooting` --references--> `queryDocuments()`  [INFERRED]
   pos-react/docs/deployment.md → netlify/lib/appwrite.js
+- `7. Troubleshooting` --references--> `cancelOrder()`  [INFERRED]
+  docs/integrations/shopify-setup-guide.md → netlify/lib/shopify-admin.js
 - `Delivered (slice 9): sent-item approval, Categories, catalogue edits on drafts` --references--> `applyCatalogDrafts()`  [INFERRED]
   docs/settings-build-plan.md → pos-react/src/services/pos/catalog.js
-- `Points the Postman guide shows (to confirm with OGF)` --references--> `Sales()`  [INFERRED]
-  docs/ogf-postman/README.md → pos-react/src/views/Sales.jsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (298 total, 95 thin omitted)
+## Communities (307 total, 97 thin omitted)
 
 ### Community 0 - "ai-keys.js"
-Cohesion: 0.07
-Nodes (40): Anthropic, contextText(), { getUserFromEvent, getDocument, clean }, { guard, reply }, keys, line(), log, admin (+32 more)
+Cohesion: 0.12
+Nodes (23): Anthropic, ask(), crypto, docId(), { getDocument, upsertDocument, deleteDocument }, keyFor(), { listModels }, load() (+15 more)
 
-### Community 1 - "pos/supplierBilling.js"
-Cohesion: 0.11
-Nodes (35): nextNumber(), PO_STATUS, receivingProgress(), C, dayCount(), daysOverdue(), here(), invoices() (+27 more)
+### Community 1 - "pos/purchasing.js"
+Cohesion: 0.05
+Nodes (71): EmailJS order e-mail template, Error: "Template: One or more dynamic variables are corrupted", Set it up, Variables the POS sends (all ready-to-show text, money already formatted), activeTaxes(), canReceive(), firstError(), n() (+63 more)
 
-### Community 2 - "menuAdmin.js"
-Cohesion: 0.08
-Nodes (43): allowedCategoryKeys(), APPLY_KEYS, assignItems(), brief(), cleanGlobalModifier(), cleanLimit(), cleanMenu(), cleanPrefixes() (+35 more)
+### Community 2 - "database.js"
+Cohesion: 0.12
+Nodes (18): log, migrations, tableColumns(), TYPE, CashShift, Customer, InventoryItem, Location (+10 more)
 
 ### Community 3 - "helper/package.json"
 Cohesion: 0.07
@@ -287,8 +296,8 @@ Cohesion: 0.12
 Nodes (28): AskCeylo(), CeyloButton(), CeyloMascot(), CeyloPanel(), DOT, EYES, Item(), MOVES (+20 more)
 
 ### Community 5 - "appwrite.js"
-Cohesion: 0.11
-Nodes (57): 2.3 The seams that make this manageable, Phase 3: Data layer (5 to 8 days), deleteWorkspace(), bodyOf(), handle(), handler(), {headers,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,canRead,canWrite,sanitizeProfileWrite}, itemTime() (+49 more)
+Cohesion: 0.08
+Nodes (71): 2.3 The seams that make this manageable, Phase 3: Data layer (5 to 8 days), crypto, deleteAuthUser(), deleteOperationalData(), deleteWorkspace(), feedbackId(), handler() (+63 more)
 
 ### Community 6 - "c"
 Cohesion: 0.12
@@ -299,8 +308,8 @@ Cohesion: 0.10
 Nodes (3): Account, AppwriteException, __awaiter()
 
 ### Community 8 - "lib/invoice-share.js"
-Cohesion: 0.07
-Nodes (67): {
+Cohesion: 0.11
+Nodes (46): {
   clean,
   headers,
   getUserFromEvent,
@@ -317,27 +326,27 @@ Nodes (67): {
   sanitizePublicInvoice,
   buildReminderMessage,
   assertSourceAccess
-}, publicBase(), response() (+59 more)
+}, publicBase(), response() (+38 more)
 
-### Community 9 - "printing.js"
-Cohesion: 0.22
-Nodes (15): isDirectKind(), receiptPlan(), receiptSetupHint(), kitchenPrinterHook(), docCtx(), downloadReceipt(), locationFor(), log (+7 more)
+### Community 9 - "diagnostics.service.js"
+Cohesion: 0.13
+Nodes (21): buildLogText(), checkIn(), cloudSignals(), handled, localPosSignals, log, POLL_MS, _resetForTests() (+13 more)
 
 ### Community 10 - "settings.js"
-Cohesion: 0.08
-Nodes (59): discountSetup(), changedCategoryStations(), cleanStations(), draftChanges(), taxUses(), activeThirdParty(), MAX_NAME, move() (+51 more)
+Cohesion: 0.07
+Nodes (64): PAYMENT_METHODS, SPLIT_PAYMENT_METHODS, SUPPORT_CODE_TTL_MS, catalogDraftChanges(), draftList(), discountSetup(), changedCategoryStations(), cleanStations() (+56 more)
 
-### Community 11 - "shopify-webhook.js"
-Cohesion: 0.08
-Nodes (33): esc(), { guard, siteOrigin }, handler(), money(), nodemailer, { validEmail }, clean(), esc() (+25 more)
+### Community 11 - "security.js"
+Cohesion: 0.05
+Nodes (68): ADMIN_PASSWORD_SHA256, correctAdminCredential(), crypto, handler(), isTransient(), log, { originAllowed, rateLimited, clientIp }, response() (+60 more)
 
 ### Community 12 - "assets/catalog.js"
-Cohesion: 0.23
-Nodes (25): act(), analytics(), bind(), closeModal(), docs(), exportCsv(), filtered(), importCsv() (+17 more)
+Cohesion: 0.15
+Nodes (42): act(), analytics(), bind(), bindCategoryField(), bindMoneyInputs(), button(), categories(), categoryField() (+34 more)
 
 ### Community 13 - "pos/onlineOrders.js"
-Cohesion: 0.14
-Nodes (30): cleanTracking(), trackingError(), inboxToOpenOrder(), matchSku(), onlineLines(), openOrderIdOf(), POS_CURRENCY, rateFor() (+22 more)
+Cohesion: 0.09
+Nodes (54): ONLINE_CHANNELS, canAccept(), canDecline(), canFulfill(), canPack(), canTrack(), CARRIERS, cleanTracking() (+46 more)
 
 ### Community 14 - "logger.js"
 Cohesion: 0.12
@@ -348,20 +357,20 @@ Cohesion: 0.11
 Nodes (38): { appwriteAdmin, ADMIN_EMAIL }, buildRevenueStats(), add(), buildStats(), countQuery(), createPartnerCommission(), crypto, ensureExpiredTrialPaymentRequests() (+30 more)
 
 ### Community 16 - "PosStore.js"
-Cohesion: 0.14
-Nodes (19): PosStore, decode(), encode(), attachLines(), categoryId(), hintSeq(), LEGACY_ARRAY_TABLES, log (+11 more)
+Cohesion: 0.13
+Nodes (21): Data model, PosStore, 5. Data layer (WatermelonDB), decode(), encode(), attachLines(), categoryId(), hintSeq() (+13 more)
 
-### Community 18 - "timesheetEdit.test.js"
-Cohesion: 0.21
-Nodes (16): AUDIT_ACTION, dayOf(), entryError(), entryLocked(), fromLocalInput(), LOCK_MONTHS, lockDate(), MAX_SHIFT_MS (+8 more)
+### Community 18 - "pos/staff.js"
+Cohesion: 0.11
+Nodes (34): userLimitError(), AUDIT_ACTION, auditDetails(), dayOf(), diffEntry(), entryError(), entryLocked(), fromLocalInput() (+26 more)
 
 ### Community 19 - "ceylonry-site-runtime.js"
 Cohesion: 0.04
 Nodes (71): $a(), Ab(), Bd(), bh(), bj(), ch(), Ck(), cn() (+63 more)
 
 ### Community 20 - "labelPrinter.js"
-Cohesion: 0.12
-Nodes (31): cleanBarcode(), CODE128, code128Units(), code128Values(), drawCode128(), sizedBarcode(), alignmentAdjust(), barcodeLabelCopy() (+23 more)
+Cohesion: 0.14
+Nodes (25): CODE128, code128Units(), code128Values(), drawCode128(), crc32(), crcTable, DEFAULT_LABEL_STOCK, downloadLabelPng() (+17 more)
 
 ### Community 21 - "b"
 Cohesion: 0.08
@@ -369,35 +378,35 @@ Nodes (58): ac(), an(), e(), n(), c(), Bt(), dd(), dh() (+50 more)
 
 ### Community 22 - "store.mjs"
 Cohesion: 0.11
-Nodes (41): go(), refreshPos(), viewMessages(), addDays(), dateStr(), mergeRows(), monthOf(), readPos() (+33 more)
+Nodes (38): go(), viewMessages(), addDays(), mergeRows(), monthOf(), base(), boot(), bucketOf() (+30 more)
 
 ### Community 23 - "pos.mjs"
-Cohesion: 0.30
-Nodes (13): layoutDialog(), ownLayout(), effectiveLocation(), emptyPos, floorKey(), floorsKey(), floorsOf(), fromPos() (+5 more)
+Cohesion: 0.23
+Nodes (16): layoutDialog(), refreshPos(), saveSettings(), layoutError(), effectiveLocation(), emptyPos, floorKey(), floorsKey() (+8 more)
 
 ### Community 24 - "esc"
-Cohesion: 0.13
-Nodes (43): bindGuestFill(), bindTables(), bookingDialog(), cfg(), dateBar(), dialog(), dlg(), ensureGuest() (+35 more)
+Cohesion: 0.19
+Nodes (28): bindTables(), bookingDialog(), business(), cancelDialog(), cfg(), dateBar(), esc(), floorName() (+20 more)
 
-### Community 25 - "OnlineOrders.jsx"
-Cohesion: 0.15
-Nodes (30): ONLINE_CHANNELS, canAccept(), canDecline(), canFulfill(), canPack(), canTrack(), CARRIERS, customerMessage() (+22 more)
+### Community 25 - "PosProvider.jsx"
+Cohesion: 0.09
+Nodes (42): AppearancePanel(), STORAGE, FULL_SETTINGS_ROLES, isOwnerRole(), OWNER_ROLES, REPORTING_ROLES, SETTINGS_PAGE_OF_VIEW, VIEW_TITLES (+34 more)
 
 ### Community 26 - "pos-routing.test.js"
-Cohesion: 0.06
-Nodes (36): ask(), askHidden(), db, email, fail(), hash, { hashPassword, verifyPassword }, lines (+28 more)
+Cohesion: 0.11
+Nodes (13): assert, chain, crypto, fake, FakeDatabases, keyOf(), lib, Module (+5 more)
 
 ### Community 27 - "SessionProvider.jsx"
 Cohesion: 0.12
-Nodes (25): KdsGate(), friendlyAuthError(), getAuthService(), accessAllowed(), billingWarning(), isTestAccount(), PAID_STATUSES, posAccessProfile() (+17 more)
+Nodes (29): assistActive(), assistSignedIn(), accessAllowed(), billingWarning(), isTestAccount(), PAID_STATUSES, posAccessProfile(), handOff() (+21 more)
 
 ### Community 29 - "assets/platform.js"
 Cohesion: 0.08
 Nodes (10): amount(), balance(), initMobileDataTables(), invoiceCustomTemplateCss(), invoiceTemplateClass(), mobileizeDataTables(), nextAnnualDueDate(), nextBillingDueDate() (+2 more)
 
 ### Community 30 - "pos-admin-data.js"
-Cohesion: 0.08
-Nodes (43): ACCOUNT_STATUSES, accountStatus(), addBillingPeriod(), { appsUsed }, { appwriteAdmin }, billingPatchForStatus(), clampNum(), clean() (+35 more)
+Cohesion: 0.07
+Nodes (49): ACCOUNT_STATUSES, accountStatus(), addBillingPeriod(), { appsUsed }, { appwriteAdmin }, billing, billingPatchForStatus(), clampNum() (+41 more)
 
 ### Community 31 - "appwrite-compat.js"
 Cohesion: 0.11
@@ -411,21 +420,21 @@ Nodes (27): activeMembership(), applyMembershipDiscount(), batchStatus(), canMan
 Cohesion: 0.08
 Nodes (10): amount(), balance(), initMobileDataTables(), invoiceCustomTemplateCss(), invoiceTemplateClass(), mobileizeDataTables(), nextAnnualDueDate(), nextBillingDueDate() (+2 more)
 
-### Community 34 - "pos/catalog.js"
-Cohesion: 0.20
-Nodes (21): productCategories(), carryCategoryRename(), productSizeItem(), defaultStationIds(), addCategory(), addCommonModifiers(), applyCatalogDrafts(), deleteCategory() (+13 more)
+### Community 34 - "menuAdmin.js"
+Cohesion: 0.08
+Nodes (42): allowedCategoryKeys(), APPLY_KEYS, assignItems(), brief(), cleanGlobalModifier(), cleanItemSetting(), cleanLimit(), cleanMenu() (+34 more)
 
-### Community 35 - "tables/index.js"
-Cohesion: 0.04
-Nodes (63): Data model, log, camelToSnake(), columnName(), defineModel(), defineTable(), pascal(), RESERVED (+55 more)
+### Community 35 - "defineTable.js"
+Cohesion: 0.05
+Nodes (41): camelToSnake(), columnName(), defineModel(), defineTable(), pascal(), RESERVED, appMeta, locationAudit (+33 more)
 
-### Community 36 - "onepay.test.js"
+### Community 36 - "billing-cycle.js"
 Cohesion: 0.06
-Nodes (37): { guard, reply, trustedLink }, handler(), lib, log, onepay, PUBLIC_FIELDS, view(), { guard, reply, trustedLink } (+29 more)
+Nodes (53): billing, handler(), isPosOwner(), lib, log, onepay, billing, handler() (+45 more)
 
 ### Community 37 - "vitest"
-Cohesion: 0.10
-Nodes (25): makeCtx(), cash(), size, tea, addProduct(), createHarness(), line(), noDiscount (+17 more)
+Cohesion: 0.08
+Nodes (32): makeCtx(), bind(), bindServices(), cash(), size, tea, addProduct(), createHarness() (+24 more)
 
 ### Community 38 - "invoiceEscape"
 Cohesion: 0.17
@@ -433,63 +442,63 @@ Nodes (26): clampNumber(), clsLegacyInvoiceRendererRemoved(), documentEmailHtml(
 
 ### Community 39 - "reportBuilders.js"
 Cohesion: 0.09
-Nodes (33): activeSales(), AUDIT, BUILDERS, byLocation(), C, day(), GIFT, groupItems() (+25 more)
+Nodes (38): payCost(), activeSales(), AUDIT, BUILDERS, buildReport(), byLocation(), C, day() (+30 more)
 
 ### Community 40 - "pos-admin-accounts.test.js"
-Cohesion: 0.07
-Nodes (27): handler(), assert, auth, call(), col(), docs, form, fs (+19 more)
+Cohesion: 0.11
+Nodes (19): BUSINESS_TYPES, cleanNewAccount(), generatePassword(), text(), assert, auth, col(), docs (+11 more)
 
 ### Community 41 - "invoiceEscape"
 Cohesion: 0.17
 Nodes (26): clampNumber(), clsLegacyInvoiceRendererRemoved(), documentEmailHtml(), emailJsBankDetailsHtml(), humanDate(), invoiceBankEmailHtml(), invoiceBankRows(), invoiceBreaks() (+18 more)
 
-### Community 42 - "CheckoutProvider.jsx"
-Cohesion: 0.09
-Nodes (38): CloudBanner(), Shell(), addConfiguredLine(), addonsExtra(), changeQty(), EMPTY_DISCOUNT, equalSplit(), missingRequiredGroup() (+30 more)
+### Community 42 - "imageTools.js"
+Cohesion: 0.36
+Nodes (10): binarize(), cleanReceiptQrImage(), compressProductImage(), escPosRaster(), fitBusinessLogo(), loadImage(), readFileAsDataUrl(), remoteBlobs (+2 more)
 
-### Community 43 - "ref_node_fs"
-Cohesion: 0.04
-Nodes (52): walk(), page, assert, fs, { pagePath }, path, read(), root (+44 more)
+### Community 43 - "pagePath"
+Cohesion: 0.06
+Nodes (36): assert, fs, { pagePath }, path, read(), root, test, assert (+28 more)
 
-### Community 44 - "KanbanApp.jsx"
-Cohesion: 0.12
-Nodes (15): adminSession, restoreAdmin(), signInAdmin(), signOutAdmin(), localAdminSession, ErrorBoundary, log, KanbanApp() (+7 more)
+### Community 44 - "AdminApp.jsx"
+Cohesion: 0.15
+Nodes (24): Admin portal, AdminApp(), log, AdminFeedbackBar(), AdminLogin(), adminSession, restoreAdmin(), signInAdmin() (+16 more)
 
 ### Community 45 - "d"
 Cohesion: 0.09
 Nodes (44): ae(), at(), bc(), be(), C(), dt(), Ee(), Fe() (+36 more)
 
 ### Community 46 - "money"
-Cohesion: 0.08
-Nodes (55): CartLines(), CategoryRail(), CheckoutFields(), CustomerSection(), DiscountSection(), PaymentSection(), ReceiptOptions(), ReferenceSection() (+47 more)
+Cohesion: 0.11
+Nodes (43): CartLines(), CategoryRail(), CheckoutFields(), CustomerSection(), DiscountSection(), PaymentSection(), ReceiptOptions(), ReferenceSection() (+35 more)
 
 ### Community 47 - "security-endpoints.test.js"
 Cohesion: 0.13
 Nodes (13): adminSigninSource, appwriteCompatSource, assert, ceylonryAdminSource, docsSource, fs, { pagePath }, path (+5 more)
 
-### Community 48 - "systemOptions.js"
-Cohesion: 0.20
-Nodes (14): EOD_SECTIONS, applyPatch(), autoClockOutDue(), defaultsFor(), FIELDS, isOverridden(), LANDING_VIEWS, landingView() (+6 more)
+### Community 48 - "SettingsHome.jsx"
+Cohesion: 0.12
+Nodes (28): PublishBar(), SaveBar(), SettingsShell(), TopRow(), useSystemOptionsDraft(), blankForm(), formFrom(), formProblems() (+20 more)
 
 ### Community 49 - "qrBrand.js"
-Cohesion: 0.17
-Nodes (10): BRAND_WORD, brandedQr(), framePoint(), load(), qrLayout(), fetchOne(), FILES, main() (+2 more)
+Cohesion: 0.31
+Nodes (6): BRAND_WORD, brandedQr(), framePoint(), load(), qrLayout(), qrcode
 
 ### Community 50 - "Modal"
-Cohesion: 0.09
-Nodes (59): FieldError(), focusFirstInvalid(), Kpi(), Modal(), ModalBody(), NumberInput(), STOCK_UNITS, addonError() (+51 more)
+Cohesion: 0.10
+Nodes (56): FieldError(), focusFirstInvalid(), Kpi(), Modal(), ModalBody(), NumberInput(), STOCK_UNITS, addonError() (+48 more)
 
 ### Community 51 - "render"
 Cohesion: 0.12
 Nodes (23): chatMessageTime(), chatWhen(), cleanString(), clearAccountLocalBackups(), customer(), dangerActionName(), dangerConfirmPhrase(), dangerReasonOptions() (+15 more)
 
 ### Community 52 - "MenuAdminPages.jsx"
-Cohesion: 0.06
-Nodes (79): LocationChecks(), catalogueNumber(), categoryKey(), cell(), firstColumn(), normalHeader(), parseCatalogueRows(), productSizeGroup() (+71 more)
+Cohesion: 0.05
+Nodes (81): LocationChecks(), categoryKey(), productCategories(), stalePresetCategory(), visibleProductCategories(), ARRAY_FIELDS, assignGroupEdits(), carryCategoryRename() (+73 more)
 
 ### Community 53 - "ref_node_assert"
-Cohesion: 0.04
-Nodes (36): assert, keys, lib, rows, test, assert, keys, test (+28 more)
+Cohesion: 0.05
+Nodes (32): assert, keys, lib, rows, test, assert, keys, test (+24 more)
 
 ### Community 54 - "appwrite-sdk.js"
 Cohesion: 0.13
@@ -504,56 +513,56 @@ Cohesion: 0.12
 Nodes (23): chatMessageTime(), chatWhen(), cleanString(), clearAccountLocalBackups(), customer(), dangerActionName(), dangerConfirmPhrase(), dangerReasonOptions() (+15 more)
 
 ### Community 58 - "pos/sales.js"
-Cohesion: 0.11
-Nodes (40): Delivered (slice 6): Taxes, cartTotals(), chargeableSubtotal(), discountAmount(), isChargeable(), serviceChargeAmount(), serviceChargeAuto(), markSent() (+32 more)
+Cohesion: 0.10
+Nodes (43): ADJUST_RULES, availableProductStock(), cartQtyForProduct(), ensureProductInventory(), firstShortIngredient(), hasSizedStock(), isService(), lineSize() (+35 more)
 
 ### Community 59 - "mountBillingWidget"
 Cohesion: 0.13
 Nodes (19): bankDetailsHtml(), billingCycleFor(), billingCyclePickerHtml(), billingDueDate(), bindBillingCyclePicker(), select(), dateMs(), formatAmount() (+11 more)
 
-### Community 60 - "useUi"
-Cohesion: 0.14
-Nodes (24): ConnectButton(), HardwarePanel(), LabelAlignWizard(), SIDES, LabelStockPicker(), productMargin(), labelTarget(), parseNumber() (+16 more)
+### Community 60 - "usePos"
+Cohesion: 0.10
+Nodes (36): CloudBanner(), NavIcon(), PATHS, Shell(), Sidebar(), planForSettings(), resolveWelcome(), equalSplit() (+28 more)
 
 ### Community 62 - "documents.js"
-Cohesion: 0.17
-Nodes (24): DEFAULT_RECEIPT_FOOTER, discountLabel(), esc(), modifierLabel(), receiptName(), shownModifiers(), receiptDate(), kotBody() (+16 more)
+Cohesion: 0.13
+Nodes (30): DEFAULT_BUSINESS_NAME, buildDiscount(), CUSTOM, discountLabel(), hasPercent(), MAX_REASON, reasonErrors(), reasonOf() (+22 more)
 
-### Community 63 - "salesLog.js"
-Cohesion: 0.17
-Nodes (17): day(), DELETED_ACTION, deletedDetails(), findApprover(), inLocation(), parseDeletedDetails(), refundRows(), voidRows() (+9 more)
+### Community 63 - "ViewRouter.jsx"
+Cohesion: 0.07
+Nodes (34): OrderTypesCard(), PrintWhenCard(), CAPABILITIES, hasCapability(), typesWith(), BUSINESS_TYPE_OPTIONS, commonModifierPresets(), INDUSTRY_TYPES (+26 more)
 
 ### Community 64 - "logic.mjs"
-Cohesion: 0.10
-Nodes (36): esc(), mountEditor(), patch(), render(), pct(), rid(), ACTIVE, buildReport() (+28 more)
+Cohesion: 0.11
+Nodes (29): esc(), mountEditor(), patch(), render(), pct(), rid(), ACTIVE, buildReport() (+21 more)
 
 ### Community 65 - "pos-react/package.json"
-Cohesion: 0.06
-Nodes (32): description, devDependencies, @babel/plugin-proposal-decorators, @babel/plugin-transform-class-properties, fake-indexeddb, vite, @vitejs/plugin-react, vitest (+24 more)
+Cohesion: 0.14
+Nodes (13): description, engines, node, appwrite, name, private, type, version (+5 more)
 
 ### Community 66 - "boot"
 Cohesion: 0.13
 Nodes (21): afterFirstPaint(), boot(), currentUserPayload(), dismissTrialPrompt(), initDelegatedMobileDrawer(), initExclusiveInvoiceMoreMenus(), initMobileApplicationDrawer(), initMobileInvoiceWizard() (+13 more)
 
-### Community 67 - "domain.test.js"
-Cohesion: 0.14
-Nodes (14): buildInvoiceLines(), r2(), fmt(), PlansGrid(), ADDITIONAL_FEATURES, PLAN_CONDITIONS, PLAN_CONTACT, PLAN_FEATURE_OFF (+6 more)
+### Community 67 - "plans.js"
+Cohesion: 0.15
+Nodes (14): buildInvoiceLines(), r2(), DEV_ADMIN, localAdminSession, fmt(), PlansGrid(), ADDITIONAL_FEATURES, PLAN_CONDITIONS (+6 more)
 
 ### Community 68 - "getAuthUser"
 Cohesion: 0.19
 Nodes (18): chatThreadId(), closeMyTicket(), ensureChatThread(), fieldTimestamp(), getAuthUser(), getFirestore(), injectSupportCardStyle(), mountSupportWidget() (+10 more)
 
-### Community 69 - "localAdmin.js"
-Cohesion: 0.21
-Nodes (14): DEV_ADMIN, getStore(), invoices(), localAdminApi(), createDatabase(), databaseNameFor(), EMPTY_SNAPSHOT(), localKanban() (+6 more)
+### Community 69 - "BarcodeModal.jsx"
+Cohesion: 0.16
+Nodes (24): ConnectButton(), HardwarePanel(), LabelAlignWizard(), SIDES, LabelStockPicker(), productSizeGroup(), subcategoriesFor(), labelTarget() (+16 more)
 
-### Community 70 - "react"
-Cohesion: 0.12
-Nodes (27): App(), DashboardEntry(), Gate(), Loading(), PublicMenuSync(), Ready(), Root(), SupportBridge() (+19 more)
+### Community 70 - "react-dom"
+Cohesion: 0.29
+Nodes (3): ErrorBoundary, log, react-dom
 
 ### Community 71 - "pos/detailing.js"
-Cohesion: 0.25
-Nodes (21): advanceJob(), clash(), createInvoice(), detailingReport(), find(), finishJob(), guard(), JOB_FLOW (+13 more)
+Cohesion: 0.14
+Nodes (31): advanceJob(), clash(), createInvoice(), detailingReport(), find(), finishJob(), guard(), JOB_FLOW (+23 more)
 
 ### Community 72 - "Client"
 Cohesion: 0.15
@@ -580,16 +589,16 @@ Cohesion: 0.13
 Nodes (19): bankDetailsHtml(), billingCycleFor(), billingCyclePickerHtml(), billingDueDate(), bindBillingCyclePicker(), select(), dateMs(), formatAmount() (+11 more)
 
 ### Community 78 - "cloud.service.js"
-Cohesion: 0.10
-Nodes (31): STORAGE, exactly(), profileHasPosAccess(), ALWAYS_LIVE_KEY, alwaysLive(), clone(), CloudSyncService, log (+23 more)
+Cohesion: 0.08
+Nodes (34): DEFAULT_OWNER_PIN, exactly(), profileHasPosAccess(), ALWAYS_LIVE_KEY, alwaysLive(), clone(), CloudSyncService, log (+26 more)
 
-### Community 79 - "supportProtocol.test.js"
-Cohesion: 0.26
-Nodes (12): clamp(), cleanAnnotation(), cleanCommand(), cleanReply(), FRAME, frameReader(), num(), toFrames() (+4 more)
+### Community 79 - "hash-admin-password.mjs"
+Cohesion: 0.13
+Nodes (15): ask(), askHidden(), db, email, fail(), hash, { hashPassword, verifyPassword }, lines (+7 more)
 
 ### Community 80 - "EodPanel.jsx"
-Cohesion: 0.26
-Nodes (13): applyEodOptions(), eodReceiptHtml(), previewHtml(), printEodReceipt(), printHtmlInFrame(), isNum(), reportHtml(), sale (+5 more)
+Cohesion: 0.15
+Nodes (22): applyEodOptions(), testStation(), previewHtml(), printEodReceipt(), printHtmlInFrame(), isNum(), reportHtml(), buildReportPdf() (+14 more)
 
 ### Community 81 - "m"
 Cohesion: 0.12
@@ -620,56 +629,62 @@ Cohesion: 0.17
 Nodes (11): Open questions, Phase 0: decisions (needed before starting), Phase 1: server setup (no code changes), Phase 2: replace Netlify (small code change), Phase 3: move the data, Phase 4: cutover, Phase 5: running it, Plan: move from Netlify + Appwrite Cloud to a VPS (+3 more)
 
 ### Community 88 - "payroll.test.js"
-Cohesion: 0.21
-Nodes (17): bucketHours(), entryHours(), key(), payCost(), payrollDays(), payrollHours(), payrollWeekStart(), SEVENTH_DAY_TIER_HOURS (+9 more)
+Cohesion: 0.23
+Nodes (15): bucketHours(), entryHours(), key(), payrollDays(), payrollHours(), payrollWeekStart(), SEVENTH_DAY_TIER_HOURS, split() (+7 more)
 
 ### Community 89 - "submit-subscription-receipt.js"
-Cohesion: 0.09
-Nodes (32): { appwriteAdmin }, clean(), esc(), handler(), log, nodemailer, reply(), { appwriteAdmin } (+24 more)
+Cohesion: 0.22
+Nodes (13): { appwriteAdmin, getUserFromEvent, getDocument }, clean(), crypto, decodedFile(), esc(), handler(), json(), log (+5 more)
 
 ### Community 90 - "serviceWorker.test.js"
-Cohesion: 0.15
-Nodes (10): isHashed(), isPosPage(), SHELL, strategyFor(), code, handlers, pick(), req() (+2 more)
+Cohesion: 0.16
+Nodes (9): isHashed(), isPosPage(), SHELL, strategyFor(), code, handlers, pick(), req() (+1 more)
 
 ### Community 91 - "assist.js"
-Cohesion: 0.12
-Nodes (34): AssistBar(), log, applyConfig(), BLOCKED_SETTINGS, countConfig(), DEFAULTS, DELETE_TYPES, describeConfig() (+26 more)
+Cohesion: 0.10
+Nodes (40): AssistBar(), log, EMPTY_SNAPSHOT(), T, TABLE_BY_NAME, TABLE_LIST, applyConfig(), BLOCKED_SETTINGS (+32 more)
 
 ### Community 92 - "appwrite-compat-session.test.js"
 Cohesion: 0.12
 Nodes (7): Account, assert, Client, fs, path, test, vm
 
-### Community 94 - "account-purge.test.js"
-Cohesion: 0.26
-Nodes (10): businessLabel(), confirmWord(), createPurger(), inventory(), purge(), imageIdsOf(), kindOf(), assert (+2 more)
+### Community 94 - "functions/menu-share.js"
+Cohesion: 0.16
+Nodes (21): {
+  clean,
+  headers,
+  getUserFromEvent,
+  getDocument,
+  upsertDocument
+}, { generatePublicToken, isValidPublicToken }, handler(), { locationKey, sanitizeMenu }, publicBase(), response(), uniqueToken(), { clean, headers, getDocument } (+13 more)
 
 ### Community 95 - "ready.js"
 Cohesion: 0.22
 Nodes (3): { getUserFromEvent, databases, DATABASE_ID, COLLECTION_ID, POS_DATABASE_ID, POS_COLLECTION_ID, GM_DATABASE_ID, GM_COLLECTION_ID }, handler(), response()
 
-### Community 96 - "buildReport"
-Cohesion: 0.24
-Nodes (8): buildReport(), LOYALTY(), unavailable(), ctx(), goodsReceipts, po(), purchaseOrders, run()
+### Community 96 - "dateStr"
+Cohesion: 0.19
+Nodes (23): dialog(), pillFor(), resRow(), seatDialog(), setStatus(), tableDialog(), toast(), viewBookings() (+15 more)
 
 ### Community 97 - "nowIso"
 Cohesion: 0.12
-Nodes (39): isEmail(), nowIso(), phoneKey(), whatsappPhone(), activeTimeEntry(), auditDetails(), diffEntry(), addSubcategory() (+31 more)
+Nodes (38): markSent(), isEmail(), nowIso(), phoneKey(), whatsappPhone(), saveModifier(), kitchenMode(), newId() (+30 more)
 
 ### Community 98 - "UsersPages.jsx"
-Cohesion: 0.13
-Nodes (29): ROLE_VIEWS, ROLES, accessFromKeys(), accessOf(), can(), effectivePermissions(), jobError(), jobsOf() (+21 more)
+Cohesion: 0.19
+Nodes (21): ROLE_VIEWS, ROLES, accessFromKeys(), accessOf(), can(), effectivePermissions(), jobError(), jobsOf() (+13 more)
 
 ### Community 99 - "guard"
-Cohesion: 0.06
-Nodes (65): { getUserFromEvent, getDocument, clean }, { guard, reply }, handler(), keys, log, handler(), handler(), { guard, reply } (+57 more)
+Cohesion: 0.05
+Nodes (57): { getUserFromEvent, getDocument, clean }, { guard, reply }, handler(), keys, log, Anthropic, contextText(), { getUserFromEvent, getDocument, clean } (+49 more)
 
 ### Community 100 - "Root test-suite audit (169 failing tests)"
 Cohesion: 0.17
 Nodes (11): A1. Auto-verified with tolerant matching: 140, A2. Reviewed by hand, formatting only: 12, A. Formatting-only: 152, B. Stale tests: 13, C. Real gaps to verify: 4, Method, Recommendations, Resolution (2026-10-02) (+3 more)
 
-### Community 101 - "businessTypeLocked"
-Cohesion: 0.16
-Nodes (15): businessTypeLabel(), BusinessTypeTab(), BLANK, NewAccountPanel(), ADMIN_BUSINESS_TYPE_OPTIONS, businessTypeLocked(), addressForType(), addressOfPage() (+7 more)
+### Community 101 - "Settings section: build status and plan"
+Cohesion: 0.10
+Nodes (23): Delivered (slice 10): new items, stations and groups on items, subcategories, Require order type, Delivered (slice 11): moves, business type, admin portal, Delivered (slice 3): Users, Jobs and permission keys, Delivered (slice 4): Device Manager > Printers, Delivered (slice 5): Menu Admin foundation, Sales Categories, Availability, Delivered (slice 6): Taxes, Delivered (slice 7): Items (per-item overrides), Delivered (slice 8): Modifiers (limits and global modifiers) (+15 more)
 
 ### Community 102 - "User guide"
 Cohesion: 0.08
@@ -679,13 +694,13 @@ Nodes (24): Account admin portal (/admin), Barcode label window, Checkout, Custo
 Cohesion: 0.18
 Nodes (11): assert, auth, call(), data, diagnostics, lib, record, storePath (+3 more)
 
-### Community 104 - "DevicePages.jsx"
-Cohesion: 0.10
-Nodes (48): asStation(), cleanSeries(), connection(), connectionLabel(), copyPrinters(), device(), DEVICE_KINDS, deviceNameError() (+40 more)
+### Community 104 - "printing.js"
+Cohesion: 0.06
+Nodes (76): deviceProfile(), KEYS, lookalikes(), rekeyDevice(), sameProfile(), SEEN_EVERY_MS, seenText(), asStation() (+68 more)
 
 ### Community 105 - "admin-auth.js"
-Cohesion: 0.12
-Nodes (21): { createLogger }, { guard, reply }, handler(), { isAdminEmail, verifyPassword, verifyAgainstDummy, signToken }, log, store, ADMIN_ROLES, b64url() (+13 more)
+Cohesion: 0.08
+Nodes (28): { createLogger }, { guard, reply }, handler(), { isAdminEmail, verifyPassword, verifyAgainstDummy, signToken }, log, store, ADMIN_ROLES, b64url() (+20 more)
 
 ### Community 106 - "ni"
 Cohesion: 0.13
@@ -695,45 +710,45 @@ Nodes (21): Bf(), e(), k(), eb(), ff(), gd(), hc(), kb() (+13 more)
 Cohesion: 0.14
 Nodes (14): Account list, Administrator guide, Enable / disable an account (non-payment), Features and locations, Import items and the client's POS, Invoices, Known gaps, New POS account (+6 more)
 
-### Community 108 - "useData"
-Cohesion: 0.09
-Nodes (52): Ctx, SystemOptionsProvider(), how(), KitchenStations(), AppearancePanel(), BillingPanel(), BusinessProfilePanel(), DisplayPanel() (+44 more)
+### Community 108 - "react"
+Cohesion: 0.08
+Nodes (56): CeyloAiKeyPanel(), PROVIDERS, Ctx, SystemOptionsProvider(), how(), KitchenStations(), BillingPanel(), BusinessProfilePanel() (+48 more)
 
 ### Community 109 - "kanban-board.js"
-Cohesion: 0.12
-Nodes (22): database(), { Databases, Query, ID }, deps, existingCard(), fail(), featureIssues(), { guard, reply }, importFeatures() (+14 more)
+Cohesion: 0.19
+Nodes (18): database(), { Databases, Query, ID }, deps, existingCard(), fail(), featureIssues(), { guard, reply }, importFeatures() (+10 more)
 
 ### Community 110 - "kds-pair.test.js"
 Cohesion: 0.22
 Nodes (5): assert, FakeDatabases, rows, store, test
 
 ### Community 112 - "shopifyOrders.test.js"
-Cohesion: 0.12
-Nodes (23): FeaturesTab(), NO_OVERRIDE, FEATURE_PRESET_MAP, FEATURE_PRESETS, GM, KITCHEN, ONLINE, presetFlags() (+15 more)
+Cohesion: 0.11
+Nodes (29): FeaturesTab(), NO_OVERRIDE, FEATURE_PRESET_MAP, FEATURE_PRESETS, GM, KITCHEN, ONLINE, presetFlags() (+21 more)
 
 ### Community 113 - "5. Phases"
 Cohesion: 0.15
 Nodes (13): 5. Phases, 5a. Files, 5b. E-mail (replaces EmailJS), Phase 0: Confirm before buying (1 to 2 days), Phase 10: Cutover (1 to 2 days of work, plus preparation), Phase 11: Decommission and clean-up (2 days), Phase 1: Server and tooling (2 to 3 days), Phase 2: Repository structure and backend modules (8 to 12 days) (+5 more)
 
-### Community 114 - "orders.js"
-Cohesion: 0.37
-Nodes (10): seriesFor(), formatOrderNumber(), isSequential(), migrateOrderNumbers(), nextOrderNumber(), nextSequence(), orderSequenceFrom(), orderTime() (+2 more)
+### Community 114 - "domain.test.js"
+Cohesion: 0.13
+Nodes (31): addConfiguredLine(), addonsExtra(), cartTotals(), changeQty(), chargeableSubtotal(), discountAmount(), EMPTY_DISCOUNT, isChargeable() (+23 more)
 
 ### Community 115 - "Tables.jsx"
-Cohesion: 0.14
-Nodes (39): ago(), isEmbedded(), isWebLink(), plural(), repeats(), runSetupChecks(), WEAK_PINS, orderTotal() (+31 more)
+Cohesion: 0.19
+Nodes (31): orderTotal(), allFloorTables(), clamp(), findFreeSpot(), floorLayout(), floorLayoutKey(), floorsFor(), floorsKey() (+23 more)
 
-### Community 116 - "security.js"
-Cohesion: 0.06
-Nodes (54): ADMIN_PASSWORD_SHA256, correctAdminCredential(), crypto, handler(), isTransient(), log, { originAllowed, rateLimited, clientIp }, response() (+46 more)
+### Community 116 - "appwriteAdmin"
+Cohesion: 0.10
+Nodes (25): { appwriteAdmin }, { guard, siteOrigin, siteUrl }, handler(), reply(), responseHeaders, { appwriteAdmin }, clean(), esc() (+17 more)
 
 ### Community 117 - "supportLive.js"
-Cohesion: 0.15
-Nodes (27): spaced(), SupportBanner(), droppable(), reconnectDelay(), annotationSubs, answerRequest(), ask(), call() (+19 more)
+Cohesion: 0.13
+Nodes (28): LiveSupportPanel(), spaced(), useCountdown(), droppable(), GIVE_UP, keepTrying(), linkLabel(), MOVEMENT (+20 more)
 
 ### Community 118 - "functions/support-session.js"
 Cohesion: 0.09
-Nodes (36): verifyAdmin(), verifyAdmin(), { getAdmin, audit }, { guard, reply }, handler(), { isAdminEmail, verifyToken, canUsePortal }, log, store (+28 more)
+Nodes (35): handler(), verifyAdmin(), verifyAdmin(), { getAdmin, audit }, { guard, reply }, { isAdminEmail, verifyToken, canUsePortal }, log, store (+27 more)
 
 ### Community 119 - "Ce"
 Cohesion: 0.20
@@ -743,21 +758,17 @@ Nodes (15): Ce(), ed(), fc(), gh(), Ij(), Lb(), mj(), oh() (+7 more)
 Cohesion: 0.18
 Nodes (10): 1. Navigation and structure (spec 1, 2.2), 2. System Options (spec 5), 3. Users (spec 6), 4. Menu Admin (spec 7), 5. Permissions (spec 8), 6. Device Manager (spec 9), 7. Cross-cutting (spec 4, 10, 11, 12), 8. Open questions from the spec (section 13) (+2 more)
 
-### Community 121 - "receiptPrinter"
-Cohesion: 0.16
-Nodes (7): receiptPrinter, claimOutput(), claimUsbOutput(), createEmitter(), explainUsbError(), findUsbOutput(), denied
-
 ### Community 122 - "Ceylonry — CashFlow, POS, Kitchen Display and Guest Manager"
 Cohesion: 0.11
 Nodes (19): 10. Troubleshooting, 11. Documentation index, 12. Contact, 1. The products, 2. Product videos, 3. Repository structure, 4.1 POS, offline — no backend, no secrets (easiest), 4.2 Full stack — real sign-in, cloud sync, GM, pairing (+11 more)
 
 ### Community 123 - "ReportPage.jsx"
-Cohesion: 0.24
-Nodes (17): localDateValue(), formatCard(), formatCell(), reportCsv(), reportDocument(), sortRows(), tableRows(), totalsLine() (+9 more)
+Cohesion: 0.27
+Nodes (15): localDateValue(), formatCard(), formatCell(), reportCsv(), reportDocument(), sortRows(), tableRows(), totalsLine() (+7 more)
 
 ### Community 124 - "shopify-admin.js"
-Cohesion: 0.08
-Nodes (39): Connecting a store: two options, How it would work, Mapping Shopify to the POS, Questions for you, Risks and open decisions, Shopify facts that shape the design, Shopify orders into the POS: feasibility, Status: phase 1 (receive) built (+31 more)
+Cohesion: 0.35
+Nodes (15): acceptOrder(), amount(), cancelOrder(), checkErrors(), fail(), fulfillOrder(), gid(), graphql() (+7 more)
 
 ### Community 125 - "Restaurant (OGF) and the OGF sales push"
 Cohesion: 0.20
@@ -772,64 +783,60 @@ Cohesion: 0.22
 Nodes (11): B(), fn(), Lt(), M(), N(), oa(), Ot(), pn() (+3 more)
 
 ### Community 128 - "lib/ogf-push.js"
-Cohesion: 0.06
-Nodes (64): handler(), lib, log, push, batchCode(), cleanConfig(), collect(), configProblems() (+56 more)
+Cohesion: 0.09
+Nodes (48): batchCode(), cleanConfig(), collect(), configProblems(), crypto, deleteSecret(), emptyState(), getToken() (+40 more)
 
 ### Community 129 - "diagnosticsShared.js"
-Cohesion: 0.08
-Nodes (44): adminSignals(), discardLog(), keyFor(), loadLog(), log, memory, openCache(), requestLog() (+36 more)
-
-### Community 130 - "usePos"
 Cohesion: 0.13
-Nodes (26): NavIcon(), PATHS, ReportNav(), Sidebar(), planForSettings(), firstSub(), kitchenReportsOn(), MANAGER_ONLY (+18 more)
+Nodes (25): adminSignals(), discardLog(), keyFor(), loadLog(), log, memory, openCache(), requestLog() (+17 more)
+
+### Community 130 - "reports.test.js"
+Cohesion: 0.14
+Nodes (20): firstSub(), groupOf(), kitchenReportsOn(), MANAGER_ONLY, PAYROLL_ROLES, REPORT_GROUPS, subOf(), visibleGroups() (+12 more)
 
 ### Community 131 - "KdsApp.jsx"
 Cohesion: 0.22
 Nodes (22): kdsTicketsOf(), orderProgress(), readyAlert(), readyToCollect(), ageLabel(), ageMinutes(), BACK, KDS_COLUMNS (+14 more)
 
 ### Community 132 - "isAppwrite"
-Cohesion: 0.26
-Nodes (15): isAppwrite(), buildMenuSnapshot(), enabledKeys(), httpsImage(), linkKey(), linkOf(), call(), disablePublicMenu() (+7 more)
+Cohesion: 0.28
+Nodes (14): isAppwrite(), buildMenuSnapshot(), enabledKeys(), httpsImage(), linkKey(), linkOf(), call(), disablePublicMenu() (+6 more)
 
 ### Community 134 - "Detailing.jsx"
-Cohesion: 0.11
-Nodes (26): buildInvoicePdf(), downloadInvoicePdf(), fileName(), invoiceEmailSale(), invoiceEmailSubject(), invoiceMessage(), loadLogo(), PLAIN (+18 more)
+Cohesion: 0.09
+Nodes (32): AutomobileShell(), BusinessSettings(), Customers, Detailing, Icon(), ICONS, Inventory, ITEMS (+24 more)
 
 ### Community 135 - "Ceylonry POS — React + WatermelonDB"
-Cohesion: 0.12
-Nodes (17): categories(), categoryField(), categoryOptions(), 1. Quick start, 2. Project structure, 3. Environment variables, 4. External files and integration points (not reproduced here), 5. Data layer (WatermelonDB) (+9 more)
+Cohesion: 0.15
+Nodes (13): 1. Quick start, 2. Project structure, 3. Environment variables, 4. External files and integration points (not reproduced here), 7. Administration portal (separate login), 8. Parity checklist, 9. Testing, Ceylonry POS — React + WatermelonDB (+5 more)
 
-### Community 136 - "supportViewerState.js"
-Cohesion: 0.21
-Nodes (15): buffer, call(), endViewer(), eventSubs, finish(), IDLE, joinSupport(), log (+7 more)
+### Community 136 - "dashboard-billing.js"
+Cohesion: 0.11
+Nodes (19): billing, { guard, reply, trustedLink }, handler(), lib, log, onepay, PUBLIC_FIELDS, view() (+11 more)
 
 ### Community 137 - "Migration plan: from Netlify and Appwrite to our own server (Peek Hosting VPS)"
 Cohesion: 0.11
 Nodes (17): 10. Rough timeline, 11. Open questions, 1. Goal and decisions already made, 2.1 What Netlify does for us, 2.2 What Appwrite does for us, 2. What exists today (inventory), 3.1 Frontend and backend, kept separate, 3.2 Why PostgreSQL and not MongoDB (+9 more)
 
-### Community 138 - "AdminApp.jsx"
-Cohesion: 0.15
-Nodes (29): Admin portal, AccessTab(), AccountDetail(), TABS, adminApi(), AdminApp(), log, AdminLogin() (+21 more)
+### Community 138 - "AccountDetail.jsx"
+Cohesion: 0.10
+Nodes (32): AccessTab(), AccountDetail(), TABS, adminApi(), emailInvoice(), log, sendAdminRequest(), adminFeedback (+24 more)
 
-### Community 139 - "kanban-board.test.js"
-Cohesion: 0.20
-Nodes (7): assert, auth, db, kanban, record, tables, test
-
-### Community 140 - "createLogger"
+### Community 139 - "ogf-push-function.test.js"
 Cohesion: 0.11
-Nodes (33): base64(), HELPER_DOWNLOADS, HELPER_URL, helperRunning(), log, seen, sendViaHelper(), hex() (+25 more)
+Nodes (16): handler(), lib, log, push, assert, caller, docs, { handler } (+8 more)
+
+### Community 140 - "receiptPrinter.js"
+Cohesion: 0.13
+Nodes (27): base64(), HELPER_DOWNLOADS, HELPER_URL, helperRunning(), log, seen, sendViaHelper(), sendToPrinter() (+19 more)
 
 ### Community 141 - "diagnostics-store.js"
 Cohesion: 0.25
 Nodes (17): serverClient(), { ADMIN_DATABASE_ID }, badRequest(), checkSdp(), { Databases }, db(), docId(), expired() (+9 more)
 
-### Community 142 - "scanner.js"
-Cohesion: 0.15
-Nodes (8): sizeSlug(), barcodeScanner, findScannedItem(), findScannedProduct(), HID_MAP, HID_SHIFT, log, scannerCodeVariants()
-
-### Community 143 - "lib/shopify-oauth.js"
-Cohesion: 0.15
-Nodes (19): base(), esc(), { getDocument, clean }, handler(), oauth, page(), { shopKey }, appWebhookSecret() (+11 more)
+### Community 143 - "shopify-store.js"
+Cohesion: 0.05
+Nodes (70): base(), esc(), { getDocument, clean }, handler(), oauth, page(), { shopKey }, admin (+62 more)
 
 ### Community 144 - "appwrite-files.js"
 Cohesion: 0.20
@@ -843,37 +850,37 @@ Nodes (9): assert, end, fs, iso(), sale(), salesRollup, source, start (+1 more)
 Cohesion: 0.40
 Nodes (4): Add a new business type, Add a new module (for example vehicles and job cards for Automotive), POS variants (verticals), Rules
 
-### Community 158 - "PosProvider.jsx"
-Cohesion: 0.06
-Nodes (54): ADJUST_REASONS, DEFAULT_BUSINESS_NAME, DEFAULT_OWNER_PIN, PAYMENT_ICONS, PAYMENT_METHODS, PLATFORM_CHANNELS, SPLIT_PAYMENT_METHODS, STOCK_TYPES (+46 more)
+### Community 158 - "link.js"
+Cohesion: 0.33
+Nodes (12): adoptLegacy(), aggregate(), createLink(), linkFor(), links, listeners, notify(), pairs() (+4 more)
 
-### Community 159 - "PortalShell.jsx"
+### Community 159 - "App.jsx"
 Cohesion: 0.06
-Nodes (45): AutomobileShell(), BusinessSettings(), Detailing, Icon(), ICONS, Inventory, ITEMS, ROLE_ITEMS (+37 more)
+Nodes (60): App(), BillingOnly(), BillingPage, DashboardEntry(), Gate(), Loading(), PublicMenuSync(), Ready() (+52 more)
 
 ### Community 160 - "config-merge.js"
 Cohesion: 0.23
 Nodes (11): applyConfig(), cleanConfig(), DELETE_TYPES, idOf(), plain(), ROW_TYPES, summarize(), text() (+3 more)
 
-### Community 165 - "InsightPanels.jsx"
-Cohesion: 0.31
-Nodes (16): BarChart(), HourlyPanel(), Kpi(), lkr(), METRICS, one(), RankedBars(), AnalyticsTab() (+8 more)
+### Community 165 - "adminInsights.js"
+Cohesion: 0.14
+Nodes (39): BarChart(), HourlyPanel(), Kpi(), lkr(), METRICS, one(), RankedBars(), AnalyticsTab() (+31 more)
 
 ### Community 166 - "Ceylonry POS: New Feature Roll-out Notes"
 Cohesion: 0.22
 Nodes (8): 1. Item stock counts and ingredients, 2. Branch-specific menus, 3. Demo and Test accounts no longer ask for payment, 4. Trial length and plan prices are consistent, 5. Modifier groups: assign to items by tree, 6. Fixes, Ceylonry POS: New Feature Roll-out Notes, Notes
 
-### Community 168 - "adminApi.js"
-Cohesion: 0.17
-Nodes (13): emailInvoice(), log, sendAdminRequest(), adminFeedback, listeners, READ_ACTIONS, state, subscribe() (+5 more)
+### Community 168 - "supportViewerState.js"
+Cohesion: 0.19
+Nodes (17): SupportViewer(), buffer, call(), endViewer(), eventSubs, finish(), IDLE, joinSupport() (+9 more)
 
 ### Community 171 - "Features"
 Cohesion: 0.22
 Nodes (8): Ceylonry POS: Release Notes, 2026-11-17, Features, Fixes, New landing page, Other, Plan finder: devices per location, QR menu (digital menu for restaurants and cafés), Visual refresh
 
-### Community 172 - "adminInsights.js"
-Cohesion: 0.14
-Nodes (27): TypesPanel(), DEFAULT_TZ, activationFunnel(), ACTIVE, byBusinessType(), churnRisk(), FUNNEL, heatmap() (+19 more)
+### Community 172 - "systemOptions.js"
+Cohesion: 0.22
+Nodes (14): applyPatch(), autoClockOutDue(), defaultsFor(), FIELDS, isOverridden(), LANDING_VIEWS, landingView(), OPTION_PAGES (+6 more)
 
 ### Community 173 - "Ceylonry POS: release notes, 2026-11-23"
 Cohesion: 0.29
@@ -884,28 +891,28 @@ Cohesion: 0.20
 Nodes (10): dependencies, appwrite, jspdf, jspdf-autotable, @nozbe/watermelondb, qrcode, react, react-dom (+2 more)
 
 ### Community 175 - "env.js"
-Cohesion: 0.07
-Nodes (15): log, NUMBERS, env, forgetUser(), getAppwriteCompat(), installGlobalClsBackend(), log, rememberedUser() (+7 more)
+Cohesion: 0.11
+Nodes (15): env, KdsGate(), forgetUser(), getAppwriteCompat(), installGlobalClsBackend(), log, rememberedUser(), rememberUser() (+7 more)
 
 ### Community 176 - "Features"
 Cohesion: 0.17
 Nodes (11): 1. Online orders from Shopify, 2. Shopify customers in the CRM, 3. Online Orders report, 4. Items with short ingredients are blocked when selected, 5. Manager override for low stock, 6. Ceylo AI: pick the model from a list, with a key guide, 7. QR menu: admin switch, Ceylonry POS: Release Notes, 2026-11-19 (+3 more)
 
 ### Community 177 - "ogf-push.test.js"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (11): assert, CLIENT, config(), deps(), http, mall, push, run() (+3 more)
 
-### Community 178 - "common.js"
-Cohesion: 0.20
-Nodes (16): parseStockCountRows(), adjustmentChange(), stockMovement(), applyStockChange(), movementRow(), supportAuditEntry(), activeLocationId(), addStockBatch() (+8 more)
+### Community 178 - "pos/inventory.js"
+Cohesion: 0.25
+Nodes (14): parseStockCountRows(), adjustmentChange(), stockMovement(), applyStockChange(), movementRow(), activeLocationId(), addStockBatch(), adjustStock() (+6 more)
 
 ### Community 181 - "package.json"
 Cohesion: 0.09
 Nodes (21): dependencies, @anthropic-ai/sdk, appwrite, node-appwrite, node-fetch-native-with-agent, nodemailer, stripe, description (+13 more)
 
 ### Community 183 - "SupportViewer.jsx"
-Cohesion: 0.15
-Nodes (19): DESTINATIONS, newId(), Stage(), TEXT_TYPES, TOOLS, clearNotice(), onPageEvent(), resetViewer() (+11 more)
+Cohesion: 0.16
+Nodes (18): DESTINATIONS, newId(), Stage(), TEXT_TYPES, TOOLS, clearNotice(), onPageEvent(), sendAnnotation() (+10 more)
 
 ### Community 184 - "OGF POS-02 UAT in Postman"
 Cohesion: 0.33
@@ -919,21 +926,21 @@ Nodes (10): 1. Install coturn on the server, 2. Tell the functions about it, 3. 
 Cohesion: 0.12
 Nodes (9): agentView(), crypto, iceServers(), join(), newSession(), newSessionId(), offerKey(), text() (+1 more)
 
-### Community 189 - "growth-partner-commissions.test.js"
-Cohesion: 0.06
-Nodes (27): PLANS, POS_PLANS, Architecture, Cloud sync, Feature flags, Layers, Order e-mail, Responsive layout (+19 more)
+### Community 189 - "Architecture"
+Cohesion: 0.25
+Nodes (8): Architecture, Cloud sync, Layers, Order e-mail, Responsive layout, Sessions and gates, Stack, Styling
 
-### Community 190 - "taxes.test.js"
-Cohesion: 0.16
-Nodes (16): calculateTaxes(), cleanTax(), cleanTaxRules(), MAX_RATE, partsOf(), rulesOf(), taxError(), taxIdFor() (+8 more)
+### Community 190 - "salesLog.js"
+Cohesion: 0.20
+Nodes (15): ago(), isEmbedded(), isWebLink(), plural(), repeats(), runSetupChecks(), WEAK_PINS, day() (+7 more)
 
 ### Community 191 - "SystemOptionsPages.jsx"
-Cohesion: 0.16
-Nodes (51): Delivered (slice 2): Payroll, 3rd Party Payments, Zones, AuditTrailDrawer(), DetailDrawer(), EmptyState(), SortableList(), StatusBadge(), ConditionalGroup(), DAYS (+43 more)
+Cohesion: 0.17
+Nodes (49): Delivered (slice 1), Delivered (slice 2): Payroll, 3rd Party Payments, Zones, AuditTrailDrawer(), DetailDrawer(), EmptyState(), SortableList(), StatusBadge(), ConditionalGroup() (+41 more)
 
-### Community 192 - "subscription.js"
-Cohesion: 0.18
-Nodes (20): FeatureChecklist(), offLabels(), blankFounders(), FoundersEditor(), limitText(), StandardPlans(), SubscriptionManagement(), limit() (+12 more)
+### Community 192 - "localAdmin.js"
+Cohesion: 0.13
+Nodes (27): FeatureChecklist(), offLabels(), getStore(), invoices(), localAdminApi(), blankFounders(), FoundersEditor(), limitText() (+19 more)
 
 ### Community 193 - "OnePay card payments (subscription billing)"
 Cohesion: 0.50
@@ -948,38 +955,28 @@ Cohesion: 0.24
 Nodes (3): labelPrinter, showLabelPreview(), tsplBytesToDataUrl()
 
 ### Community 198 - "README.md"
-Cohesion: 0.09
-Nodes (14): IMPORTANT: This is NOT a rebuild of the POS system., Not the objective, Primary objective, Visual direction, How they were recorded, Product walkthroughs, Direct Email, Netlify Forms Notification (+6 more)
+Cohesion: 0.11
+Nodes (10): IMPORTANT: This is NOT a rebuild of the POS system., Not the objective, Primary objective, Visual direction, How they were recorded, Product walkthroughs, Direct Email, Netlify Forms Notification (+2 more)
 
-### Community 199 - "account-danger-zone.js"
-Cohesion: 0.21
-Nodes (16): crypto, deleteAuthUser(), deleteOperationalData(), feedbackId(), handler(), {
-  headers,
-  getUserFromEvent,
-  getDocument,
-  upsertDocument,
-  queryDocuments,
-  deleteDocument,
-  users,
-  clean,
-  ADMIN_EMAIL
-}, log, normalizeAction() (+8 more)
+### Community 199 - "supportProtocol.test.js"
+Cohesion: 0.26
+Nodes (12): clamp(), cleanAnnotation(), cleanCommand(), cleanReply(), FRAME, frameReader(), num(), toFrames() (+4 more)
 
 ### Community 200 - "pos-address.test.js"
 Cohesion: 0.18
 Nodes (7): assert, fs, path, redirects, root, test, toml
 
-### Community 201 - "form"
-Cohesion: 0.25
-Nodes (14): bindCategoryField(), bindMoneyInputs(), button(), chooseType(), compressImage(), detail(), ensureModal(), esc() (+6 more)
+### Community 201 - "usb.js"
+Cohesion: 0.39
+Nodes (5): claimOutput(), claimUsbOutput(), explainUsbError(), findUsbOutput(), denied
 
 ### Community 202 - "Deployment & operations"
 Cohesion: 0.29
 Nodes (7): Backups and data, Build, Caching, Deployment & operations, Environment variables, Releasing, Troubleshooting
 
-### Community 203 - "domain/inventory.js"
-Cohesion: 0.32
-Nodes (12): ADJUST_RULES, availableProductStock(), cartQtyForProduct(), ensureProductInventory(), hasSizedStock(), isService(), lineSize(), productStockItem() (+4 more)
+### Community 203 - "growth-partner-commissions.test.js"
+Cohesion: 0.20
+Nodes (9): admin, assert, endpoint, fs, onboardingApi, { pagePath }, path, root (+1 more)
 
 ### Community 204 - "printer-logo.test.js"
 Cohesion: 0.16
@@ -993,93 +990,113 @@ Nodes (6): Admin screens, Changing or removing an administrator, Diagnostics, Ho
 Cohesion: 0.25
 Nodes (10): clean(), escapeHtml(), { guard, siteOrigin, siteUrl }, handler(), HEADERS, log, money(), nodemailer (+2 more)
 
-### Community 209 - "react-dom"
-Cohesion: 0.21
-Nodes (8): AssignmentTree(), byTerm(), GroupBox(), groups, html(), html(), locations, react-dom
+### Community 209 - "AssignmentTree"
+Cohesion: 0.39
+Nodes (5): AssignmentTree(), byTerm(), GroupBox(), groups, html()
 
 ### Community 210 - "supportControl.js"
 Cohesion: 0.43
 Nodes (7): denyReason(), NEVER_TYPES, place(), runAction(), scrollable(), sensitiveName(), setValue()
 
-### Community 211 - "MenuTab.jsx"
-Cohesion: 0.22
-Nodes (15): MenuImport(), log, MenuTab(), CATALOGUE_HEADERS, catalogueExportMatrix(), exportStock(), menuFileName(), plain() (+7 more)
+### Community 211 - "domain/catalog.js"
+Cohesion: 0.16
+Nodes (22): log, MenuImport(), NUMBERS, log, MenuTab(), catalogueNumber(), cell(), firstColumn() (+14 more)
 
 ### Community 213 - "adminAnalytics.js"
-Cohesion: 0.18
-Nodes (20): EmailJS order e-mail template, Error: "Template: One or more dynamic variables are corrupted", Set it up, Variables the POS sends (all ready-to-show text, money already formatted), dailySeries(), day(), fmt, group() (+12 more)
+Cohesion: 0.20
+Nodes (20): dailySeries(), day(), DEFAULT_TZ, fmt, group(), hourlyActivity(), hourlyRollup(), iso() (+12 more)
 
-### Community 218 - "Settings section: build status and plan"
-Cohesion: 0.15
-Nodes (12): Delivered (slice 10): new items, stations and groups on items, subcategories, Require order type, Delivered (slice 11): moves, business type, admin portal, Delivered (slice 3): Users, Jobs and permission keys, Delivered (slice 4): Device Manager > Printers, Delivered (slice 5): Menu Admin foundation, Sales Categories, Availability, Delivered (slice 7): Items (per-item overrides), Delivered (slice 8): Modifiers (limits and global modifiers), Delivered (slice 9): sent-item approval, Categories, catalogue edits on drafts (+4 more)
+### Community 218 - "scanner.js"
+Cohesion: 0.25
+Nodes (8): sizeSlug(), findScannedItem(), findScannedProduct(), HID_MAP, HID_SHIFT, log, scannerCodeVariants(), createEmitter()
 
-### Community 221 - "LiveSupportPanel.jsx"
-Cohesion: 0.27
-Nodes (9): LiveSupportPanel(), spaced(), useCountdown(), GIVE_UP, keepTrying(), linkLabel(), MOVEMENT, RECONNECT_MS (+1 more)
-
-### Community 226 - "link.js"
-Cohesion: 0.17
-Nodes (24): adoptLegacy(), aggregate(), createLink(), linkFor(), links, listeners, notify(), pairs() (+16 more)
+### Community 226 - "net.js"
+Cohesion: 0.30
+Nodes (12): CHANNEL, hex(), LAN_RTC, newCode(), newPairId(), pairApi(), hostKds(), offer() (+4 more)
 
 ### Community 230 - "print-helper.test.js"
-Cohesion: 0.10
-Nodes (17): { app, Menu, Tray, nativeImage }, fs, path, { PORT, createHelper }, allowedOrigin(), createHelper(), { execFile, spawn }, http (+9 more)
+Cohesion: 0.07
+Nodes (21): Feature flags, { app, Menu, Tray, nativeImage }, fs, path, { PORT, createHelper }, default(), { execFileSync }, path (+13 more)
 
 ### Community 240 - "useInstall.js"
 Cohesion: 0.39
 Nodes (7): isAppleTouch, isInstalled(), listeners, notify(), snapshot(), subscribe(), useInstall()
 
-### Community 246 - "POS app (browser)"
-Cohesion: 0.40
-Nodes (4): auth(), Logging, Netlify functions (server), POS app (browser)
+### Community 246 - "migrate-pos-to-own-database.js"
+Cohesion: 0.36
+Nodes (8): { Client, Databases, Query }, FIELDS, lib, listPosRows(), migrate(), pick(), readOrNull(), verify()
 
 ### Community 251 - "boot"
 Cohesion: 0.13
 Nodes (21): afterFirstPaint(), boot(), currentUserPayload(), dismissTrialPrompt(), initDelegatedMobileDrawer(), initExclusiveInvoiceMoreMenus(), initMobileApplicationDrawer(), initMobileInvoiceWizard() (+13 more)
 
-### Community 253 - "hasCapability"
-Cohesion: 0.10
-Nodes (26): CAPABILITIES, hasCapability(), typesWith(), BUSINESS_TYPE_OPTIONS, commonModifierPresets(), INDUSTRY_TYPES, KITCHEN_TYPES, POS_TYPE_PRESETS (+18 more)
+### Community 253 - "useData"
+Cohesion: 0.14
+Nodes (26): batchStatus(), commissionRows(), customerName(), ACTIVE_STATUSES, realLines(), saleItemCount(), statusOf(), Ctx (+18 more)
 
-### Community 258 - "pos/purchasing.js"
-Cohesion: 0.13
-Nodes (31): activeTaxes(), canReceive(), firstError(), n(), nextGrnNumber(), nextPoNumber(), pct(), PO_FLOW (+23 more)
+### Community 258 - "pos-admin-catalog.test.js"
+Cohesion: 0.14
+Nodes (12): handler(), call(), assert, auth, call(), col(), docs, { handler } (+4 more)
 
 ### Community 267 - "analytics.js"
-Cohesion: 0.16
-Nodes (30): isPortalPath(), birthdayInfo(), closedShiftsInRange(), crmRows(), customerInsights(), customerReport(), customerSegment(), customerStats() (+22 more)
+Cohesion: 0.15
+Nodes (30): VIP_SPEND, birthdayInfo(), closedShiftsInRange(), crmRows(), customerInsights(), customerReport(), customerSegment(), customerStats() (+22 more)
 
 ### Community 271 - "step"
 Cohesion: 0.50
 Nodes (4): adopt(), fulfilled(), rejected(), step()
 
-### Community 278 - "pos-handoff.test.js"
-Cohesion: 0.20
-Nodes (10): { guard, reply }, handler(), lib, log, assert, call(), { handler }, issued (+2 more)
+### Community 278 - "Shopify orders into the POS: feasibility"
+Cohesion: 0.17
+Nodes (13): Connecting a store: two options, How it would work, Mapping Shopify to the POS, Questions for you, Risks and open decisions, Shopify facts that shape the design, Shopify orders into the POS: feasibility, Status: phase 1 (receive) built (+5 more)
+
+### Community 283 - "node-appwrite"
+Cohesion: 0.29
+Nodes (3): node-appwrite, db, db
 
 ### Community 284 - "KdsHealthPages.jsx"
-Cohesion: 0.19
-Nodes (19): formatBytes(), healthIssues(), rateLatency(), cleanKds(), KDS_DEFAULTS, kdsError(), kdsSettingsOf(), whole() (+11 more)
+Cohesion: 0.37
+Nodes (11): formatBytes(), healthIssues(), rateLatency(), cleanKds(), KDS_DEFAULTS, kdsError(), kdsSettingsOf(), whole() (+3 more)
 
 ### Community 285 - "normalizePlan"
 Cohesion: 0.29
 Nodes (10): bestPlan(), customPaymentLink(), enforceRememberedPlanRoute(), isHttpUrl(), normalizePlan(), paymentLinkFor(), planPaymentLink(), planRank() (+2 more)
 
-### Community 286 - "AppwriteAuthProvider"
+### Community 286 - "Shopify online orders: setup guide (for people and agents)"
+Cohesion: 0.17
+Nodes (10): 1. What exists, 2. One-time platform setup (Netlify), 3. Create the Shopify app (once per app), 4. Connect a merchant's store (in the POS), 5. Using it, 6. Test checklist, 7. Troubleshooting, 8. Known limits and open items (+2 more)
+
+### Community 287 - "fetch-helper-installers.mjs"
+Cohesion: 0.40
+Nodes (4): fetchOne(), FILES, main(), RELEASE
+
+### Community 288 - "AppwriteAuthProvider"
 Cohesion: 0.18
 Nodes (4): 4. Principles, 6. Services (abstractions), AppwriteAuthProvider, useServices()
 
-### Community 287 - "deviceProfile.test.js"
-Cohesion: 0.32
-Nodes (9): deviceProfile(), KEYS, lookalikes(), rekeyDevice(), sameProfile(), SEEN_EVERY_MS, seenText(), registerDevice() (+1 more)
+### Community 289 - "SupportBanner.jsx"
+Cohesion: 0.42
+Nodes (8): spaced(), SupportBanner(), answerRequest(), ask(), flash(), handleCommand(), setControl(), tell()
+
+### Community 290 - "networkPrinter.js"
+Cohesion: 0.36
+Nodes (7): hex(), log, PART_BYTES, printUrls(), queues, rest(), send()
 
 ### Community 291 - "onboarding-terms-acceptance.test.js"
 Cohesion: 0.22
 Nodes (8): assert, fs, onboarding, { pagePath }, path, root, test, welcome
 
+### Community 292 - "admin-visits-conversion.test.js"
+Cohesion: 0.25
+Nodes (7): assert, fs, { pagePath }, path, read(), root, test
+
 ### Community 293 - "Project structure"
 Cohesion: 0.29
 Nodes (6): Applications, Backend, Project structure, Public pages (repo root and `cashflow/`), Shared, Tooling and docs (not served)
+
+### Community 295 - "priority-support-chat.test.js"
+Cohesion: 0.25
+Nodes (7): assert, fs, { pagePath }, path, read(), root, test
 
 ### Community 296 - "Development guide"
 Cohesion: 0.33
@@ -1089,24 +1106,40 @@ Nodes (5): Conventions, Debugging, Development guide, Recipes, Setup
 Cohesion: 0.29
 Nodes (7): ago(), end, payload, sale(), server, src, start
 
-### Community 302 - "SettingsHome.jsx"
-Cohesion: 0.11
-Nodes (29): Delivered (slice 1), PublishBar(), SaveBar(), SettingsShell(), TopRow(), blankForm(), formFrom(), formProblems() (+21 more)
+### Community 299 - "devDependencies"
+Cohesion: 0.29
+Nodes (7): devDependencies, @babel/plugin-proposal-decorators, @babel/plugin-transform-class-properties, fake-indexeddb, vite, @vitejs/plugin-react, vitest
+
+### Community 300 - "scripts"
+Cohesion: 0.33
+Nodes (6): scripts, build, dev, lint:syntax, preview, test
+
+### Community 301 - "vite.config.js"
+Cohesion: 0.47
+Nodes (5): adminRoute(), configurePreviewServer(), configureServer(), vite, @vitejs/plugin-react
+
+### Community 302 - "POS app (browser)"
+Cohesion: 0.40
+Nodes (4): auth(), Logging, Netlify functions (server), POS app (browser)
+
+### Community 303 - "Test plan"
+Cohesion: 0.50
+Nodes (4): Automated coverage, Harness, Manual checklist (not automated), Test plan
 
 ### Community 304 - "Business dashboard (dashboard.ceylonrylabs.io)"
-Cohesion: 0.50
-Nodes (3): Business dashboard (dashboard.ceylonrylabs.io), How invoice payment works, One-time setup
+Cohesion: 0.40
+Nodes (4): Billing rules (netlify/lib/billing-cycle.js), Business dashboard (dashboard.ceylonrylabs.io), How invoice payment works, One-time setup
 
-### Community 320 - "pos-reported-bugs.test.js"
-Cohesion: 0.20
-Nodes (9): assert, config, fs, mailer, path, platform, root, test (+1 more)
+### Community 320 - "ref_node_fs"
+Cohesion: 0.06
+Nodes (27): PLANS, POS_PLANS, walk(), page, assert, compat, fs, path (+19 more)
 
 ### Community 322 - "app.mjs"
 Cohesion: 0.10
-Nodes (41): ACTIONS, billsOf(), business(), cancelDialog(), canSend(), detailDialog(), guestDialog(), guestOf() (+33 more)
+Nodes (41): ACTIONS, billsOf(), bindGuestFill(), canSend(), detailDialog(), dlg(), ensureGuest(), guestDialog() (+33 more)
 
 ## Knowledge Gaps
-- **1238 isolated node(s):** `Permission`, `crypto`, `{
+- **1253 isolated node(s):** `Permission`, `crypto`, `{
   headers,
   getUserFromEvent,
   getDocument,
@@ -1116,19 +1149,19 @@ Nodes (41): ACTIONS, billsOf(), business(), cancelDialog(), canSend(), detailDia
   users,
   clean,
   ADMIN_EMAIL
-}`, `log`, `OPERATIONAL_COLLECTIONS` (+1233 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1679 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **95 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+}`, `log`, `OPERATIONAL_COLLECTIONS` (+1248 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1695 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **97 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `ai-keys.js`, `diagnosticsShared.js`, `menuAdmin.js`, `KdsApp.jsx`, `pos/purchasing.js`, `pos/supplierBilling.js`, `Detailing.jsx`, `usePos`, `settings.js`, `scanner.js`, `logger.js`, `timesheetEdit.test.js`, `labelPrinter.js`, `OnlineOrders.jsx`, `SessionProvider.jsx`, `KdsHealthPages.jsx`, `imageStorage.test.js`, `pos-admin-data.js`, `PortalShell.jsx`, `deviceProfile.test.js`, `adminApi.js`, `adminInsightsParity.test.js`, `ref_node_fs`, `adminInsights.js`, `KanbanApp.jsx`, `SettingsHome.jsx`, `env.js`, `systemOptions.js`, `qrBrand.js`, `MenuAdminPages.jsx`, `salesSplit.test.js`, `documents.js`, `salesLog.js`, `subscription.js`, `pos-react/package.json`, `taxes.test.js`, `domain.test.js`, `localAdmin.js`, `pos/detailing.js`, `domain/inventory.js`, `cloud.service.js`, `supportProtocol.test.js`, `EodPanel.jsx`, `react-dom`, `MenuTab.jsx`, `adminAnalytics.js`, `payroll.test.js`, `serviceWorker.test.js`, `assist.js`, `buildReport`, `UsersPages.jsx`, `link.js`, `businessTypeLocked`, `DevicePages.jsx`, `useData`, `shopifyOrders.test.js`, `orders.js`, `Tables.jsx`, `receiptPrinter`, `hasCapability`?**
-  _High betweenness centrality (0.151) - this node is a cross-community bridge._
-- **Why does `react` connect `react` to `usePos`, `KdsApp.jsx`, `Ceylo.jsx`, `isAppwrite`, `Detailing.jsx`, `supportViewerState.js`, `AdminApp.jsx`, `analytics.js`, `OnlineOrders.jsx`, `SessionProvider.jsx`, `KdsHealthPages.jsx`, `PosProvider.jsx`, `PortalShell.jsx`, `InsightPanels.jsx`, `adminApi.js`, `CheckoutProvider.jsx`, `KanbanApp.jsx`, `money`, `env.js`, `SettingsHome.jsx`, `Modal`, `MenuAdminPages.jsx`, `SupportViewer.jsx`, `useUi`, `SystemOptionsPages.jsx`, `subscription.js`, `pos-react/package.json`, `domain.test.js`, `localAdmin.js`, `EodPanel.jsx`, `react-dom`, `MenuTab.jsx`, `serviceWorker.test.js`, `assist.js`, `LiveSupportPanel.jsx`, `UsersPages.jsx`, `businessTypeLocked`, `DevicePages.jsx`, `useData`, `shopifyOrders.test.js`, `useInstall.js`, `Tables.jsx`, `supportLive.js`, `ReportPage.jsx`, `hasCapability`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
-- **Why does `5. Data layer (WatermelonDB)` connect `Ceylonry POS — React + WatermelonDB` to `PosStore.js`, `tables/index.js`, `store.mjs`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `ai-keys.js`, `pos/purchasing.js`, `reports.test.js`, `KdsApp.jsx`, `diagnostics.service.js`, `AccountDetail.jsx`, `analytics.js`, `settings.js`, `pos/onlineOrders.js`, `logger.js`, `pos/staff.js`, `labelPrinter.js`, `PosProvider.jsx`, `pos-routing.test.js`, `SessionProvider.jsx`, `KdsHealthPages.jsx`, `pos-admin-data.js`, `App.jsx`, `menuAdmin.js`, `adminInsights.js`, `adminInsightsParity.test.js`, `AdminApp.jsx`, `systemOptions.js`, `env.js`, `SettingsHome.jsx`, `qrBrand.js`, `MenuAdminPages.jsx`, `salesSplit.test.js`, `pos/sales.js`, `documents.js`, `ViewRouter.jsx`, `ref_node_fs`, `pos-react/package.json`, `salesLog.js`, `plans.js`, `localAdmin.js`, `pos/detailing.js`, `supportProtocol.test.js`, `usb.js`, `cloud.service.js`, `EodPanel.jsx`, `AssignmentTree`, `domain/catalog.js`, `adminAnalytics.js`, `payroll.test.js`, `scanner.js`, `assist.js`, `serviceWorker.test.js`, `appwriteCompat.test.js`, `UsersPages.jsx`, `net.js`, `Settings section: build status and plan`, `printing.js`, `shopifyOrders.test.js`, `domain.test.js`, `Tables.jsx`?**
+  _High betweenness centrality (0.197) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `diagnosticsShared.js`, `reports.test.js`, `KdsApp.jsx`, `Ceylo.jsx`, `Detailing.jsx`, `AccountDetail.jsx`, `analytics.js`, `pos/onlineOrders.js`, `pos/staff.js`, `PosProvider.jsx`, `SessionProvider.jsx`, `KdsHealthPages.jsx`, `App.jsx`, `adminInsights.js`, `supportViewerState.js`, `AdminApp.jsx`, `money`, `env.js`, `SettingsHome.jsx`, `Modal`, `MenuAdminPages.jsx`, `SupportViewer.jsx`, `usePos`, `SystemOptionsPages.jsx`, `localAdmin.js`, `pos-react/package.json`, `ViewRouter.jsx`, `plans.js`, `BarcodeModal.jsx`, `react-dom`, `EodPanel.jsx`, `AssignmentTree`, `domain/catalog.js`, `serviceWorker.test.js`, `assist.js`, `UsersPages.jsx`, `printing.js`, `shopifyOrders.test.js`, `useInstall.js`, `Tables.jsx`, `supportLive.js`, `ReportPage.jsx`, `useData`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Why does `r()` connect `b` to `c`, `adminInsightsParity.test.js`, `d`, `ceylonry-site-runtime.js`, `migrate-pos-to-own-database.js`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **What connects `Permission`, `crypto`, `{
   headers,
   getUserFromEvent,
@@ -1140,10 +1173,10 @@ _Questions this graph is uniquely positioned to answer:_
   clean,
   ADMIN_EMAIL
 }` to the rest of the system?**
-  _1238 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1253 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ai-keys.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.0666049953746531 - nodes in this community are weakly interconnected._
-- **Should `pos/supplierBilling.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.10685249709639953 - nodes in this community are weakly interconnected._
-- **Should `menuAdmin.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07770582793709528 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
+- **Should `pos/purchasing.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.05335628227194492 - nodes in this community are weakly interconnected._
+- **Should `database.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
