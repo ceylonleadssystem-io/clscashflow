@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/settings/panels.jsx": {
-    "mtime": 1797430861.2419405,
-    "seen": 1797430923.4940128,
-    "ast_hash": "596303d18f7b761a38f58c3020c4edd5",
+    "mtime": 1797433175.323951,
+    "seen": 1797433275.7643871,
+    "ast_hash": "3e10984f68e2b4f44f442ae85adcec2b",
     "semantic_hash": ""
   },
   "pos-react/src/components/ui/FieldError.jsx": {

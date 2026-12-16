@@ -499,7 +499,7 @@ export function BillingPanel() {
 					<div>
 						<div className="panel-title">Billing</div>
 						<div className="muted">
-							{paid ? "Your paid subscription is active." : "Your first payment becomes due when the 7-day trial ends."}
+							{paid ? "Your paid subscription is active." : ""}
 							{due ? " " + (paid ? "Next payment due: " : "Trial ends: ") + new Date(due).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + "." : ""}
 						</div>
 					</div>
@@ -539,7 +539,7 @@ export function BillingPanel() {
 }
 
 export function PlanSupportPanel({ form, set, onRegenerate }) {
-	const { svc, currentUser, setWelcomeUser } = usePos();
+	const { svc } = usePos();
 	const data = useData();
 	const supportOn = useFeature("settings.supportAccess");
 	const s = data.settings;
@@ -565,9 +565,6 @@ export function PlanSupportPanel({ form, set, onRegenerate }) {
 							{ADDITIONAL_FEATURES.freeCount} additional features free, then LKR {ADDITIONAL_FEATURES.pricePerFeature.toLocaleString()} per feature.
 						</div>
 					</div>
-					<button className="btn out" type="button" style={{ marginTop: 10 }} onClick={() => setWelcomeUser({ id: currentUser?.id, name: currentUser?.name, firstTime: false, plansOnly: true })}>
-						View plans & pricing
-					</button>
 				</div>
 				{sub && (
 					<div className="plan-settings" id="plan-constraints" style={{ marginTop: 12 }}>
