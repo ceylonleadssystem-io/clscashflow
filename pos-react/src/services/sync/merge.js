@@ -26,6 +26,18 @@ export function mergeList(remote, local) {
 	return Array.from(map.values());
 }
 
+/**
+ * Open orders: a check that was closed (paid, voided, merged) never opens again, so the closed copy wins over an open one also when the
+ * open one was saved later, e.g. by a device that had not heard about the payment. It takes the later time, so every device settles on it.
+ */
+export function mergeOpenOrders(remote, local) {
+	const closed = new Map([...(remote || []), ...(local || [])].filter((o) => o?.id != null && o.status && o.status !== "open").map((o) => [String(o.id), o]));
+	return mergeList(remote, local).map((o) => {
+		const done = o?.status === "open" && closed.get(String(o.id));
+		return done ? { ...done, updatedAt: o.updatedAt || done.updatedAt } : o;
+	});
+}
+
 export function mergeInventoryList(remote, local) {
 	const map = new Map();
 	(remote || []).forEach((item) => map.set(keyOf(item), item));
@@ -93,7 +105,7 @@ export function mergePayload(remote, local, preferLocal) {
 		);
 	const arrays = [...MERGE_ARRAYS];
 	for (const key of arrays) {
-		merged[key] = key === "inventory" ? mergeInventoryList(remote[key], local[key]) : mergeList(remote[key], local[key]);
+		merged[key] = key === "inventory" ? mergeInventoryList(remote[key], local[key]) : key === "openOrders" ? mergeOpenOrders(remote[key], local[key]) : mergeList(remote[key], local[key]);
 		if (merged.deletedIds[key]) {
 			const removed = new Set(merged.deletedIds[key]);
 			merged[key] = merged[key].filter((item) => !removed.has(String(item?.id)));

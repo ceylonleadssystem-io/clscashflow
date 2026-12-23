@@ -286,6 +286,7 @@ export class PosStore {
 			result = await this.db.write(async () => {
 				const out = await fn(tx);
 				await this._flush(pending, options);
+				if (pending.size) this.version++; // inside the write, so the next queued write already sees it (replaceAll's ifVersion)
 				return out;
 			});
 		} catch (error) {
@@ -294,7 +295,6 @@ export class PosStore {
 			throw error;
 		}
 		if (options.origin === "sync" && pending.size) log.info("bulk write committed", { rows: pending.size });
-		if (pending.size) this.version++;
 		if (pending.size) this._writeListeners.forEach((cb) => cb({ origin: options.origin || "local" }));
 		return result;
 	}
@@ -397,11 +397,14 @@ export class PosStore {
 	 * Replace the whole dataset with `snapshot` (shape of readSnapshot()).
 	 * Only changed rows are written. Local-only settings listed in `keepSettings`
 	 * (e.g. ownerAuth) are never deleted.
+	 * `ifVersion`: only when nothing was written since that store version; otherwise nothing changes and it returns false. A sale saved
+	 * after `snapshot` was put together would else be removed again, and its paid table reopened.
 	 */
 	// Used when pulling cloud data: diffing keeps IndexedDB churn (and observer re-renders) small.
-	async replaceAll(snapshot, { keepSettings = ["ownerAuth"], preserveTimestamps = true } = {}) {
+	async replaceAll(snapshot, { keepSettings = ["ownerAuth"], preserveTimestamps = true, ifVersion = null } = {}) {
 		const current = await this.readSnapshot();
 		return this.write(async (tx) => {
+			if (ifVersion != null && this.version !== ifVersion) return false;
 			const now = nowIso();
 			for (const spec of LEGACY_ARRAY_TABLES) {
 				const incoming = snapshot[spec.legacyKey] || [];
@@ -453,6 +456,7 @@ export class PosStore {
 			// meta
 			for (const [key, value] of Object.entries(snapshot.meta || {}))
 				if (exactly(current.meta[key]) !== exactly(value)) tx.setMeta(key, value);
+			return true;
 		}, { preserveTimestamps, origin: "sync" });
 	}
 }

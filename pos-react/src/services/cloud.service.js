@@ -160,16 +160,39 @@ export class CloudSyncService {
 
 	// ----------------------------------------------------------- payload I/O
 	async _localPayload() {
-		if (this._payloadCache && this._payloadCache.version === this.store.version) return this._payloadCache.payload;
-		const version = this.store.version;
-		const payload = safePayload(snapshotToPayload(await this.store.readSnapshot()));
-		this._payloadCache = { version, payload };
-		return payload;
+		return (await this._localState()).payload;
 	}
 
-	async _apply(payload) {
-		await this.store.replaceAll(payloadToSnapshot(payload), { preserveTimestamps: true });
+	/** { version, payload, json }: the local data as sent to the cloud, and the store version it was read at. */
+	async _localState() {
+		if (this._payloadCache && this._payloadCache.version === this.store.version) return this._payloadCache;
+		const version = this.store.version;
+		const payload = safePayload(snapshotToPayload(await this.store.readSnapshot()));
+		this._payloadCache = { version, payload, json: exactly(payload) }; // kept, so the check every few seconds does not serialise all the data again
+		return this._payloadCache;
+	}
+
+	async _apply(payload, ifVersion = null) {
+		if ((await this.store.replaceAll(payloadToSnapshot(payload), { preserveTimestamps: true, ifVersion })) === false) return false;
 		cacheCatalogue(payload, this.ctx.workspaceUser);
+		return true;
+	}
+
+	/**
+	 * Merges cloud data into the local data: `mergeWith(local)` gives the merged payload for { payload, json }. When staff save something
+	 * (a sale, a table) while this runs, it starts again from the new local data, so that change is never undone.
+	 */
+	async _mergeIntoLocal(mergeWith) {
+		for (let attempt = 0; attempt < 5; attempt++) {
+			const local = await this._localState();
+			const merged = mergeWith(local);
+			if (exactly(safePayload(merged)) === local.json) return local;
+			if (await this._apply(merged, local.version)) {
+				log.info("remote changes merged into local database", { attempt });
+				return local;
+			}
+		}
+		throw new Error("The POS was busy; cloud changes will be applied on the next check."); // both callers retry later
 	}
 
 	/** Has the local database ever been populated? */
@@ -441,18 +464,13 @@ export class CloudSyncService {
 
 	async _applyRemote(incoming, stamp) {
 		const { profile, workspaceUser } = this.ctx;
-		const local = await this._localPayload();
-		const localDirty = this.isPending() || exactly(local) !== this.lastCloudJson;
-		if (!localDirty && stamp && stamp === this.lastRemoteStamp) return;
-		const merged = normalizeAccountDb(mergePayload(incoming, clone(local), localDirty), profile, workspaceUser);
+		const isDirty = (local) => this.isPending() || local.json !== this.lastCloudJson;
+		if (stamp && stamp === this.lastRemoteStamp && !isDirty(await this._localState())) return;
 		const incomingJson = exactly(normalizeAccountDb(JSON.parse(JSON.stringify(incoming)), profile, workspaceUser));
-		if (exactly(safePayload(merged)) !== exactly(local)) {
-			log.info("remote changes merged into local database", { localDirty });
-			await this._apply(merged);
-		}
+		await this._mergeIntoLocal((local) => normalizeAccountDb(mergePayload(incoming, clone(local.payload), isDirty(local)), profile, workspaceUser));
 		this.lastCloudJson = incomingJson;
 		this.lastRemoteStamp = stamp || "";
-		if (exactly(await this._localPayload()) !== incomingJson) {
+		if ((await this._localState()).json !== incomingJson) {
 			this.markPending();
 			this.syncNow();
 		}
@@ -474,8 +492,7 @@ export class CloudSyncService {
 		}
 		const { profile, workspaceUser } = this.ctx;
 		const pending = this.isPending();
-		const payload = await this._localPayload();
-		const json = exactly(payload);
+		const { payload, json } = await this._localState();
 		if (!this._online()) {
 			this.markPending();
 			return;
@@ -522,10 +539,8 @@ export class CloudSyncService {
 				log.warn("cloud did not confirm push; retrying", { attempt: attempt + 1 });
 				if (attempt === 2) throw new Error("Cloud did not confirm the latest device changes.");
 			}
-			const latest = await this._localPayload();
-			const changedDuringSync = exactly(latest) !== json;
-			const merged = normalizeAccountDb(mergePayload(verified, clone(latest), changedDuringSync), profile, workspaceUser);
-			if (exactly(safePayload(merged)) !== exactly(latest)) await this._apply(merged);
+			const latest = await this._mergeIntoLocal((local) => normalizeAccountDb(mergePayload(verified, clone(local.payload), local.json !== json), profile, workspaceUser));
+			const changedDuringSync = latest.json !== json;
 			this.lastCloudJson = exactly(normalizeAccountDb(JSON.parse(JSON.stringify(verified)), profile, workspaceUser));
 			this.failures = 0;
 			this.backoffUntil = 0;

@@ -61,6 +61,19 @@ export function CheckoutProvider({ children }) {
 	const [customerModal, setCustomerModal] = useState(null); // { id, phone, source }
 	const busy = useRef(false);
 	const [busyUi, setBusyUi] = useState(false);
+	const doneCart = useRef(null); // the cart last paid, saved or voided: a late tap that still holds it does nothing
+	/** Runs one order action at a time, so tapping Pay, Save or Send twice on a slow tablet does it once. `fn` calls the function it is given once the order is done. */
+	const once = async (lines, fn) => {
+		if (busy.current || (lines.length && doneCart.current === lines)) return false;
+		busy.current = true;
+		setBusyUi(true);
+		try {
+			return await fn(() => (doneCart.current = lines));
+		} finally {
+			busy.current = false;
+			setBusyUi(false);
+		}
+	};
 
 	const setPrintAfter = (v) => {
 		localStorage.setItem(STORAGE.printSale, String(v));
@@ -360,74 +373,78 @@ export function CheckoutProvider({ children }) {
 
 	// --------------------------------------------------------- actions ------
 	const completeSale = useCallback(async () => {
-		if (busy.current || !cart.length) return;
-		if (kitchen && enabled["checkout.orderChannels"] && !channelPicked && !openOrderId && resolveOptions(data.settings, "orderEntry", locationId).requireOrderType) {
-			await ui.alert("Choose the order type (Dine-in, Takeaway...) before taking payment.");
-			return false;
-		}
-		busy.current = true;
-		setBusyUi(true);
-		try {
-			const result = await svc.sales.completeSale({
-				cart,
-				discount,
-				payment,
-				splitPayments,
-				customerId,
-				wantsEmail,
-				receiptEmail,
-				wantsWhatsApp,
-				printAfter: enabled["checkout.printReceipt"] ? printAfter : false,
-				cashTendered,
-				orderReference,
-				orderChannel,
-				platformOrderId,
-				openOrderId,
-				serviceOverride,
-			});
-			if (result?.needsSplit) return setSplitOpen(true);
-			if (result?.sale) {
-				log.info("order placed", { orderId: result.sale.id, lines: cart.length, payment });
-				resetOrder();
-				if (result.printRequested) await svc.sales.printCompletedSale(result.sale);
-				return true; // lets the Pay popups close only after the sale really went through
+		if (!cart.length) return;
+		return once(cart, async (finished) => {
+			if (kitchen && enabled["checkout.orderChannels"] && !channelPicked && !openOrderId && resolveOptions(data.settings, "orderEntry", locationId).requireOrderType) {
+				await ui.alert("Choose the order type (Dine-in, Takeaway...) before taking payment.");
+				return false;
 			}
-			return false;
-		} catch (e) {
-			log.error("sale could not be completed", e);
-			throw e;
-		} finally {
-			busy.current = false;
-			setBusyUi(false);
-		}
+			try {
+				const result = await svc.sales.completeSale({
+					cart,
+					discount,
+					payment,
+					splitPayments,
+					customerId,
+					wantsEmail,
+					receiptEmail,
+					wantsWhatsApp,
+					printAfter: enabled["checkout.printReceipt"] ? printAfter : false,
+					cashTendered,
+					orderReference,
+					orderChannel,
+					platformOrderId,
+					openOrderId,
+					serviceOverride,
+				});
+				if (result?.needsSplit) return setSplitOpen(true);
+				if (result?.sale) {
+					log.info("order placed", { orderId: result.sale.id, lines: cart.length, payment });
+					finished();
+					resetOrder();
+					if (result.printRequested) await svc.sales.printCompletedSale(result.sale);
+					return true; // lets the Pay popups close only after the sale really went through
+				}
+				return false;
+			} catch (e) {
+				log.error("sale could not be completed", e);
+				throw e;
+			}
+		});
 	}, [cart, discount, payment, splitPayments, customerId, wantsEmail, receiptEmail, wantsWhatsApp, printAfter, cashTendered, orderReference, orderChannel, platformOrderId, openOrderId, serviceOverride, svc, enabled, resetOrder, kitchen, channelPicked, data.settings, locationId, ui]);
 
-	const voidOrder = useCallback(async () => {
-		if (await svc.sales.voidCurrentOrder(cart)) {
-			log.info("current order cleared/voided", { lines: cart.length });
-			resetOrder();
-		}
-	}, [svc, cart, resetOrder]);
+	const voidOrder = useCallback(
+		() =>
+			once(cart, async (finished) => {
+				if (!(await svc.sales.voidCurrentOrder(cart))) return;
+				log.info("current order cleared/voided", { lines: cart.length });
+				finished();
+				resetOrder();
+			}),
+		[svc, cart, resetOrder],
+	);
 
 	const saveOrder = useCallback(
-		async (sendKitchen) => {
-			const order = await svc.sales.saveOpenOrder({
-				cart,
-				discount,
-				customerId,
-				reference: orderReference.trim(),
-				orderChannel: kitchen || ONLINE_CHANNELS.includes(orderChannel) ? orderChannel : "Retail",
-				platformOrderId: kitchen || ONLINE_CHANNELS.includes(orderChannel) ? platformOrderId.trim() : "",
-				openOrderId,
-				sendKitchen,
-				serviceOverride,
-			});
-			if (order) {
-				log.info(sendKitchen ? "order held and sent to kitchen" : "order held", { orderId: order.id });
-				resetOrder();
-				go("orders", true);
-			}
-		},
+		(sendKitchen) =>
+			once(cart, async (finished) => {
+				const order = await svc.sales.saveOpenOrder({
+					cart,
+					discount,
+					customerId,
+					reference: orderReference.trim(),
+					orderChannel: kitchen || ONLINE_CHANNELS.includes(orderChannel) ? orderChannel : "Retail",
+					platformOrderId: kitchen || ONLINE_CHANNELS.includes(orderChannel) ? platformOrderId.trim() : "",
+					openOrderId,
+					sendKitchen,
+					serviceOverride,
+				});
+				if (order) {
+					log.info(sendKitchen ? "order held and sent to kitchen" : "order held", { orderId: order.id });
+					finished();
+					resetOrder();
+					go("orders", true);
+				}
+			}),
 		[svc, cart, discount, customerId, orderReference, orderChannel, platformOrderId, openOrderId, serviceOverride, kitchen, resetOrder, go],
 	);
 

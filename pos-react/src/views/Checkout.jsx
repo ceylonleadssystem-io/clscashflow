@@ -139,12 +139,12 @@ export function Checkout() {
 						<div className="panel-title">Current Order</div>
 						<div id="order-actions" className="tools">
 							{openOrders && (
-								<button className="btn out" id="save-order-btn" onClick={() => c.saveOrder(false)}>
+								<button className="btn out" id="save-order-btn" disabled={c.busy} onClick={() => c.saveOrder(false)}>
 									Save Order
 								</button>
 							)}
 							{kitchen && kitchenTickets && (
-								<button className="btn gold" id="send-kitchen-btn" onClick={() => c.saveOrder(true)}>
+								<button className="btn gold" id="send-kitchen-btn" disabled={c.busy} onClick={() => c.saveOrder(true)}>
 									Send to Kitchen
 								</button>
 							)}
@@ -203,7 +203,7 @@ export function Checkout() {
 							{splitBill && <ToolBox id="tool-split" icon="split" label="Split Order" disabled={!c.cart.length} onClick={() => c.setSplitOpen(true)} />}
 							{customerLookup && <ToolBox id="tool-customer" icon="customer" label="Customer" onClick={() => setTool("customer")} />}
 							<ToolBox id="tool-invoice" icon="invoice" label="Print Invoice" disabled={!c.cart.length} onClick={() => c.printInvoice(orderNo)} />
-							<ToolBox id="tool-void" icon="void" label="Void Order" danger disabled={!c.cart.length} onClick={c.voidOrder} />
+							<ToolBox id="tool-void" icon="void" label="Void Order" danger disabled={!c.cart.length || c.busy} onClick={c.voidOrder} />
 						</div>
 						<div className="pay-actions">
 							<button className="btn out" id="quick-pay-btn" type="button" onClick={() => setPayMode("quick")} disabled={!c.cart.length || c.busy}>

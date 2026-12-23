@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/config/env.js": {
-    "mtime": 1797433972.0688488,
-    "seen": 1797434093.973026,
-    "ast_hash": "472fcbca94f42a0b545aba2e0d0025e7",
+    "mtime": 1798002720.3487806,
+    "seen": 1798002741.648489,
+    "ast_hash": "b4b9913b2dac20495dfe49906770308e",
     "semantic_hash": ""
   },
   "pos-react/src/config/featurePresets.js": {
@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/db/PosStore.js": {
-    "mtime": 1791175508.7733324,
-    "seen": 1791902041.285522,
-    "ast_hash": "da30882356123017b5456d1312381800",
+    "mtime": 1798002486.3570669,
+    "seen": 1798002536.353855,
+    "ast_hash": "0838eb9fb01a95d09ffd87045c97a144",
     "semantic_hash": ""
   },
   "pos-react/src/db/database.js": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/cloud.service.js": {
-    "mtime": 1793069601.1023161,
-    "seen": 1793292707.863859,
-    "ast_hash": "86b41e053bdcf7e70af33be7e1f2636e",
+    "mtime": 1798002486.357553,
+    "seen": 1798002536.3539462,
+    "ast_hash": "d099a15947132461b0be4aef35cfd5ba",
     "semantic_hash": ""
   },
   "pos-react/src/services/diagnostics.service.js": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/pos/sales.js": {
-    "mtime": 1796544751.9422684,
-    "seen": 1796544916.4925299,
-    "ast_hash": "d173817bde5e8ca2af09fd4f63d51f73",
+    "mtime": 1798002497.5347447,
+    "seen": 1798002536.353961,
+    "ast_hash": "e4ff535c13d6de034955f64de547921c",
     "semantic_hash": ""
   },
   "pos-react/src/services/pos/settings.js": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/sync/merge.js": {
-    "mtime": 1795712248.851597,
-    "seen": 1796019316.490905,
-    "ast_hash": "231bdaa007e1bfc2b217a0950064bb5e",
+    "mtime": 1798002486.3579676,
+    "seen": 1798002536.3539789,
+    "ast_hash": "ca302159b48b05260f308bf68e7635f6",
     "semantic_hash": ""
   },
   "pos-react/src/services/sync/payload.js": {
@@ -1242,9 +1242,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/store/CheckoutProvider.jsx": {
-    "mtime": 1796544765.2737906,
-    "seen": 1796544916.4925508,
-    "ast_hash": "7740745a9883ebaaf03bde33a6dca6a4",
+    "mtime": 1798002514.4145963,
+    "seen": 1798002536.353982,
+    "ast_hash": "ee4da2521c2f47f17cb096911fc2f89c",
     "semantic_hash": ""
   },
   "pos-react/src/store/DataProvider.jsx": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/views/Checkout.jsx": {
-    "mtime": 1796544765.2740393,
-    "seen": 1796544916.492623,
-    "ast_hash": "ee8c26faf2de37418dd41a5e7a701d85",
+    "mtime": 1798002497.53453,
+    "seen": 1798002536.354062,
+    "ast_hash": "43dd073027a00ad6c55a84c42a1c9364",
     "semantic_hash": ""
   },
   "pos-react/src/views/Customers.jsx": {
@@ -1926,9 +1926,9 @@
     "semantic_hash": ""
   },
   "docs/reference/database-and-sync-changes.md": {
-    "mtime": 1797429761.0976007,
-    "seen": 1797429870.115052,
-    "ast_hash": "c784743f2913da601c4a825ef8cf5a97",
+    "mtime": 1798002720.3498313,
+    "seen": 1798002741.6488152,
+    "ast_hash": "f06854e2a6622a02c65be228e85654e5",
     "semantic_hash": ""
   },
   "docs/reference/logging.md": {
@@ -2004,9 +2004,9 @@
     "semantic_hash": ""
   },
   "pos-react/README.md": {
-    "mtime": 1797429761.0979736,
-    "seen": 1797429870.115072,
-    "ast_hash": "418c476f2cf5c5ee5e1bc86df7aec7af",
+    "mtime": 1798002720.3495212,
+    "seen": 1798002741.6488361,
+    "ast_hash": "fe3b47bdec1c625336d2b6402d29d2d5",
     "semantic_hash": ""
   },
   "pos-react/admin.html": {
@@ -3294,9 +3294,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/views/settings/SalesPushPage.jsx": {
-    "mtime": 1798000711.8739467,
-    "seen": 1798000782.052903,
-    "ast_hash": "30fff399c0b560dcb636508474effa7d",
+    "mtime": 1798001500.834172,
+    "seen": 1798002536.354093,
+    "ast_hash": "68ce4b25be5a0f262498c5e878708c66",
     "semantic_hash": ""
   },
   "tests/ogf-push-function.test.js": {
@@ -4587,6 +4587,12 @@
     "mtime": 1798000821.539492,
     "seen": 1798000849.720384,
     "ast_hash": "c01eafa39b20b465f3aa2552af842151",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/tableSync.test.js": {
+    "mtime": 1798002449.9689739,
+    "seen": 1798002536.354054,
+    "ast_hash": "5c87c821d200af04e633a82d726dbd10",
     "semantic_hash": ""
   }
 }
