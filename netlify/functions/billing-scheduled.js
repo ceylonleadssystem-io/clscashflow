@@ -12,7 +12,7 @@ exports.handler = async function handler() {
   const rows = await lib.queryDocuments('users', { fetchLimit: 5000 });
   let created = 0, charged = 0, failed = 0;
   for (const row of rows) {
-    if (!isPosOwner(row.data || {}) || !(billing.nextStart(row.data, today) || row.data.posAutopay === true)) continue;
+    if (!isPosOwner(row.data || {}) || !billing.enabled(row.data) || !(billing.nextStart(row.data, today) || row.data.posAutopay === true)) continue;
     try {
       if (await billing.ensure(lib, row.id)) created += 1;
       if (process.env.ONEPAY_APP_TOKEN) charged += await billing.autopay(lib, onepay.api, row.id);

@@ -28,3 +28,5 @@ held, `onepay-webhook` collects it; when it reports it collected, the invoice be
 - **Auto pay** (Billing & Payments > Auto pay): the customer saves a card on OnePay's page once (setup checkout). The daily run then charges every due invoice to it (`POST /v4/payments`,
   on the 10th, or the start date for a first part-month bill). `payment.succeeded` marks the invoice paid, `payment.failed` lets the next daily run try again. Needs the OnePay app to
   receive `payment.succeeded` and `payment.failed` webhooks. Not yet tested against a real OnePay account.
+- **Testing switch:** invoice billing (the rules above, the POS warnings and lock, auto pay) is off for every account. An administrator switches it on per account in the admin portal under
+  account > Invoices > "Automatic invoice billing (testing)" (`posInvoiceBilling`). Off, the account is billed as before and the Auto pay section is hidden.

@@ -41,6 +41,8 @@ export function successText(body) {
 			return "Founders plans saved";
 		case "setAccess":
 			return body.paused ? "Account disabled" : "Account enabled";
+		case "setInvoiceBilling":
+			return body.enabled ? "Invoice billing switched on" : "Invoice billing switched off";
 		case "setAccountStatus":
 			return "Account status updated";
 		case "setSubscriptionType":

@@ -32,10 +32,10 @@ test('builds the invoice with tax and a stable number', () => {
 });
 
 test('an invoice is due to be made 5 days before it starts, once, for accounts that can be billed', () => {
-  const trial = { posTrialEnd: '2026-12-24T10:00:00+05:30', posPaid: false };
+  const trial = { posInvoiceBilling: true, posTrialEnd: '2026-12-24T10:00:00+05:30', posPaid: false };
   assert.equal(b.nextStart(trial, '2026-12-18'), '');
   assert.equal(b.nextStart(trial, '2026-12-19'), '2026-12-24');
-  const paid = { posPaid: true, posNextPaymentDue: b.dayStartIso('2027-01-10') };
+  const paid = { posInvoiceBilling: true, posPaid: true, posNextPaymentDue: b.dayStartIso('2027-01-10') };
   assert.equal(b.nextStart(paid, '2027-01-04'), '');
   assert.equal(b.nextStart(paid, '2027-01-05'), '2027-01-10'); // invoiced on the 5th, due on the 10th
   assert.equal(b.nextStart({ ...paid, posAccountPaused: true }, '2027-01-08'), '');
@@ -67,7 +67,7 @@ function fakeLib(docs) {
 
 test('the billing run makes one invoice, warns and locks, and a payment moves the account on', async () => {
   const docs = new Map([
-    ['users|u1', { posPaid: true, posNextPaymentDue: b.dayStartIso('2027-01-10'), posBillingCycle: 'monthly' }],
+    ['users|u1', { posInvoiceBilling: true, posPaid: true, posNextPaymentDue: b.dayStartIso('2027-01-10'), posBillingCycle: 'monthly' }],
     ['users/u1/pos|main', { payload: { settings: { plan: { tier: 'starter' } } } }]
   ]);
   const lib = fakeLib(docs);
@@ -89,7 +89,7 @@ test('the billing run makes one invoice, warns and locks, and a payment moves th
 });
 
 test('a bank transfer confirmed by an administrator pays the oldest unpaid invoice', async () => {
-  const docs = new Map([['users|u2', { posPaid: true, posNextPaymentDue: b.dayStartIso('2027-01-10') }], ['users/u2/posInvoices|X', { number: 'X', status: 'unpaid', dueDate: '2027-01-10', periodEnd: '2027-02-10', period: 'monthly', amount: 5500 }]]);
+  const docs = new Map([['users|u2', { posInvoiceBilling: true, posPaid: true, posNextPaymentDue: b.dayStartIso('2027-01-10') }], ['users/u2/posInvoices|X', { number: 'X', status: 'unpaid', dueDate: '2027-01-10', periodEnd: '2027-02-10', period: 'monthly', amount: 5500 }]]);
   await b.settleOldest(fakeLib(docs), 'u2', 'admin');
   assert.equal(docs.get('users/u2/posInvoices|X').status, 'paid');
   assert.equal(docs.get('users|u2').posNextPaymentDue, b.dayStartIso('2027-02-10'));
@@ -97,7 +97,7 @@ test('a bank transfer confirmed by an administrator pays the oldest unpaid invoi
 
 test('auto pay charges due invoices once, to the saved card; a declined charge is tried again', async () => {
   const docs = new Map([
-    ['users|u3', { posAutopay: true, posAutopayCustomerId: 'cus_1', posAutopayMethod: 'tok_1' }],
+    ['users|u3', { posInvoiceBilling: true, posAutopay: true, posAutopayCustomerId: 'cus_1', posAutopayMethod: 'tok_1' }],
     ['users/u3/posInvoices|A', { number: 'A', status: 'unpaid', dueDate: '2027-01-10', amount: 5500 }],
     ['users/u3/posInvoices|B', { number: 'B', status: 'unpaid', dueDate: '2027-02-10', amount: 5500 }]
   ]);
@@ -113,4 +113,20 @@ test('auto pay charges due invoices once, to the saved card; a declined charge i
   assert.equal(docs.get('users/u3/posInvoices|A').autopayDecline, 'insufficient_funds');
   assert.equal(await b.autopay(lib, api, 'u3', on10th + 3 * 86400000), 1); // next day: tried again
   assert.equal(await b.autopay(lib, api, 'nobody-has-no-card', on10th), 0);
+});
+
+test('with the switch off nothing is invoiced, locked or charged, and an old unpaid invoice does not lock the POS', async () => {
+  const off = { posPaid: true, posNextPaymentDue: b.dayStartIso('2027-01-10'), posAutopay: true, posAutopayCustomerId: 'c', posAutopayMethod: 't', posBillingLockAt: '2027-01-01T00:00:00Z' };
+  assert.equal(b.nextStart(off, '2027-01-08'), '');
+  assert.equal(b.enabled(off), false);
+  const docs = new Map([['users|u4', off], ['users/u4/posInvoices|X', { number: 'X', status: 'unpaid', dueDate: '2026-12-01', amount: 5500, periodEnd: '2027-02-10' }], ['users/u4/pos|main', { payload: { settings: { plan: { tier: 'starter' } } } }]]);
+  const lib = fakeLib(docs);
+  assert.equal(await b.ensure(lib, 'u4', Date.parse('2027-01-08T04:00:00Z')), null);
+  assert.equal(docs.get('users|u4').posBillingLockAt, ''); // an earlier lock date is cleared
+  let called = 0;
+  assert.equal(await b.autopay(lib, async () => { called += 1; return {}; }, 'u4', Date.parse('2027-01-12T04:00:00Z')), 0);
+  assert.equal(called, 0);
+  await b.settleOldest(lib, 'u4', 'admin');
+  assert.equal(docs.get('users/u4/posInvoices|X').status, 'unpaid');
+  assert.equal(docs.get('users|u4').posNextPaymentDue, b.dayStartIso('2027-01-10')); // dates untouched
 });

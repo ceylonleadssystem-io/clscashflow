@@ -444,6 +444,16 @@ async function handle(event) {
       return response(200,{ok:true,paused});
     }
 
+    if (action === 'setInvoiceBilling') {
+      // While invoice billing (invoices on the 10th, warnings, lock, auto pay) is tested, it runs only for the accounts that have it switched on here.
+      const on = body.enabled === true;
+      await lib.upsertDocument('users', uid, { posInvoiceBilling: on, posInvoiceBillingUpdatedAtUtc: new Date().toISOString(), posInvoiceBillingUpdatedBy: ADMIN_EMAIL, updatedAt: new Date().toISOString() }, true);
+      if (on) await billing.ensure(lib, uid).catch(function(e) { log.warn('invoice run failed', { uid, status: e.statusCode }); });
+      else await billing.recompute(lib, uid);
+      log.info('invoice billing switched', { uid, on });
+      return response(200, { ok: true, enabled: on });
+    }
+
     if (action === 'confirmPayment') {
       const receiptId=clean(body.receiptId,240),cycle=body.billingCycle==='annual'?'annual':'monthly',now=new Date().toISOString(),amount=Number(body.amountLkr)|| (cycle==='annual'?62000:5500);
       if(!receiptId)return response(400,{ok:false,error:'Select a payment receipt.'});
