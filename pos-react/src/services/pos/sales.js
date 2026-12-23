@@ -40,6 +40,8 @@ const activeLocation = (ctx) => {
 	return s.locationId && s.locationId !== "all" ? ctx.data().locations.find((l) => l.id === s.locationId) : null;
 };
 
+const CLOSED_CHECK = "This check was already paid or closed, so nothing was changed. Clear it with Void Order and start a new order for anything else.";
+
 /**
  * Completes the current order. All database changes (sale + lines, recipe and
  * product stock, cash-shift totals, open-order status, order sequence) are
@@ -119,6 +121,14 @@ export async function completeSale(ctx, input) {
 		await ctx.ui.alert("Enter a valid receipt email.");
 		return null;
 	}
+	// a check is paid once: another tap, another device or an old copy of it on this screen must not charge it again
+	const openOrder = input.openOrderId ? d.openOrders.find((o) => o.id === input.openOrderId) : null;
+	if (input.openOrderId && openOrder?.status !== "open") {
+		await ctx.ui.alert(CLOSED_CHECK);
+		return null;
+	}
+	const before = openOrder && d.sales.find((x) => x.openOrderId === openOrder.id && statusOf(x) === "completed");
+	if (before && !(await ctx.ui.confirm(`A payment of ${money(before.total)} was already taken for this check (${before.receipt}). Take another payment?`))) return null;
 	// pre-open the WhatsApp tab synchronously so pop-up blockers allow it
 	const waWindow = input.wantsWhatsApp ? window.open("about:blank", "_blank") : null;
 
@@ -132,7 +142,6 @@ export async function completeSale(ctx, input) {
 	if (discountValue) lines.push(makeDiscountLine(discountValue));
 	const total = lines.reduce((a, l) => a + l.price * l.qty, 0);
 	const cost = lines.reduce((a, l) => a + (+l.cost || 0) * l.qty, 0);
-	const openOrder = input.openOrderId ? d.openOrders.find((o) => o.id === input.openOrderId) : null;
 	const next = nextOrderNumber(d, s.deviceId);
 	const receipt = openOrder?.orderNumber || next.number;
 	// digits only: the time, then random digits so two registers completing a sale at the same moment differ (the cloud keeps one sale per id)
@@ -181,7 +190,9 @@ export async function completeSale(ctx, input) {
 	sale.locationId = loc.id;
 	sale.businessId = s.businessId;
 
-	await ctx.store.write(async (tx) => {
+	const saved = await ctx.store.write(async (tx) => {
+		// writes run one after the other, so this sees a payment that was committed a moment ago
+		if (openOrder && (await tx.get(T.openOrders, openOrder.id))?.status !== "open") return false;
 		const items = new Map(d.inventory.map((i) => [i.id, i]));
 		const touched = new Set();
 		const movements = [];
@@ -239,7 +250,14 @@ export async function completeSale(ctx, input) {
 			details: receipt + " · " + money(total),
 			at: nowIso(),
 		});
+		return true;
 	});
+	if (!saved) {
+		waWindow?.close();
+		log.warn("payment stopped: the check was already closed", { receipt });
+		await ctx.ui.alert(CLOSED_CHECK);
+		return null;
+	}
 
 	log.info("sale completed", {
 		receipt,
@@ -487,6 +505,7 @@ export async function saveOpenOrder(ctx, input) {
 		return void (await ctx.ui.alert("Kitchen tickets are available only in Restaurant or Café / Bakery mode."));
 	const now = nowIso();
 	const existing = d.openOrders.find((o) => o.id === input.openOrderId);
+	if (input.openOrderId && existing?.status !== "open") return void (await ctx.ui.alert(CLOSED_CHECK)); // saving an old copy must not reopen a paid table
 	const next = nextOrderNumber(d, s.deviceId);
 	const order = {
 		...(existing || { id: newId("ord"), orderNumber: next.number, openedAt: now }),
@@ -507,10 +526,13 @@ export async function saveOpenOrder(ctx, input) {
 		order.kitchenSendCount = (order.kitchenSendCount || 0) + 1;
 	}
 	const stamped = stamp(order, s);
-	await ctx.store.write((tx) => {
+	const saved = await ctx.store.write(async (tx) => {
+		if (existing && (await tx.get(T.openOrders, existing.id))?.status !== "open") return false;
 		tx.put(T.openOrders, stamped);
 		if (!existing && !next.series) tx.setMeta("nextOrderSequence", next.seq + 1);
+		return true;
 	});
+	if (!saved) return void (await ctx.ui.alert(CLOSED_CHECK));
 	log.info(existing ? "open order updated" : "open order saved", { order: stamped.orderNumber, items: input.cart.length, sentToKitchen: !!input.sendKitchen });
 	if (input.sendKitchen) await queueKitchenTicket(ctx, { ...stamped, receipt: stamped.orderNumber });
 	ctx.ui.notice(input.sendKitchen ? "Order sent to the kitchen." : "Open order saved.");
@@ -536,9 +558,12 @@ export async function voidOpenOrder(ctx, id) {
 	if (!order) return;
 	const reason = await ctx.ui.prompt("Reason for voiding this open order:");
 	if (!reason) return;
-	await ctx.store.write((tx) =>
-		tx.put(T.openOrders, { ...order, status: "voided", voidedAt: nowIso(), voidedBy: s.userId, voidReason: reason }),
-	);
+	const saved = await ctx.store.write(async (tx) => {
+		if ((await tx.get(T.openOrders, id))?.status !== "open") return false; // paid or closed while the reason was being typed
+		tx.put(T.openOrders, { ...order, status: "voided", voidedAt: nowIso(), voidedBy: s.userId, voidReason: reason });
+		return true;
+	});
+	if (!saved) return void (await ctx.ui.alert(order.orderNumber + " was already paid or closed."));
 	log.info("open order voided", { order: order.orderNumber });
 	ctx.ui.notice(order.orderNumber + " voided.");
 }
