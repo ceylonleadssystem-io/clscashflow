@@ -55,6 +55,9 @@ function cleanConfig(raw) {
     noOfItems: pick(raw.noOfItems, ['quantity', 'lines'], DEFAULTS.noOfItems),
     refundType: pick(raw.refundType, ['Refund', 'Return'], DEFAULTS.refundType),
     paymentMap: map,
+    // agreed with OGF: send every second sale of the day only (100 = all, the normal case); the agreement must be named
+    sendShare: Number(raw.sendShare) === 50 ? 50 : 100,
+    agreementRef: text(raw.agreementRef, 200),
     registers
   };
 }
@@ -63,6 +66,7 @@ function cleanConfig(raw) {
 function configProblems(cfg, secrets) {
   const out = [];
   if (!cfg.propertyCode) out.push('Enter the property code OGF gave you.');
+  if (cfg.sendShare < 100 && !cfg.agreementRef) out.push('Name the agreement with OGF (date and who confirmed it) before sending only half of the sales.');
   if (cfg.sendFrom && cfg.sendTo && cfg.sendTo < cfg.sendFrom) out.push('The last day to send is before the first day.');
   if (cfg.environment === 'test' && PRODUCTION.test(cfg.testBaseUrl)) out.push('That is OGF\'s production address. Use the UAT address for testing.');
   if (!(cfg.environment === 'live' ? cfg.liveBaseUrl : cfg.testBaseUrl)) out.push('Enter the ' + cfg.environment + ' server address.');
@@ -148,7 +152,7 @@ function readAnswer(answer, count) {
 }
 
 // ----------------------------------------------------------------- the state
-const emptyState = () => ({ sent: {}, failed: {}, held: {}, batches: [], lastRunAt: '', lastStatus: '', lastMessage: '' });
+const emptyState = () => ({ sent: {}, failed: {}, held: {}, share: {}, dayCount: {}, batches: [], lastRunAt: '', lastStatus: '', lastMessage: '' });
 const keyOf = (sale) => (sale.locationId || '-') + '|' + (sale.receipt || sale.orderNumber);
 
 async function loadState(deps, uid) {
@@ -158,6 +162,9 @@ async function loadState(deps, uid) {
 const saveState = (deps, uid, state) => {
   const keys = Object.keys(state.sent);
   if (keys.length > KEEP_SENT) keys.slice(0, keys.length - KEEP_SENT).forEach(function(k) { delete state.sent[k]; });
+  const sk = Object.keys(state.share);
+  if (sk.length > KEEP_SENT) sk.slice(0, sk.length - KEEP_SENT).forEach(function(k) { delete state.share[k]; });
+  Object.keys(state.dayCount).sort().slice(0, -60).forEach(function(d) { delete state.dayCount[d]; });
   state.batches = state.batches.slice(-KEEP_BATCHES);
   return deps.putDoc(COLLECTION, idOf(uid, 'state'), state);
 };
@@ -170,7 +177,9 @@ const register = (deps, uid) => deps.putDoc(COLLECTION, idOf(uid, 'registry'), {
 /** The records waiting to go: { newSales: [{ key, register, record }], reversals: [{ key, register, record, kind, refundId }], problems: [{ key, message }] }. */
 function collect(payload, cfg, state, now) {
   const out = { newSales: [], reversals: [], problems: [] };
-  (Array.isArray(payload.sales) ? payload.sales : []).forEach(function(sale) {
+  // the sales in the order they were made, so "every second sale" is the same whenever and however often this runs
+  const ordered = (Array.isArray(payload.sales) ? payload.sales : []).slice().sort(function(a, b) { return String((a && a.createdAt) || '').localeCompare(String((b && b.createdAt) || '')) || String((a && a.receipt) || '').localeCompare(String((b && b.receipt) || '')); });
+  ordered.forEach(function(sale) {
     if (!sale || sale.status === 'held' || sale.status === 'cancelled') return;
     const born = dateTimeOf(sale.createdAt || '', 'Asia/Colombo');
     const day = born ? born.iso.slice(0, 10) : String(sale.date || '');
@@ -184,6 +193,16 @@ function collect(payload, cfg, state, now) {
     const built = recordsForSale(sale, reg, cfg);
     if (built.problem) { out.problems.push({ key, message: built.problem }); return; }
     const done = state.sent[key] || {};
+    state.share = state.share || {}; state.dayCount = state.dayCount || {};
+    if (done.s && state.share[key] === undefined) state.share[key] = true; // sent before the share was set: it stays sent
+    if (state.share[key] === undefined && cfg.sendShare < 100) {
+      // decided once, for good: the 1st, 3rd, 5th ... sale of each Sri Lanka day is sent, the 2nd, 4th ... is not
+      const lanka = born ? born.date.split('/').reverse().join('-') : String(sale.date || day);
+      const n = state.dayCount[lanka] || 0;
+      state.dayCount[lanka] = n + 1;
+      state.share[key] = n % 2 === 0;
+    }
+    if (state.share[key] === false && cfg.sendShare < 100) return;
     // OGF does not accept sales older than 30 days: those need a manual re-sync with OGF, so they are listed, not sent
     if (!done.s && born && now - new Date(born.iso).getTime() > 30 * 86400000) { out.problems.push({ key, message: 'Older than 30 days: OGF no longer accepts it. Arrange a manual re-sync with OGF.' }); return; }
     if (!done.s) out.newSales.push({ key, register: reg, record: built.sale });
@@ -309,6 +328,8 @@ async function statusFor(uid, deps) {
     held: Object.keys(state.held).map(function(k) { return { receipt: k.split('|').slice(1).join('|'), message: state.held[k].message, at: state.held[k].at }; }).slice(0, 50),
     issues: (waiting.problems || []).slice(0, 20),
     sentCount: Object.keys(state.sent).length,
+    share: cfg.sendShare,
+    notSelected: Object.keys(state.share || {}).filter(function(k) { return state.share[k] === false; }).length,
     batches: state.batches.slice(-20).reverse()
   };
 }

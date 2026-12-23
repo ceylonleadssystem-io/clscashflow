@@ -192,6 +192,17 @@ function SalesPushContent() {
 				<SelectRow id="op-basis" label="Item amounts" help="Each item's amount before tax (the spec's example) or after tax (the sample file)." value={form.itemAmountBasis} options={[{ value: "before-tax", label: "Before tax" }, { value: "after-tax", label: "After tax" }]} onChange={set("itemAmountBasis")} />
 				<ToggleRow id="op-afterdisc" label="Take the discount off the item amounts" help="Off: the amount is the item's price and the discount is shown separately." value={form.itemAmountsAfterDiscount} onChange={set("itemAmountsAfterDiscount")} />
 				<SelectRow id="op-count" label="Number of items" help="Total quantity (2 coffees = 2) or the number of lines on the receipt." value={form.noOfItems} options={[{ value: "quantity", label: "Total quantity" }, { value: "lines", label: "Number of lines" }]} onChange={set("noOfItems")} />
+				<SelectRow
+					id="op-share"
+					label="Share of sales sent"
+					help="All sales is the normal setting. Half sends the 1st, 3rd, 5th ... sale of each day and never the others. Use it only as agreed with OGF."
+					value={String(form.sendShare)}
+					options={[{ value: "100", label: "All sales" }, { value: "50", label: "Every second sale (half)" }]}
+					onChange={(v) => set("sendShare")(Number(v))}
+				/>
+				{Number(form.sendShare) === 50 && (
+					<TextRow id="op-agreement" label="Agreement with OGF" help="Who at OGF agreed to this and when (required). Shown in the status below." placeholder="e.g. 22 Dec 2026, confirmed by name by email" value={form.agreementRef} max={200} onChange={set("agreementRef")} />
+				)}
 				<SelectRow id="op-refund" label="Refund of part of a sale is sent as" help="Return = the goods come back. Exchange is not supported." value={form.refundType} options={[{ value: "Refund", label: "Refund" }, { value: "Return", label: "Return" }]} onChange={set("refundType")} />
 				<TextRow id="op-cur" label="Sales currency" help="OGF's base currency code." value={form.salesCurrency} max={8} onChange={(v) => set("salesCurrency")(v.toUpperCase())} />
 				<SettingRow label="Payment names" help="OGF supports CASH and CARD only (vouchers count as CARD). Map every other way of paying to one of them." wide>
@@ -249,6 +260,12 @@ function SalesPushContent() {
 							<dd>{status.waiting.sales} receipt(s), {status.waiting.reversals} void/refund record(s)</dd>
 							<dt>Sent so far</dt>
 							<dd>{status.sentCount} receipt(s)</dd>
+							{status.share === 50 && (
+								<>
+									<dt>Share sent</dt>
+									<dd>Half (every second sale), as agreed with OGF · {status.notSelected || 0} sale(s) not selected</dd>
+								</>
+							)}
 						</dl>
 						{status.issues?.length > 0 && (
 							<ul className="sk-problems">

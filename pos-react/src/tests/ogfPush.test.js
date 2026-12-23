@@ -24,6 +24,12 @@ describe("Sales push settings (OGF only)", () => {
 		expect(formProblems({ ...ready, testBaseUrl: "http://pos-api.example.com" })[0]).toMatch(/must start with https/);
 		expect(formProblems({ ...ready, environment: "live" })[0]).toMatch(/live server address/);
 	});
+	it("sending half of the sales needs the agreement with OGF to be named; all sales is the default", () => {
+		const ok = { ...blankForm(), propertyCode: "CCB1", testBaseUrl: "https://d3dsrywsljg161.cloudfront.net", registers: [newRegister()] };
+		expect(blankForm()).toMatchObject({ sendShare: 100, agreementRef: "" });
+		expect(formProblems({ ...ok, sendShare: 50 })).toEqual(["Name the agreement with OGF (date and who confirmed it) before sending only half of the sales."]);
+		expect(formProblems({ ...ok, sendShare: 50, agreementRef: "22 Dec 2026, confirmed by OGF" })).toEqual([]);
+	});
 	it("refuses OGF's production address while testing, and a last day before the first day", () => {
 		const ok = { ...blankForm(), propertyCode: "CCB1", testBaseUrl: "https://d3dsrywsljg161.cloudfront.net", registers: [newRegister()] };
 		expect(formProblems(ok)).toEqual([]);
