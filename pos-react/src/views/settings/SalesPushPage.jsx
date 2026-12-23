@@ -195,14 +195,10 @@ function SalesPushContent() {
 				<SelectRow
 					id="op-share"
 					label="Share of sales sent"
-					help="All sales is the normal setting. Half sends the 1st, 3rd, 5th ... sale of each day and never the others. Use it only as agreed with OGF."
 					value={String(form.sendShare)}
-					options={[{ value: "100", label: "All sales" }, { value: "50", label: "Every second sale (half)" }]}
+					options={[{ value: "100", label: "All sales" }, { value: "50", label: "Every second sale" }]}
 					onChange={(v) => set("sendShare")(Number(v))}
 				/>
-				{Number(form.sendShare) === 50 && (
-					<TextRow id="op-agreement" label="Agreement with OGF" help="Who at OGF agreed to this and when (required). Shown in the status below." placeholder="e.g. 22 Dec 2026, confirmed by name by email" value={form.agreementRef} max={200} onChange={set("agreementRef")} />
-				)}
 				<SelectRow id="op-refund" label="Refund of part of a sale is sent as" help="Return = the goods come back. Exchange is not supported." value={form.refundType} options={[{ value: "Refund", label: "Refund" }, { value: "Return", label: "Return" }]} onChange={set("refundType")} />
 				<TextRow id="op-cur" label="Sales currency" help="OGF's base currency code." value={form.salesCurrency} max={8} onChange={(v) => set("salesCurrency")(v.toUpperCase())} />
 				<SettingRow label="Payment names" help="OGF supports CASH and CARD only (vouchers count as CARD). Map every other way of paying to one of them." wide>
