@@ -76,6 +76,8 @@ function buildInvoice(uid, settings, cycle, start, nowIso) {
   };
 }
 
+// Switched on per account by an administrator while this is being tested (account > Invoices). Off: no invoices, warnings, lock or auto pay.
+const enabled = function(p) { return !!p && p.posInvoiceBilling === true; };
 const isTest = function(p) { return p.posIsTestAccount === true || String(p.posAccountStatus || '').toLowerCase() === 'test'; };
 
 /**
@@ -83,7 +85,7 @@ const isTest = function(p) { return p.posIsTestAccount === true || String(p.posA
  * auto-renew is not invoiced (OnePay bills it), nor is a test or disabled one.
  */
 function nextStart(profile, today) {
-  if (isTest(profile) || profile.posAccountPaused === true) return '';
+  if (!enabled(profile) || isTest(profile) || profile.posAccountPaused === true) return '';
   if (profile.posOnepaySubscriptionId && String(profile.posSubscriptionStatus || '').toLowerCase() === 'active') return '';
   const through = profile.posPaid === true && profile.posNextPaymentDue ? slDay(Date.parse(profile.posNextPaymentDue)) : '';
   const trial = profile.posTrialEnd ? slDay(Date.parse(profile.posTrialEnd)) : '';
@@ -118,7 +120,7 @@ async function settingsOf(lib, uid) {
 async function recompute(lib, uid, invoices) {
   const profile = ((await lib.getDocument('users', uid)) || {}).data || {};
   const list = invoices || await invoicesOf(lib, uid);
-  const fields = lockFields(list, profile.posBillingReliefUntil);
+  const fields = lockFields(enabled(profile) ? list : [], profile.posBillingReliefUntil);
   await lib.upsertDocument('users', uid, Object.assign({ updatedAt: new Date().toISOString() }, fields), true);
   return fields;
 }
@@ -143,8 +145,8 @@ async function ensure(lib, uid, nowMs) {
  * `paid` false (waived) keeps the account out of the paid state's payment records but still extends access.
  */
 async function settle(lib, uid, invoice) {
-  if (invoice && invoice.periodEnd) {
-    const profile = ((await lib.getDocument('users', uid)) || {}).data || {};
+  const profile = ((await lib.getDocument('users', uid)) || {}).data || {};
+  if (enabled(profile) && invoice && invoice.periodEnd) {
     const end = dayStartIso(invoice.periodEnd);
     if (!profile.posNextPaymentDue || Date.parse(end) > Date.parse(profile.posNextPaymentDue)) {
       await lib.upsertDocument('users', uid, {
@@ -158,6 +160,7 @@ async function settle(lib, uid, invoice) {
 
 /** A payment confirmed outside an invoice (bank transfer): the oldest unpaid invoice is the one it pays. */
 async function settleOldest(lib, uid, by) {
+  if (!enabled(((await lib.getDocument('users', uid)) || {}).data)) return recompute(lib, uid);
   const unpaid = (await invoicesOf(lib, uid)).filter(function(i) { return i.status === 'unpaid'; }).sort(function(a, b) { return String(a.dueDate) < String(b.dueDate) ? -1 : 1; });
   if (!unpaid.length) return recompute(lib, uid);
   const inv = unpaid[0];
@@ -172,7 +175,7 @@ async function settleOldest(lib, uid, by) {
  */
 async function autopay(lib, api, uid, nowMs) {
   const profile = ((await lib.getDocument('users', uid)) || {}).data || {};
-  if (profile.posAutopay !== true || !profile.posAutopayCustomerId || !profile.posAutopayMethod) return 0;
+  if (!enabled(profile) || profile.posAutopay !== true || !profile.posAutopayCustomerId || !profile.posAutopayMethod) return 0;
   const today = slDay(nowMs || Date.now());
   const due = (await invoicesOf(lib, uid)).filter(function(i) { return i.status === 'unpaid' && !i.autopayRef && String(i.dueDate || '').slice(0, 10) <= today && Number(i.amount) >= 100; });
   let sent = 0;
@@ -190,4 +193,4 @@ async function autopay(lib, api, uid, nowMs) {
   return sent;
 }
 
-module.exports = { autopay, settleOldest, NOTICE_DAYS, LOCK_DAYS, PLAN_PRICES, slDay, addDays, daysBetween, dayStartIso, nextTenth, periodFor, periodAmount, buildInvoice, nextStart, lockFields, invoicesOf, recompute, ensure, settle };
+module.exports = { enabled, autopay, settleOldest, NOTICE_DAYS, LOCK_DAYS, PLAN_PRICES, slDay, addDays, daysBetween, dayStartIso, nextTenth, periodFor, periodAmount, buildInvoice, nextStart, lockFields, invoicesOf, recompute, ensure, settle };

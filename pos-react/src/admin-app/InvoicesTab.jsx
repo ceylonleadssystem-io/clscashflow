@@ -64,6 +64,18 @@ export function InvoicesTab({ account, profile, settings, save, saving, invoices
 		reload();
 	};
 	const [reliefDays, setReliefDays] = useState("5");
+	const [auto, setAuto] = useState(profile.posInvoiceBilling === true);
+	// invoice billing (monthly invoices, warnings, the lock and auto pay) is being tested: it runs only for accounts switched on here
+	const switchAuto = async (on) => {
+		setAuto(on);
+		try {
+			await adminApi({ action: "setInvoiceBilling", userId: account.id, enabled: on });
+			reload();
+		} catch (e) {
+			setAuto(!on);
+			ui.alert(e.message);
+		}
+	};
 	// relief: move the lock date later, or waive one unpaid invoice (its period is then treated as paid)
 	const giveRelief = async () => {
 		try {
@@ -191,12 +203,19 @@ export function InvoicesTab({ account, profile, settings, save, saving, invoices
 				<div className="panel-head">
 					<div className="panel-title">Invoice history</div>
 				</div>
-				<div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
+				<div className="inv-block-head" style={{ marginBottom: 10 }}>
+					<div>
+						<b>Automatic invoice billing (testing)</b>
+						<div className="muted">Invoices on the 10th, POS warnings and lock, card auto pay. Off: this account is billed as before.</div>
+					</div>
+					<Switch checked={auto} onChange={switchAuto} label="Automatic invoice billing" />
+				</div>
+				{auto && <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
 					<span className="muted">Relief: give the client</span>
 					<input className="input" type="number" min="1" max="60" aria-label="Relief days" style={{ width: 80 }} value={reliefDays} onChange={(e) => setReliefDays(e.target.value)} />
 					<span className="muted">more days before the POS deactivates</span>
 					<button className="btn out" type="button" onClick={giveRelief}>Give relief</button>
-				</div>
+				</div>}
 				<div className="table-wrap">
 					<table style={{ minWidth: 0 }}>
 						<thead>

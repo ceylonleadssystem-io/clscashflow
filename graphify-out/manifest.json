@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/pos-admin-data.js": {
-    "mtime": 1797435483.1801739,
-    "seen": 1797435632.939179,
-    "ast_hash": "85a5bae726ef4d5d318c158050ac140c",
+    "mtime": 1798000799.3402505,
+    "seen": 1798000849.72003,
+    "ast_hash": "62d0fcf4e358ca13df5fb565bd0ccf43",
     "semantic_hash": ""
   },
   "netlify/functions/pos-admin-diagnostics.js": {
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/InvoicesTab.jsx": {
-    "mtime": 1797435530.5932899,
-    "seen": 1797435632.939235,
-    "ast_hash": "396af144e61f808a8174500ef3fa7456",
+    "mtime": 1798000821.5391648,
+    "seen": 1798000849.720086,
+    "ast_hash": "9490db017af4c3640f2ce182c9f1eba2",
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/MenuTab.jsx": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/adminFeedback.js": {
-    "mtime": 1795712248.788102,
-    "seen": 1796019316.490749,
-    "ast_hash": "b31a259bc9620754395f521fd82840a8",
+    "mtime": 1798000811.992873,
+    "seen": 1798000849.720093,
+    "ast_hash": "02fa43afb91f1750263a1b39c05d1755",
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/adminSession.js": {
@@ -3258,9 +3258,9 @@
     "semantic_hash": ""
   },
   "netlify/lib/ogf-push.js": {
-    "mtime": 1796927490.547338,
-    "seen": 1796927536.546147,
-    "ast_hash": "bc9dab3979a1913d32ca6233903cf7bd",
+    "mtime": 1798000696.0359395,
+    "seen": 1798000782.052592,
+    "ast_hash": "70409e76a9eb6c694b55f43f278eb19f",
     "semantic_hash": ""
   },
   "netlify/lib/ogf-sales.js": {
@@ -3270,9 +3270,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/domain/ogfPush.js": {
-    "mtime": 1796927270.0524201,
-    "seen": 1796927346.520256,
-    "ast_hash": "50afc38f9e427f3ced7ae776f867d6c2",
+    "mtime": 1798000696.0364099,
+    "seen": 1798000782.052704,
+    "ast_hash": "a8347f4ebfb4d6a312bc1a0bd994d3e6",
     "semantic_hash": ""
   },
   "pos-react/src/services/ogfPush.js": {
@@ -3282,9 +3282,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/tests/ogfPush.test.js": {
-    "mtime": 1796927315.8945565,
-    "seen": 1796927346.5203881,
-    "ast_hash": "0208b3d3afc2a7e650fd19a20d803bcb",
+    "mtime": 1798000738.2576945,
+    "seen": 1798000782.052844,
+    "ast_hash": "bf39c121a9d121fc4b87351a7579b5a0",
     "semantic_hash": ""
   },
   "pos-react/src/tests/usbErrors.test.js": {
@@ -3294,9 +3294,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/views/settings/SalesPushPage.jsx": {
-    "mtime": 1796927499.7204661,
-    "seen": 1796927536.546449,
-    "ast_hash": "7794ad429f2f5e1fba258f2bfad127f2",
+    "mtime": 1798000711.8739467,
+    "seen": 1798000782.052903,
+    "ast_hash": "30fff399c0b560dcb636508474effa7d",
     "semantic_hash": ""
   },
   "tests/ogf-push-function.test.js": {
@@ -3306,9 +3306,9 @@
     "semantic_hash": ""
   },
   "tests/ogf-push.test.js": {
-    "mtime": 1796927504.689764,
-    "seen": 1796927536.5464818,
-    "ast_hash": "af5f3a9f577186da0ff3d5714f253d4c",
+    "mtime": 1798000734.6137671,
+    "seen": 1798000782.052935,
+    "ast_hash": "d0b19b47bc0ebbcc8c7d0836b291089d",
     "semantic_hash": ""
   },
   "tests/ogf-sales.test.js": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "docs/ogf-sales-push.md": {
-    "mtime": 1796927526.620494,
-    "seen": 1796927536.546515,
-    "ast_hash": "c1ae624a0c70649999be0a4b7c6e9fb3",
+    "mtime": 1798000771.2432547,
+    "seen": 1798000782.052968,
+    "ast_hash": "16efba5057d70f6c10efa9be71b14557",
     "semantic_hash": ""
   },
   "pos-react/src/tests/assignGroup.test.js": {
@@ -4506,9 +4506,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/dashboard-billing.js": {
-    "mtime": 1797436072.3404524,
-    "seen": 1797436116.282259,
-    "ast_hash": "21c61d0e03ee8e604a84470d415e734c",
+    "mtime": 1798000799.3399782,
+    "seen": 1798000849.7200158,
+    "ast_hash": "9d06f1b8905f5780d6abe85668469825",
     "semantic_hash": ""
   },
   "pos-react/src/domain/invoiceDoc.js": {
@@ -4530,9 +4530,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/views/dashboard/BillingPage.jsx": {
-    "mtime": 1797438192.634895,
-    "seen": 1797439420.310718,
-    "ast_hash": "fecf80e5120fc940dd065b716113dfb1",
+    "mtime": 1798000799.341789,
+    "seen": 1798000849.72035,
+    "ast_hash": "3f6a0c2a24a2c8056e222ef28fc524ac",
     "semantic_hash": ""
   },
   "pos-react/src/views/dashboard/ComingSoon.jsx": {
@@ -4542,9 +4542,9 @@
     "semantic_hash": ""
   },
   "docs/setup/dashboard-setup.md": {
-    "mtime": 1797436105.7972836,
-    "seen": 1797436116.2826939,
-    "ast_hash": "69c54cdd7a4d4532bca5755479007d3e",
+    "mtime": 1798000839.5673435,
+    "seen": 1798000849.720437,
+    "ast_hash": "7540f229226d32b3d24725b3285b36fe",
     "semantic_hash": ""
   },
   "pos-react/src/domain/deviceProfile.js": {
@@ -4566,15 +4566,15 @@
     "semantic_hash": ""
   },
   "netlify/functions/billing-scheduled.js": {
-    "mtime": 1797436072.3395617,
-    "seen": 1797436116.282256,
-    "ast_hash": "d6883ddd6237b7a6bf733ebf07a5ad65",
+    "mtime": 1798000799.3394456,
+    "seen": 1798000849.7200131,
+    "ast_hash": "86623e0bcb125131790f461dbb9fa155",
     "semantic_hash": ""
   },
   "netlify/lib/billing-cycle.js": {
-    "mtime": 1797436072.3390455,
-    "seen": 1797436116.282298,
-    "ast_hash": "e32fa84ba793753123b4b1820ea4dcae",
+    "mtime": 1798000799.3392122,
+    "seen": 1798000849.720055,
+    "ast_hash": "371eb1754fc8e8efad4090089e42c19e",
     "semantic_hash": ""
   },
   "pos-react/src/tests/billingInvoice.test.js": {
@@ -4584,9 +4584,9 @@
     "semantic_hash": ""
   },
   "tests/billing-cycle.test.js": {
-    "mtime": 1797436079.5839162,
-    "seen": 1797436116.282639,
-    "ast_hash": "1444bdc15d8c684e1b7d0778cac08106",
+    "mtime": 1798000821.539492,
+    "seen": 1798000849.720384,
+    "ast_hash": "c01eafa39b20b465f3aa2552af842151",
     "semantic_hash": ""
   }
 }

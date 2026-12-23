@@ -14,12 +14,12 @@ const day = (v) => (v ? new Date(v).toLocaleDateString("en-GB", { day: "numeric"
 export function BillingPage() {
 	const { auth } = useSession();
 	const { settings } = useData();
-	const [state, setState] = useState({ loading: true, invoices: [], cardEnabled: false, hasPhone: false, autopay: false });
+	const [state, setState] = useState({ loading: true, invoices: [], cardEnabled: false, hasPhone: false, autopay: false, invoiceBilling: false });
 	const [phone, setPhone] = useState(settings.phone || "");
 	const [msg, setMsg] = useState(() => (new URLSearchParams(location.search).get("paid") ? "Thank you. Your card payment is being confirmed; the invoice shows Paid in a minute." : ""));
 	const load = useCallback(async () => {
 		const r = await billingCall(auth, { action: "invoices" });
-		setState(r.ok ? { loading: false, invoices: r.invoices || [], cardEnabled: !!r.cardEnabled, hasPhone: !!r.hasPhone, autopay: !!r.autopay } : { loading: false, invoices: [], cardEnabled: false, hasPhone: false, autopay: false });
+		setState(r.ok ? { loading: false, invoices: r.invoices || [], cardEnabled: !!r.cardEnabled, hasPhone: !!r.hasPhone, autopay: !!r.autopay, invoiceBilling: !!r.invoiceBilling } : { loading: false, invoices: [], cardEnabled: false, hasPhone: false, autopay: false, invoiceBilling: false });
 		if (!r.ok) setMsg(r.message);
 	}, [auth]);
 	useEffect(() => {
@@ -56,7 +56,7 @@ export function BillingPage() {
 				{msg && <div role="status" className="muted" style={{ ...pad, paddingBottom: 0 }}>{msg}</div>}
 				<InvoiceTable rows={pending} loading={state.loading} empty="No pending invoices." business={settings.business} onPay={state.cardEnabled ? pay : null} hideStatus />
 			</Panel>
-			{state.cardEnabled && (
+			{state.cardEnabled && state.invoiceBilling && (
 				<Panel title="Auto pay" subtitle={state.autopay ? "On: each invoice is charged to your saved card on its due date." : "Off: you pay each invoice yourself."} style={{ marginTop: 12 }}>
 					<p className="muted" style={{ ...pad, paddingBottom: 8, margin: 0 }}>
 						{state.autopay

@@ -27,7 +27,7 @@ exports.handler = async function handler(event) {
     if (action === 'invoices') {
       await billing.ensure(lib, uid).catch(function(e) { log.warn('invoice run failed', { status: e.statusCode }); }); // the bill that is due is made when the page is opened too
       const rows = await lib.queryDocuments(path, { order: 'createdAtUtc', dir: 'desc', limit: 100 });
-      return reply(event, 200, { ok: true, cardEnabled: !!process.env.ONEPAY_APP_TOKEN, hasPhone: !!profile.posBillingPhone, autopay: profile.posAutopay === true, invoices: rows.map(view) });
+      return reply(event, 200, { ok: true, cardEnabled: !!process.env.ONEPAY_APP_TOKEN, hasPhone: !!profile.posBillingPhone, invoiceBilling: billing.enabled(profile), autopay: profile.posAutopay === true, invoices: rows.map(view) });
     }
 
     if (action === 'pay') {
@@ -54,6 +54,8 @@ exports.handler = async function handler(event) {
       log.info('invoice payment started', { uid, invoice: row.id });
       return reply(event, 200, { ok: true, url: auth.url });
     }
+    if ((action === 'autopayOn' || action === 'autopayOff') && !billing.enabled(profile)) return reply(event, 403, { ok: false, error: 'Auto pay is not available for this account yet.' });
+
     if (action === 'autopayOff') {
       await lib.upsertDocument('users', uid, { posAutopay: false, updatedAt: new Date().toISOString() }, true);
       log.info('auto pay off', { uid });
