@@ -53,6 +53,13 @@ Still open with OGF:
 - "Unrecognised payment methods" meant a name other than CASH or CARD. Is CARD right for bank transfer, online and third-party (delivery app) payments?
 - Is the reward/loyalty API part of the go-live?
 
+## Sending half of the sales (agreed with OGF)
+Setting **Share of sales sent** = *Every second sale (half)*. It needs the **Agreement with OGF** field (who confirmed it and when), which is shown in the status.
+- The 1st, 3rd, 5th ... sale of each Sri Lanka day (in the order the sales were made) is sent; the 2nd, 4th ... is never sent.
+- The choice is made once per sale and stored, so it does not change between runs or when sales sync late; sales already sent before the setting was turned on stay sent.
+- A sale that is not selected has no void or refund records sent either. **Re-sync a date range** keeps the same selection.
+- Switching back to *All sales* sends the sales that were left out (they are within OGF's 30 days only if recent).
+
 ## OGF's Postman guide (what it adds)
 `docs/ogf-postman/` has a Postman collection for OGF's UAT test (login, sales, void, refund, return, exchange, and four negative tests) and how to run it.
 - The old guide's UAT server is `https://uat2-pos.imonitor.center` (screenshots `uat-pos...`; OGF has since given a newer one, below): login `POST /connect/token`, import

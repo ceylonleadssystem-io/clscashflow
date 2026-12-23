@@ -29,6 +29,8 @@ export const blankForm = () => ({
 	itemAmountsAfterDiscount: false,
 	noOfItems: "quantity",
 	refundType: "Refund",
+	sendShare: 100,
+	agreementRef: "",
 	paymentMap: {},
 	registers: [],
 });
@@ -64,6 +66,7 @@ export function formProblems(f) {
 	const out = [];
 	if (!f.propertyCode.trim()) out.push("Enter the property code OGF gave you.");
 	const url = f.environment === "live" ? f.liveBaseUrl : f.testBaseUrl;
+	if (Number(f.sendShare) === 50 && !String(f.agreementRef || "").trim()) out.push("Name the agreement with OGF (date and who confirmed it) before sending only half of the sales.");
 	if (f.sendFrom && f.sendTo && f.sendTo < f.sendFrom) out.push("The last day to send is before the first day.");
 	if (!url.trim()) out.push("Enter the " + f.environment + " server address.");
 	else if (f.environment === "test" && PRODUCTION.test(url)) out.push("That is OGF's production address. Use the UAT address for testing.");
