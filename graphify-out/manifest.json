@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/CloudBanner.jsx": {
-    "mtime": 1791904987.8408928,
-    "seen": 1792303007.454331,
-    "ast_hash": "5fc73b2735e46fc7794c52284e82b01b",
+    "mtime": 1798120233.9476645,
+    "seen": 1798120253.814353,
+    "ast_hash": "ae1de708b8fa1ddb378cc6be17361fd1",
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/IosInstallGuide.jsx": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/billing.js": {
-    "mtime": 1797435496.8140771,
-    "seen": 1797435632.939379,
-    "ast_hash": "cfd502920a6b7207e2d6ca3a0c314e37",
+    "mtime": 1798120181.2213724,
+    "seen": 1798120253.814471,
+    "ast_hash": "59c958437c6e5d4789b505c1967984ae",
     "semantic_hash": ""
   },
   "pos-react/src/services/cloud.service.js": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/store/SessionProvider.jsx": {
-    "mtime": 1797435496.8146088,
-    "seen": 1797435632.939418,
-    "ast_hash": "709e1d5541be65fa5de10f6004e888df",
+    "mtime": 1798120162.760965,
+    "seen": 1798120253.81451,
+    "ast_hash": "4146e2e02b78c720765e81b22c289c18",
     "semantic_hash": ""
   },
   "pos-react/src/store/UiProvider.jsx": {
@@ -2430,15 +2430,15 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/ceylo/Ceylo.jsx": {
-    "mtime": 1796480336.4870486,
-    "seen": 1796480511.64329,
-    "ast_hash": "4538bf1ce1cde41a8cd064349aa223f8",
+    "mtime": 1798120233.9409153,
+    "seen": 1798120253.814346,
+    "ast_hash": "89e4516b3e5a51c3a34f0ac6928319b6",
     "semantic_hash": ""
   },
   "pos-react/src/domain/ceylo.js": {
-    "mtime": 1794860574.186224,
-    "seen": 1794865144.768682,
-    "ast_hash": "6256bf5ec8eb4ecc0121d4ff81bac933",
+    "mtime": 1798120162.7620974,
+    "seen": 1798120253.814402,
+    "ast_hash": "fdcebdf4e94b48f4ca11f21ba42366d9",
     "semantic_hash": ""
   },
   "pos-react/src/store/settingsTab.js": {
@@ -2484,9 +2484,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/ceyloAi.js": {
-    "mtime": 1793069601.1018791,
-    "seen": 1793292707.863859,
-    "ast_hash": "6b0315b81ac8fefb00bb2a5d9f5b1ef5",
+    "mtime": 1798120162.7631469,
+    "seen": 1798120253.814472,
+    "ast_hash": "f3741efb462ebede1bad711369d0a111",
     "semantic_hash": ""
   },
   "tests/ceylo-ask.test.js": {
@@ -4593,6 +4593,12 @@
     "mtime": 1798002449.9689739,
     "seen": 1798002536.354054,
     "ast_hash": "5c87c821d200af04e633a82d726dbd10",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/ceyloBilling.test.js": {
+    "mtime": 1798120162.7681544,
+    "seen": 1798120253.814527,
+    "ast_hash": "9d5e420fb1708e696e3f963920590e02",
     "semantic_hash": ""
   }
 }

@@ -10,7 +10,7 @@ import { PosStore } from "../db/PosStore";
 import { friendlyAuthError, getAuthService } from "../services/auth.service";
 import { CloudSyncService } from "../services/cloud.service";
 import { startDiagnostics } from "../services/diagnostics.service";
-import { accessAllowed, billingWarning, posAccessProfile } from "../services/billing";
+import { accessAllowed, billingOverdue, billingWarning, posAccessProfile } from "../services/billing";
 import {
 	loadCatalogueImages,
 	loadPlatformScript,
@@ -131,7 +131,7 @@ export function SessionProvider({ children }) {
 					}
 					localStorage.setItem(STORAGE.businessAuth, "1");
 					const allowed = accessAllowed(profile);
-					setBilling({ profile, allowed, warning: billingWarning(profile) });
+					setBilling({ profile, allowed, warning: billingWarning(profile), overdue: billingOverdue(profile) });
 					cloud.start();
 					if (navigator.onLine) loadPlatformScript().then(() => patchReceiptSubmission(fb)); // billing widgets and receipt e-mail need the connection; offline they are skipped
 					sendOnboardingEmails(user, ctx.profile);
@@ -235,7 +235,7 @@ export function SessionProvider({ children }) {
 				setPlatformProfile(profile);
 				setBilling((b) => {
 					if (b.allowed === allowed && b.profile?.subscriptionStatus === profile.subscriptionStatus && b.warning === billingWarning(profile)) return b;
-					return { profile, allowed, warning: billingWarning(profile) };
+					return { profile, allowed, warning: billingWarning(profile), overdue: billingOverdue(profile) };
 				});
 				if (!allowed) renderPaywall(profile);
 				else {

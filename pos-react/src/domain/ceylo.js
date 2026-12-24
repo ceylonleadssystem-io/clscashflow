@@ -26,7 +26,8 @@ const repeats = (values) => {
 };
 
 /**
- * Plan limits and subscription/payment status are not checked here (the POS shows those itself in Settings > Plan & Support).
+ * Plan limits are not checked here (the POS shows those itself in Settings > Plan & Support). A payment reminder is only passed on:
+ * billing = { warning, overdue } from services/billing.js. It cannot be ignored.
  * input: { settings, users, locations, products, features (enabled map),
  *          cloudState ("synced" | "syncing" | "offline" | "retry" | ""), cloud (bool: signed in to the cloud), kds: { paired, connected },
  *          printers: { receipt: connected?, label: connected? } (USB devices on this device),
@@ -43,6 +44,12 @@ export function runSetupChecks(input) {
 	const out = [];
 	const add = (id, area, title, status, text, fix = null) => out.push({ id, area, title, status, text, fix });
 	const BUSINESS = { view: "settings", tab: "business" };
+
+	// payment reminder (the POS locks when an invoice stays unpaid, so it comes first and has no Ignore)
+	if (input.billing?.warning && on("settings.cloudBanner")) {
+		const late = !!input.billing.overdue;
+		out.push({ id: "billing", area: "Billing", title: late ? "Payment is overdue" : "Billing reminder", status: late ? "problem" : "warn", text: input.billing.warning, fix: on("settings.billing") ? { view: "settings", tab: "plan" } : null, noIgnore: true });
+	}
 
 	// business profile
 	if (!String(s.business || "").trim()) add("business-name", "Business profile", "Business name is missing", "problem", "Receipts and invoices will show a blank business name.", BUSINESS);
@@ -205,6 +212,7 @@ export function runSetupChecks(input) {
  */
 export function summarize(results, ignoredIds = []) {
 	const skip = new Set(ignoredIds);
+	results.forEach((r) => r.noIgnore && skip.delete(r.id));
 	const by = (st) => results.filter((r) => r.status === st && (st === "ok" || !skip.has(r.id)));
 	const problems = by("problem"), warnings = by("warn"), passed = by("ok");
 	const ignored = results.filter((r) => (r.status === "problem" || r.status === "warn") && skip.has(r.id));
