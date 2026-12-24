@@ -83,7 +83,7 @@ export function CeyloMascot({ mood = "ready", size = 32 }) {
 function useSetupChecks() {
 	const data = useData();
 	const { enabled } = useFeatures();
-	const { cloudStatus, authKind } = useSession();
+	const { cloudStatus, authKind, billing } = useSession();
 	const { locationId, deviceId } = usePos();
 	const [kds, setKds] = useState(kdsLink.state());
 	useEffect(() => kdsLink.subscribe(setKds), []);
@@ -107,6 +107,7 @@ function useSetupChecks() {
 				products: data.products,
 				features: enabled,
 				cloud: authKind === "appwrite",
+				billing: authKind === "appwrite" ? billing : null,
 				cloudState: cloudStatus?.state || "",
 				kds,
 				// a network label printer holds no connection, so one that is set up counts as connected
@@ -121,7 +122,7 @@ function useSetupChecks() {
 				locationId,
 			}),
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[data.settings, data.users, data.locations, data.products, data.customers, data.inventory, data.modifiers, data.openOrders, data.timeEntries, data.cashShifts, locationId, deviceId, enabled, authKind, cloudStatus?.state, kds, receipt, label, scanner],
+		[data.settings, data.users, data.locations, data.products, data.customers, data.inventory, data.modifiers, data.openOrders, data.timeEntries, data.cashShifts, locationId, deviceId, enabled, authKind, billing, cloudStatus?.state, kds, receipt, label, scanner],
 	);
 }
 
@@ -172,7 +173,7 @@ function Item({ r, onFix, canFix, onIgnore, onRestore }) {
 							Fix
 						</button>
 					)}
-					{onIgnore && (
+					{onIgnore && !r.noIgnore && (
 						<button type="button" className="ceylo-ignore" onClick={() => onIgnore(r.id)} aria-label={"Ignore: " + r.title}>
 							Ignore
 						</button>

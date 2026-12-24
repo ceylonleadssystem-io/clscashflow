@@ -64,7 +64,16 @@ export function profileHasPosAccess(profile) {
 	);
 }
 
-/** Banner warning text shown above the content (trial / payment due). */
+/** The payment is past its due date: the reminder then also stays as a bar on every screen, because the POS locks days later. */
+export function billingOverdue(p, now = Date.now()) {
+	if (p.isTestAccount === true) return false;
+	const dueAt = Date.parse(p.invoiceDue || "");
+	if (p.invoiceNumber && dueAt) return now >= dueAt;
+	const paid = p.paid === true || ["active", "manual-paid"].includes(String(p.subscriptionStatus || "").toLowerCase()); // as in billingWarning
+	return paid && Math.ceil((Date.parse(p.nextPaymentDue || "") - now) / DAY) < 0;
+}
+
+/** Billing reminder text (trial / payment due), shown in Ceylo and, when overdue, in the bar above the content. */
 export function billingWarning(p, now = Date.now()) {
 	if (p.isTestAccount === true) return "";
 	const dueAt = Date.parse(p.invoiceDue || "");

@@ -7,8 +7,8 @@ import { isAppwrite } from "../config/env";
 
 const URL = "/.netlify/functions/ceylo-ask";
 
-/** Only what the answer needs from each check. */
-export const checksForAi = (results, ignored = []) => results.filter((r) => r.status !== "skip").map(({ id, area, title, status, text }) => ({ area, title, status: ignored.includes(id) ? "ignored by the business" : status, text }));
+/** Only what the answer needs from each check. The payment reminder goes without its invoice number and amount. */
+export const checksForAi = (results, ignored = []) => results.filter((r) => r.status !== "skip").map(({ id, area, title, status, text }) => ({ area, title, status: ignored.includes(id) ? "ignored by the business" : status, text: id === "billing" ? "The details are shown to managers in Ceylo." : text }));
 
 async function post(url, body, fallback) {
 	if (!isAppwrite()) throw new Error("Ceylo AI needs the cloud version of the POS.");
