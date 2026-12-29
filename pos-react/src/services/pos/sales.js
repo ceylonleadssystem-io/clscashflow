@@ -304,6 +304,14 @@ export async function printCompletedSale(ctx, sale) {
 }
 
 // =========================================================== reversals ======
+/**
+ * Keeps the number of a deleted sale from being issued again. Not while another sale carries it: that sale holds the number already, and a
+ * device on an older version removes every sale whose number is on this list (issue #273).
+ */
+async function retireReceipt(tx, sale, sales) {
+	if (sale.receipt && !sales.some((x) => x.id !== sale.id && x.receipt === sale.receipt)) await markDeleted(tx, "saleReceipts", sale.receipt);
+}
+
 export async function reverseSale(ctx, { saleId, type, reason, refundType = "full", choices = {}, approverPin = "" }) {
 	const d = ctx.data();
 	const s = ctx.session();
@@ -380,7 +388,7 @@ export async function reverseSale(ctx, { saleId, type, reason, refundType = "ful
 		if (autoPurge) {
 			// legacy behaviour: an owner/admin void permanently removes the sale everywhere
 			await markDeleted(tx, "sales", sale.id);
-			if (sale.receipt) await markDeleted(tx, "saleReceipts", sale.receipt);
+			await retireReceipt(tx, sale, d.sales);
 			tx.removeSale(sale.id);
 			tx.put(T.supportAudit, {
 				id: newId("sa"),
@@ -419,7 +427,7 @@ export async function deleteSalePermanently(ctx, id, skipConfirm = false) {
 	if (!skipConfirm && !(await ctx.ui.confirm(`Permanently delete ${sale.receipt}? It will be removed from every synced device and cannot be restored.`))) return;
 	await ctx.store.write(async (tx) => {
 		await markDeleted(tx, "sales", sale.id);
-		if (sale.receipt) await markDeleted(tx, "saleReceipts", sale.receipt);
+		await retireReceipt(tx, sale, d.sales);
 		tx.removeSale(sale.id);
 		tx.put(T.supportAudit, {
 			id: newId("sa"),
