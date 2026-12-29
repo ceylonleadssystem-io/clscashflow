@@ -1,6 +1,7 @@
 'use strict';
 const {headers,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,canRead,canWrite,sanitizeProfileWrite}=require('../lib/appwrite');
 const log=require('../lib/log').createLogger('appwrite-docs');
+const {openEvent,packResponse}=require('../lib/gz');
 function response(code,body){return{statusCode:code,headers:headers(),body:JSON.stringify(body)}}
 function bodyOf(event){try{return JSON.parse(event.body||'{}')}catch(_){return{}}}
 function itemTime(item){return Date.parse(item&&item.updatedAt||item&&item.createdAt||item&&item.at||item&&item.date||'')||0}
@@ -75,11 +76,12 @@ if(data.payload.salesSplit)delete data.payload.sales}
 // Wrapper keeps every response path logged in one place. Only the action and a path template
 // (uids replaced by {uid}) are recorded, never ids beyond that or document data.
 exports.handler=async function(event){
-  var started=Date.now(),action='',tpl='';
-  try{var lb=bodyOf(event);action=String(lb.action||'').slice(0,20);tpl=String(lb.path||'').replace(/^\/+|\/+$/g,'').split('/').map(function(seg,i){return i%2===1?'{id}':seg}).join('/').slice(0,80)}catch(_){}
+  var started=Date.now(),action='',tpl='',acceptGz=false;
+  try{event=openEvent(event)}catch(e){log.warn('request body could not be unpacked',{error:e.message});return response(400,{ok:false,error:'The request could not be read.'})}
+  try{var lb=bodyOf(event);acceptGz=lb.acceptGz===true;action=String(lb.action||'').slice(0,20);tpl=String(lb.path||'').replace(/^\/+|\/+$/g,'').split('/').map(function(seg,i){return i%2===1?'{id}':seg}).join('/').slice(0,80)}catch(_){}
   var res=await handle(event),ctx={action:action,path:tpl,status:res.statusCode,ms:Date.now()-started};
   if(res.statusCode===401||res.statusCode===403)log.warn('docs request denied',ctx);
   else if(res.statusCode>=500)log.error('docs request failed',ctx);
   else log.info('docs request',ctx);
-  return res;
+  return packResponse(res,acceptGz);
 };

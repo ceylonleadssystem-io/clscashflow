@@ -5,6 +5,7 @@
 import { Account, Client, ID } from "appwrite";
 import { env } from "../../config/env";
 import { createLogger } from "../../utils/logger";
+import { packBody, unpackAnswer } from "../gzip";
 
 const log = createLogger("appwrite");
 
@@ -187,11 +188,12 @@ export function getAppwriteCompat() {
 	// ---- document store (proxied through the Netlify function) --------------
 	const request = (body, publicRead) =>
 		init.then(async () => {
+			const packed = await packBody(body);
 			for (let attempt = 0; ; attempt++) {
 				const headers = { "Content-Type": "application/json" };
 				if (currentUser && !publicRead) headers.Authorization = "Bearer " + (await currentUser.getIdToken(attempt > 0));
-				const r = await fetch(env.docsFunctionUrl, { method: "POST", headers, body: JSON.stringify(body) });
-				const j = await r.json();
+				const r = await fetch(env.docsFunctionUrl, { method: "POST", headers, body: packed });
+				const j = await unpackAnswer(await r.json());
 				// a reused token that the server no longer accepts: get a fresh one and try once more
 				if (r.status === 401 && currentUser && !publicRead && attempt === 0) continue;
 				if (!r.ok || j.ok === false) {
