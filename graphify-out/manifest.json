@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/appwrite-docs.js": {
-    "mtime": 1795712248.7345347,
-    "seen": 1796019316.490668,
-    "ast_hash": "2eebee7136f1f3638f39acc32c4d6ce0",
+    "mtime": 1798552121.6798222,
+    "seen": 1798552301.293937,
+    "ast_hash": "41d1d51b283564af74388ce439a3a692",
     "semantic_hash": ""
   },
   "netlify/functions/appwrite-files.js": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/pos-admin-data.js": {
-    "mtime": 1798000799.3402505,
-    "seen": 1798000849.72003,
-    "ast_hash": "62d0fcf4e358ca13df5fb565bd0ccf43",
+    "mtime": 1798552121.6800902,
+    "seen": 1798552301.293955,
+    "ast_hash": "3c73d2fc1e7cdb7483ade0b0637dacb9",
     "semantic_hash": ""
   },
   "netlify/functions/pos-admin-diagnostics.js": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "pos-react/package.json": {
-    "mtime": 1796230055.0821366,
-    "seen": 1796480511.643256,
-    "ast_hash": "06a73a3fbc6f34cd7b7fe08128a3ab7c",
+    "mtime": 1798552180.1202605,
+    "seen": 1798552301.293994,
+    "ast_hash": "95c4824e4aa2dac47674ea6ca5aa0683",
     "semantic_hash": ""
   },
   "pos-react/public/assets/platform.js": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/adminApi.js": {
-    "mtime": 1791904987.8401752,
-    "seen": 1792303007.45431,
-    "ast_hash": "1dc5ac3ee861ebf71f7dea22f6d6dc2c",
+    "mtime": 1798552121.6793373,
+    "seen": 1798552301.294018,
+    "ast_hash": "aab989866bbd5fe9c74c0655ef74e150",
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/adminFeedback.js": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/appwrite/appwriteCompat.js": {
-    "mtime": 1794860574.1934276,
-    "seen": 1794865144.768728,
-    "ast_hash": "c9f4db994abcaf1462c878fb336402b3",
+    "mtime": 1798552180.120812,
+    "seen": 1798552301.2941492,
+    "ast_hash": "c17decdfde78fc992f6a9d180f419cfa",
     "semantic_hash": ""
   },
   "pos-react/src/services/auth.service.js": {
@@ -3198,9 +3198,9 @@
     "semantic_hash": ""
   },
   "tests/pos-admin-accounts.test.js": {
-    "mtime": 1794860574.2142873,
-    "seen": 1794865144.768864,
-    "ast_hash": "0a938771b71b34bc2fcc325b43e1d74f",
+    "mtime": 1798552180.1280591,
+    "seen": 1798552301.294328,
+    "ast_hash": "f6ae9d1dc7af3bdd6d6ab3821d4258f2",
     "semantic_hash": ""
   },
   "netlify/functions/pos-handoff.js": {
@@ -4599,6 +4599,24 @@
     "mtime": 1798120162.7681544,
     "seen": 1798120253.814527,
     "ast_hash": "9d5e420fb1708e696e3f963920590e02",
+    "semantic_hash": ""
+  },
+  "netlify/lib/gz.js": {
+    "mtime": 1798552121.660228,
+    "seen": 1798552301.293983,
+    "ast_hash": "779af80ffa938215454c379845cbf6f7",
+    "semantic_hash": ""
+  },
+  "pos-react/src/services/gzip.js": {
+    "mtime": 1798552121.662566,
+    "seen": 1798552301.2941551,
+    "ast_hash": "b27bdc45ea64470cb18d5ed9d1a63640",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/bigSync.test.js": {
+    "mtime": 1798552241.4967217,
+    "seen": 1798552301.2942011,
+    "ast_hash": "1ca91bb1d39990deb9b96cf31de6f186",
     "semantic_hash": ""
   }
 }

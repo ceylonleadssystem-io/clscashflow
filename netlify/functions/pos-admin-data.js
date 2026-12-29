@@ -9,6 +9,7 @@ const { cleanNewAccount, buildNewAccount, BUSINESS_TYPES } = require('../lib/new
 const configMerge = require('../lib/config-merge');
 const { appsUsed } = require('../lib/apps-used');
 const billing = require('../lib/billing-cycle');
+const { packResponse } = require('../lib/gz');
 
 
 function headers() {
@@ -720,12 +721,12 @@ exports._extendedTrialEnd = extendedTrialEnd;
 exports._cleanFounders = cleanFounders;
 exports.handler = async function(event) {
   const started = Date.now();
-  let action = '';
-  try { action = clean((JSON.parse(event.body || '{}').action) || (event.queryStringParameters || {}).action || 'list', 40); } catch (_) { /* logging only */ }
+  let action = '', acceptGz = false;
+  try { acceptGz = JSON.parse(event.body || '{}').acceptGz === true; action = clean((JSON.parse(event.body || '{}').action) || (event.queryStringParameters || {}).action || 'list', 40); } catch (_) { /* logging only */ }
   const res = await handle(event);
   const ctx = { action, status: res.statusCode, ms: Date.now() - started };
   if (res.statusCode === 401 || res.statusCode === 403) log.warn('pos-admin request denied', ctx);
   else if (res.statusCode >= 500) log.error('pos-admin request failed', ctx);
   else log.info('pos-admin request', ctx);
-  return res;
+  return packResponse(res, acceptGz);
 };

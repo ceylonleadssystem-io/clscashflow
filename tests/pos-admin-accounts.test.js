@@ -178,3 +178,13 @@ test('deleteAccount still needs both confirmations and refuses a platform admini
   assert.equal((await call({ action: 'deleteAccount', userId: 'c4', confirmBusiness: 'Admin', confirmedReview: true, confirmedFinal: true })).status, 400);
   assert.deepEqual(purged, []);
 });
+
+test('get: a big business document is sent gzipped when the portal asks for it, and plain otherwise (#273)', async () => {
+  docs.clear();
+  const sales = Array.from({ length: 3000 }, (_, i) => ({ id: 's' + i, receipt: 'ORD-' + i, total: 100 }));
+  docs.set('users/c9', { email: 'o@x.lk', posEnabled: true, posBusinessName: 'Big' });
+  docs.set('users/c9/pos/main', { ownerUid: 'c9', payload: { accountUid: 'c9', settings: {}, sales } });
+  assert.equal((await call({ action: 'get', userId: 'c9' })).json.workspace.sales.length, 3000);
+  const { gz } = (await call({ action: 'get', userId: 'c9', acceptGz: true })).json;
+  assert.equal(JSON.parse(require('node:zlib').gunzipSync(Buffer.from(gz, 'base64'))).workspace.sales.length, 3000);
+});

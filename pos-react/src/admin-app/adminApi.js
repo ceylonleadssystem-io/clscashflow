@@ -6,6 +6,7 @@ import { env } from "../config/env";
 import { adminSession } from "./adminSession";
 import { localAdminApi } from "./localAdmin";
 import { adminFeedback, READ_ACTIONS, successText } from "./adminFeedback";
+import { packBody, unpackAnswer } from "../services/gzip";
 import { createLogger } from "../utils/logger";
 
 const log = createLogger("admin");
@@ -35,9 +36,9 @@ async function sendAdminRequest(body, url) {
 		method: body ? "POST" : "GET",
 		cache: "no-store",
 		headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
-		body: body ? JSON.stringify(body) : undefined,
+		body: body ? (body.action === "get" ? await packBody(body) : JSON.stringify(body)) : undefined, // "get" answers with the whole business document
 	});
-	const json = await res.json().catch(() => ({}));
+	const json = await res.json().then(unpackAnswer).catch(() => ({}));
 	if (!res.ok || !json.ok) {
 		const err = Object.assign(new Error(json.error || "Request failed (" + res.status + ")."), { status: res.status });
 		log.error("admin request failed", err, { action: body?.action || "list", accountId: body?.userId, status: res.status });
