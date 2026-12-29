@@ -91,7 +91,8 @@ const DELETED_KEYS = [
 ];
 
 /**
- * Deletions are tombstoned in `deletedIds` and always win over a live copy of the row;
+ * Deletions are tombstoned in `deletedIds` and always win over a live copy of the row. A sale is deleted by its id only: two sales can
+ * carry the same receipt number, and `deletedIds.saleReceipts` just keeps a deleted number from being issued again (domain/orders.js);
  * `preferLocal` only breaks ties (equal timestamps) and decides top-level key precedence.
  */
 export function mergePayload(remote, local, preferLocal) {
@@ -116,8 +117,6 @@ export function mergePayload(remote, local, preferLocal) {
 	merged.categories = Array.from(new Set([].concat(remote.categories || [], local.categories || []))).filter(
 		(name) => !removedCategories.has(String(name).trim().toLowerCase()),
 	);
-	const deletedReceipts = new Set(merged.deletedIds.saleReceipts || []);
-	merged.sales = (merged.sales || []).filter((sale) => !deletedReceipts.has(String(sale.receipt || "")));
 
 	// settings: per-key last-writer-wins using syncMeta.settings timestamps
 	const remoteSettings = remote.settings || {};
@@ -168,8 +167,6 @@ export function payloadCovers(remote, local) {
 			if (!item || item.id == null) continue;
 			const saved = remoteById.get(String(item.id));
 			if ((remote.deletedIds?.[key] || []).map(String).includes(String(item.id))) continue;
-			if (key === "sales" && (remote.deletedIds?.saleReceipts || []).map(String).includes(String(item.receipt || "")))
-				continue;
 			if (!saved || itemTime(saved) < itemTime(item)) return false;
 		}
 	}
