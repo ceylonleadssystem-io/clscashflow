@@ -35,14 +35,32 @@ export const disconnectDrive = () => call({ action: "disconnect" });
 const justUploaded = new Map(); // drive id -> local URL, shown while Drive is still making its own preview
 const loaded = new Map(); // "id:size" -> Promise<data URL>
 
-/** Uploads the file exactly as chosen (full quality) and returns its Drive id. */
-export async function uploadDrivePhoto(file, registration, section) {
+// XMLHttpRequest because fetch cannot report how much of the file has been sent
+const put = (url, file, onProgress) =>
+	new Promise((resolve, reject) => {
+		const fail = () => reject(new Error("Google Drive did not accept the photo."));
+		const xhr = new XMLHttpRequest();
+		xhr.open("PUT", url);
+		xhr.setRequestHeader("Content-Type", file.type);
+		xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+		xhr.onerror = fail;
+		xhr.onload = () => {
+			try {
+				const { id } = JSON.parse(xhr.responseText);
+				return xhr.status < 300 && id ? resolve(id) : fail();
+			} catch {
+				return fail();
+			}
+		};
+		xhr.send(file);
+	});
+
+/** Uploads the file exactly as chosen (full quality) and returns its Drive id. `onProgress` gets 0 to 1. */
+export async function uploadDrivePhoto(file, registration, section, onProgress) {
 	const { uploadUrl } = await call({ action: "upload", fileName: file.name, mimeType: file.type, size: file.size, registration, section });
-	const res = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-	const json = await res.json().catch(() => ({}));
-	if (!res.ok || !json.id) throw new Error("Google Drive did not accept the photo.");
-	if (/^image\/(jpeg|png|webp|gif)$/.test(file.type)) justUploaded.set(json.id, URL.createObjectURL(file));
-	return json.id;
+	const id = await put(uploadUrl, file, onProgress);
+	if (/^image\/(jpeg|png|webp|gif)$/.test(file.type)) justUploaded.set(id, URL.createObjectURL(file));
+	return id;
 }
 
 export function drivePhoto(id, size) {
