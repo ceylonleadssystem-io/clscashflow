@@ -21,22 +21,20 @@ export default function DriveConnection() {
 		}
 	};
 	return (
-		<section className="view active" style={{ marginTop: 16 }}>
-			<div className="panel" style={{ maxWidth: 900 }}>
-				<div className="panel-head">
-					<div>
-						<div className="panel-title">Google Drive</div>
-						<div className="muted" style={{ overflowWrap: "anywhere" }}>
-							{email ? `Vehicle photos are saved to ${email}` : "Connect your Google Drive to add vehicle photos."}
-						</div>
+		<div className="panel">
+			<div className="panel-head">
+				<div>
+					<div className="panel-title">Google Drive</div>
+					<div className="muted" style={{ overflowWrap: "anywhere" }}>
+						{email ? `Vehicle photos are saved to ${email}` : "Connect your Google Drive to add vehicle photos."}
 					</div>
-					{email ? (
-						<button type="button" className="btn out" onClick={disconnect}>Disconnect Drive</button>
-					) : (
-						<button type="button" className="btn out" onClick={() => connectDrive().catch((e) => ui.notice(e.message))}>Connect Google Drive</button>
-					)}
 				</div>
+				{email ? (
+					<button type="button" className="btn out" onClick={disconnect}>Disconnect Drive</button>
+				) : (
+					<button type="button" className="btn out" onClick={() => connectDrive().catch((e) => ui.notice(e.message))}>Connect Google Drive</button>
+				)}
 			</div>
-		</section>
+		</div>
 	);
 }

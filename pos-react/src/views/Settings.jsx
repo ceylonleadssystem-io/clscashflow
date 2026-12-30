@@ -40,7 +40,7 @@ const ALL_TABS = [
 ];
 
 /** Settings: business, POS setup, operations, receipt printing and plan & support (tabbed). */
-export function Settings({ only = null }) {
+export function Settings({ only = null, afterProfile = null }) {
 	const { settings } = useData();
 	const { currentUser, svc, setSetupOpen, setLayout, canView, go, can } = usePos();
 	const locationsOn = useFeature("business.locations");
@@ -87,6 +87,7 @@ export function Settings({ only = null }) {
 		business: full && (
 			<>
 				<BusinessProfilePanel form={form} set={set} />
+				{afterProfile}
 				<PosTypePanel form={form} onApplyPreset={() => setSetupOpen(true)} />
 				{locationsOn && <LocationsPanel />}
 			</>

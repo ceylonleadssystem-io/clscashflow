@@ -12,6 +12,7 @@ import { useNotice } from "../../store/UiProvider";
 import { CustomerModalHost } from "../../modals/CustomerModal";
 import { useUi } from "../../store/UiProvider";
 import { finishDriveSignIn } from "../../services/googleDrive";
+import DriveConnection from "../../views/DriveConnection";
 
 const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 const Detailing = page(() => import("../../views/Detailing"), "Detailing");
@@ -20,13 +21,7 @@ const Inventory = page(() => import("../../views/Inventory"), "Inventory");
 const Staff = page(() => import("../../views/Staff"), "Staff");
 const Timesheets = page(() => import("../../views/Timesheets"), "Timesheets");
 const Settings = page(() => import("../../views/Settings"), "Settings");
-const Drive = page(() => import("../../views/DriveConnection"), "default");
-const BusinessSettings = () => (
-	<>
-		<Settings only={["business"]} />
-		<Drive />
-	</>
-);
+const BusinessSettings = () => <Settings only={["business"]} afterProfile={<DriveConnection />} />;
 
 /** Stroke icons (24px grid, same style as NavIcon) for the sidebar entries. */
 const ICONS = {
