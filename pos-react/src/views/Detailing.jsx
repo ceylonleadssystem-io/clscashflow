@@ -10,7 +10,9 @@ import { customerName } from "../domain/names";
 import { useData } from "../store/DataProvider";
 import { usePos } from "../store/PosProvider";
 import { useUi } from "../store/UiProvider";
-import { detailingReport, JOB_FLOW, jobPaid, jobTechs, jobTotal } from "../services/pos/detailing";
+import { detailingReport, JOB_FLOW, jobPaid, jobTechs, jobTotal, MAX_VEHICLE_PHOTOS } from "../services/pos/detailing";
+import { storeImage } from "../services/imageStorage";
+import { compressProductImage } from "../services/printing/imageTools";
 import { downloadInvoicePdf, invoiceEmailSale, invoiceEmailSubject, invoiceModel, shareInvoiceWhatsApp } from "../services/printing/invoicePdf";
 import { orderEmailHtml, orderEmailVariables } from "../services/printing/orderEmail";
 import { sendOrderEmail } from "../services/platform.service";
@@ -412,7 +414,10 @@ export function Detailing({ tab: forced }) {
 									.filter((v) => match(v.registration, v.make, v.model, cname(v.customerId)))
 									.map((v) => (
 										<tr key={v.id}>
-											<td>{v.registration}</td>
+											<td>
+												{v.images?.[0] && <img src={v.images[0]} alt="" loading="lazy" style={{ display: "block", width: 56, height: 42, objectFit: "cover", borderRadius: 4, marginBottom: 4 }} />}
+												{v.registration}
+											</td>
 											<td>{[v.year, v.make, v.model, v.colour].filter(Boolean).join(" ")}</td>
 											<td>{cname(v.customerId)}</td>
 											<td>{v.category}</td>
@@ -723,6 +728,33 @@ function DetailingReports({ data, tech }) {
 	);
 }
 
+/** Thumbnails of a vehicle's photos; the chosen one is shown large underneath. `onRemove` adds a remove button to it. */
+function VehiclePhotos({ images = [], name, onRemove }) {
+	const [open, setOpen] = useState(-1);
+	if (!images.length) return null;
+	return (
+		<div>
+			<div className="tools" style={{ flexWrap: "wrap" }}>
+				{images.map((src, i) => (
+					<button key={src} type="button" aria-label={`Show photo ${i + 1} of ${name}`} aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} style={{ padding: 0, border: "1px solid var(--ui-line)", borderRadius: 6, overflow: "hidden", background: "none", cursor: "pointer" }}>
+						<img src={src} alt="" loading="lazy" style={{ display: "block", width: 72, height: 72, objectFit: "cover" }} />
+					</button>
+				))}
+			</div>
+			{images[open] && (
+				<figure style={{ margin: "8px 0 0" }}>
+					<img src={images[open]} alt={`Photo ${open + 1} of ${name}`} style={{ display: "block", maxWidth: "100%", maxHeight: "60vh", borderRadius: 6 }} />
+					{onRemove && (
+						<button type="button" className="btn out" style={{ marginTop: 6 }} onClick={() => (onRemove(images[open]), setOpen(-1))}>
+							Remove this photo
+						</button>
+					)}
+				</figure>
+			)}
+		</div>
+	);
+}
+
 /** One dialog component for the booking, vehicle, package, inspection and payment forms. */
 function DetailingModals({ modal, onClose, setModal, manager }) {
 	const data = useData();
@@ -730,6 +762,8 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 	const kind = modal?.kind;
 	const [f, setF] = useState({});
 	const [seed, setSeed] = useState("");
+	const [uploading, setUploading] = useState(false);
+	const ui = useUi();
 	const key = kind ? kind + ":" + (modal.id || "") : "";
 	// load the form once per opened dialog
 	if (key !== seed) {
@@ -744,6 +778,7 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 			inspect: { inspection: "", signedBy: "" },
 			pay: { method: "Cash", amount: "" },
 		}[kind];
+		if (blank) blank.formKey = key; // a photo still uploading must not land on the next vehicle opened
 		if (blank) setF(old ? { ...blank, ...old, ...(kind === "job" ? { technicianIds: jobTechs(old) } : {}), ...(kind === "pay" ? { method: "Cash", amount: String(jobTotal(old) - jobPaid(old)) } : {}) } : blank);
 	}
 	if (!kind) return null;
@@ -753,6 +788,7 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 		return (
 			<Modal id="detailing-history-modal" open title="Vehicle service history" subtitle={v ? `${v.registration} · ${[v.make, v.model].filter(Boolean).join(" ")}` : ""} onClose={onClose}>
 				<ModalBody>
+					<VehiclePhotos key={modal.id} images={v?.images} name={v?.registration} />
 					<div className="table-wrap">
 						<table>
 							<thead>
@@ -798,6 +834,22 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 		);
 	}
 	const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
+	const addPhotos = async (e) => {
+		const room = MAX_VEHICLE_PHOTOS - (f.images || []).length;
+		const files = [...e.target.files];
+		e.target.value = "";
+		if (files.length > room) ui.notice(`A vehicle can hold ${MAX_VEHICLE_PHOTOS} photos.`);
+		setUploading(true);
+		for (const file of files.slice(0, room)) {
+			try {
+				const src = await storeImage(await compressProductImage(file, 1000, 0.72));
+				setF((v) => (v.formKey === f.formKey ? { ...v, images: [...new Set([...(v.images || []), src])] } : v));
+			} catch {
+				ui.notice(`${file.name} could not be read as an image.`);
+			}
+		}
+		setUploading(false);
+	};
 	const field = (label, node, full) => (
 		<div className={"field" + (full ? " full" : "")}>
 			<label>{label}</label>
@@ -850,8 +902,8 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 							Delete
 						</button>
 					)}
-					<button className="btn gold" onClick={SAVE}>
-						Save
+					<button className="btn gold" disabled={uploading} onClick={SAVE}>
+						{uploading ? "Adding photos…" : "Save"}
 					</button>
 				</>
 			}
@@ -907,6 +959,14 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 							{field("Colour", input("colour"))}
 							{field("Category", select("category", CATEGORIES.map((c) => <option key={c}>{c}</option>)))}
 							{field("Notes", <textarea className="input" rows="2" value={f.notes || ""} onChange={set("notes")} />, true)}
+							{field(
+								`Photos (up to ${MAX_VEHICLE_PHOTOS})`,
+								<>
+									<input className="input" type="file" accept="image/*" multiple aria-label="Add vehicle photos" disabled={uploading || (f.images || []).length >= MAX_VEHICLE_PHOTOS} onChange={addPhotos} />
+									<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} onRemove={(src) => setF((v) => ({ ...v, images: v.images.filter((x) => x !== src) }))} />
+								</>,
+								true,
+							)}
 						</>
 					)}
 					{kind === "package" && (
