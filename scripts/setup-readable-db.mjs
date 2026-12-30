@@ -17,7 +17,21 @@ if (!key) {
 	console.error("Set APPWRITE_API_KEY (databases scope) and run again.");
 	process.exit(1);
 }
-const db = new Databases(new Client().setEndpoint(endpoint).setProject(project).setKey(key));
+const client = new Client().setEndpoint(endpoint).setProject(project).setKey(key);
+// A dropped connection is tried again (every step is safe to repeat). Answers from Appwrite carry a code and are not.
+const call = client.call.bind(client);
+client.call = async (...args) => {
+	for (let left = 5; ; left--) {
+		try {
+			return await call(...args);
+		} catch (e) {
+			if (e.code || !left) throw e;
+			console.log("connection problem, trying again...");
+			await new Promise((r) => setTimeout(r, 2000));
+		}
+	}
+};
+const db = new Databases(client);
 
 // Appwrite answers 409 when something already exists: treat that as "already done".
 const once = async (label, fn) => {
