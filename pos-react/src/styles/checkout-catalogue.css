@@ -408,10 +408,11 @@
 				}
 				.business-logo-actions {
 					display: grid;
-					grid-template-columns: 1fr 1fr;
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
 				.business-logo-actions .btn {
 					width: 100% !important;
+					min-width: 0;
 				}
 			}
 			/* Final sidebar hierarchy: client first, product attribution second. */
