@@ -77,7 +77,7 @@ async function tokenRequest(params) {
 
 async function accessToken(uid) {
   const row = await deps.get(STORE, rowId(uid));
-  if (!row) throw fail(409, 'Google Drive is not connected. Connect it on the Vehicles page.');
+  if (!row) throw fail(409, 'Google Drive is not connected. Connect it in Settings.');
   return (await tokenRequest({ grant_type: 'refresh_token', refresh_token: open(row.data.box, uid) })).access_token;
 }
 
