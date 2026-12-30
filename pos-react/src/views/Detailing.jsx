@@ -10,12 +10,10 @@ import { customerName } from "../domain/names";
 import { useData } from "../store/DataProvider";
 import { usePos } from "../store/PosProvider";
 import { useUi } from "../store/UiProvider";
-import { detailingReport, JOB_FLOW, jobPaid, jobTechs, jobTotal, MAX_DRIVE_PHOTOS, MAX_VEHICLE_PHOTOS } from "../services/pos/detailing";
-import { storeImage } from "../services/imageStorage";
+import { detailingReport, JOB_FLOW, jobPaid, jobTechs, jobTotal, MAX_VEHICLE_PHOTOS } from "../services/pos/detailing";
 import { connectDrive, disconnectDrive, uploadDrivePhoto } from "../services/googleDrive";
 import { isAppwrite } from "../config/env";
 import { coverPhoto, PhotoImage, photoKey, VehiclePhotos } from "./VehiclePhotos";
-import { compressProductImage } from "../services/printing/imageTools";
 import { downloadInvoicePdf, invoiceEmailSale, invoiceEmailSubject, invoiceModel, shareInvoiceWhatsApp } from "../services/printing/invoicePdf";
 import { orderEmailHtml, orderEmailVariables } from "../services/printing/orderEmail";
 import { sendOrderEmail } from "../services/platform.service";
@@ -827,22 +825,20 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 		);
 	}
 	const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
-	const toDrive = !!data.settings.gdriveEmail;
-	const maxPhotos = toDrive ? MAX_DRIVE_PHOTOS : MAX_VEHICLE_PHOTOS;
+	const toDrive = !!data.settings.gdriveEmail; // vehicle photos are only ever saved to Google Drive
 	const addPhotos = async (section, e) => {
-		const room = maxPhotos - (f.images || []).length;
+		const room = MAX_VEHICLE_PHOTOS - (f.images || []).length;
 		const files = [...e.target.files];
 		e.target.value = "";
-		if (toDrive && !f.registration?.trim()) return ui.notice("Enter the registration number first: it names the folder in Google Drive.");
-		if (files.length > room) ui.notice(`A vehicle can hold ${maxPhotos} photos.`);
+		if (!f.registration?.trim()) return ui.notice("Enter the registration number first: it names the folder in Google Drive.");
+		if (files.length > room) ui.notice(`A vehicle can hold ${MAX_VEHICLE_PHOTOS} photos.`);
 		setUploading(true);
 		for (const file of files.slice(0, room)) {
 			try {
-				// Google Drive gets the file as it is; app storage gets a resized copy
-				const entry = toDrive ? { section, driveId: await uploadDrivePhoto(file, f.registration.trim().toUpperCase(), section) } : { section, src: await storeImage(await compressProductImage(file, 1000, 0.72)) };
+				const entry = { section, driveId: await uploadDrivePhoto(file, f.registration.trim().toUpperCase(), section) };
 				setF((v) => (v.formKey === f.formKey ? { ...v, images: [...(v.images || []).filter((p) => photoKey(p) !== photoKey(entry)), entry] } : v));
 			} catch (error) {
-				ui.notice(`${file.name} was not added. ${toDrive ? error.message : "It could not be read as an image."}`);
+				ui.notice(`${file.name} was not added. ${error.message}`);
 			}
 		}
 		setUploading(false);
@@ -957,8 +953,11 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 							{field("Category", select("category", CATEGORIES.map((c) => <option key={c}>{c}</option>)))}
 							{field("Notes", <textarea className="input" rows="2" value={f.notes || ""} onChange={set("notes")} />, true)}
 							{field(
-								`Photos (up to ${maxPhotos}${toDrive ? ", saved in full quality to Google Drive; removing one here keeps it in Drive" : ""})`,
-								<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} disabled={uploading || (f.images || []).length >= maxPhotos} onAdd={addPhotos} onRemove={(key) => setF((v) => ({ ...v, images: v.images.filter((p) => photoKey(p) !== key) }))} />,
+								toDrive ? `Photos (up to ${MAX_VEHICLE_PHOTOS}, saved in full quality to Google Drive; removing one here keeps it in Drive)` : "Photos",
+								<>
+									{!toDrive && <p className="muted">{manager ? "Connect Google Drive on the Vehicles page to add photos." : "Ask the owner or a manager to connect Google Drive to add photos."}</p>}
+									<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} disabled={uploading || (f.images || []).length >= MAX_VEHICLE_PHOTOS} onAdd={toDrive ? addPhotos : undefined} onRemove={(key) => setF((v) => ({ ...v, images: v.images.filter((p) => photoKey(p) !== key) }))} />
+								</>,
 								true,
 							)}
 						</>
