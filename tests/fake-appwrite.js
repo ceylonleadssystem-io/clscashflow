@@ -4,7 +4,7 @@ const http = require('node:http');
 
 function fakeAppwrite() {
   const dbs = new Map(), calls = { upserts: 0, rowsWritten: 0, reads: 0 };
-  const state = { dbs, calls, fail: null };
+  const state = { dbs, calls, fail: null, drop: null };
   const refuse = (code, message) => { throw Object.assign(new Error(message), { code }); };
   const check = (col, row) => {
     for (const [k, v] of Object.entries(row)) {
@@ -64,6 +64,7 @@ function fakeAppwrite() {
   state.server = http.createServer(async (req, res) => {
     let raw = '';
     for await (const c of req) raw += c;
+    if (state.drop && state.drop()) return req.socket.destroy(); // a lost connection
     let code = 200, out;
     try { out = route(req.method, new URL(req.url, 'http://x'), raw ? JSON.parse(raw) : {}); } catch (e) { code = e.code || 500; out = { message: e.message, code }; }
     res.writeHead(code, { 'Content-Type': 'application/json' });

@@ -51,7 +51,12 @@ test('does nothing before the database has been created', async () => {
 });
 
 test('the setup script creates every table and column, and can be run again', async () => {
-  assert.match((await setup()).stdout, /Done\./);
+  let n = 0;
+  aw.drop = () => ++n % 60 === 0; // a poor connection must not stop it halfway
+  const first = (await setup()).stdout;
+  aw.drop = null;
+  assert.match(first, /trying again/);
+  assert.match(first, /Done\./);
   const again = (await setup()).stdout;
   assert.doesNotMatch(again, /created/);
   for (const [id, t] of Object.entries(tables.TABLES)) assert.deepEqual([...aw.dbs.get('pos_readable').get(id).attributes.keys()], Object.keys(t.columns));
