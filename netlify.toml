@@ -64,6 +64,10 @@
 [functions."ogf-push-scheduled"]
   schedule = "*/15 * * * *"
 
+# Copies changed POS data into the readable tables of the Appwrite database pos_readable, see netlify/lib/readable-copy.js.
+[functions."readable-copy-scheduled"]
+  schedule = "*/15 * * * *"
+
 # Daily billing run (about 7:30 in Sri Lanka): makes the invoices that are due 5 days ahead, see netlify/lib/billing-cycle.js.
 [functions."billing-scheduled"]
   schedule = "0 2 * * *"
