@@ -25,15 +25,16 @@ export const jobTotal = (job) => Math.max(0, (Number(job.price) || 0) - (Number(
 export const jobTechs = (job) => (Array.isArray(job.technicianIds) && job.technicianIds.length ? job.technicianIds : job.technicianId ? [job.technicianId] : []);
 export const jobPaid = (job) => (job.payments || []).reduce((a, p) => a + (Number(p.amount) || 0), 0);
 
-/** Photos per vehicle: each one that cannot reach cloud storage travels inside the synced business data, so keep it small. */
+/** Photos per vehicle. In app storage one that cannot be uploaded travels inside the synced data, so fewer are allowed there than in Google Drive. */
 export const MAX_VEHICLE_PHOTOS = 6;
+export const MAX_DRIVE_PHOTOS = 20;
 
 export async function saveVehicle(ctx, f) {
 	if (!guard(ctx)) return null;
 	const registration = f.registration.trim().toUpperCase();
 	if (!f.customerId || !registration) return void (await ctx.ui.alert("Select the owner and enter the registration number."));
 	if (ctx.data().vehicles.some((v) => v.id !== f.id && v.registration.toUpperCase() === registration)) return void (await ctx.ui.alert("That registration already exists."));
-	const row = { ...(find(ctx, "vehicles", f.id) || { id: newId("veh"), createdAt: nowIso() }), customerId: f.customerId, registration, make: f.make.trim(), model: f.model.trim(), year: String(f.year || "").trim(), colour: f.colour.trim(), category: f.category, notes: f.notes.trim(), ...(f.images ? { images: f.images.slice(0, MAX_VEHICLE_PHOTOS) } : {}) }; // photos are kept in the row's extra column
+	const row = { ...(find(ctx, "vehicles", f.id) || { id: newId("veh"), createdAt: nowIso() }), customerId: f.customerId, registration, make: f.make.trim(), model: f.model.trim(), year: String(f.year || "").trim(), colour: f.colour.trim(), category: f.category, notes: f.notes.trim(), ...(f.images ? { images: f.images.slice(0, MAX_DRIVE_PHOTOS) } : {}) }; // photos are kept in the row's extra column
 	await put(ctx, T.vehicles, row);
 	return row;
 }

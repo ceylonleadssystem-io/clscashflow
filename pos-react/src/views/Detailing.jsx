@@ -10,8 +10,11 @@ import { customerName } from "../domain/names";
 import { useData } from "../store/DataProvider";
 import { usePos } from "../store/PosProvider";
 import { useUi } from "../store/UiProvider";
-import { detailingReport, JOB_FLOW, jobPaid, jobTechs, jobTotal, MAX_VEHICLE_PHOTOS } from "../services/pos/detailing";
+import { detailingReport, JOB_FLOW, jobPaid, jobTechs, jobTotal, MAX_DRIVE_PHOTOS, MAX_VEHICLE_PHOTOS } from "../services/pos/detailing";
 import { storeImage } from "../services/imageStorage";
+import { connectDrive, disconnectDrive, uploadDrivePhoto } from "../services/googleDrive";
+import { isAppwrite } from "../config/env";
+import { coverPhoto, PhotoImage, photoKey, VehiclePhotos } from "./VehiclePhotos";
 import { compressProductImage } from "../services/printing/imageTools";
 import { downloadInvoicePdf, invoiceEmailSale, invoiceEmailSubject, invoiceModel, shareInvoiceWhatsApp } from "../services/printing/invoicePdf";
 import { orderEmailHtml, orderEmailVariables } from "../services/printing/orderEmail";
@@ -85,6 +88,15 @@ export function Detailing({ tab: forced }) {
 		if (filter === "done") return ["Completed", "Invoiced"].includes(j.status);
 		return true;
 	});
+	const disconnect = async () => {
+		if (!(await ui.confirm("Disconnect Google Drive? Photos already there stay in Drive but no longer show here until it is connected again."))) return;
+		try {
+			await disconnectDrive();
+			await svc.settings.patchSettings({ gdriveEmail: "" });
+		} catch (e) {
+			ui.notice(e.message);
+		}
+	};
 	const message = (j) => {
 		const phone = whatsappPhone(data.customers.find((c) => c.id === j.customerId)?.phone);
 		if (!phone) return ui.notice("The customer has no valid phone number.");
@@ -391,6 +403,14 @@ export function Detailing({ tab: forced }) {
 							<div className="muted">Every customer vehicle and its service history</div>
 						</div>
 						<div className="tools">
+							{manager && isAppwrite() && (data.settings.gdriveEmail ? (
+								<>
+									<span className="muted">Photos go to {data.settings.gdriveEmail}</span>
+									<button className="btn out" onClick={disconnect}>Disconnect Drive</button>
+								</>
+							) : (
+								<button className="btn out" onClick={() => connectDrive().catch((e) => ui.notice(e.message))}>Connect Google Drive</button>
+							))}
 							<input className="input" type="search" placeholder="Search vehicles" aria-label="Search vehicles" value={q} onChange={(e) => setQ(e.target.value)} />
 							<button className="btn" onClick={() => setModal({ kind: "vehicle" })}>
 								+ Vehicle
@@ -415,7 +435,7 @@ export function Detailing({ tab: forced }) {
 									.map((v) => (
 										<tr key={v.id}>
 											<td>
-												{v.images?.[0] && <img src={v.images[0]} alt="" loading="lazy" style={{ display: "block", width: 56, height: 42, objectFit: "cover", borderRadius: 4, marginBottom: 4 }} />}
+												{v.images?.length > 0 && <PhotoImage photo={coverPhoto(v.images)} size={200} style={{ display: "block", width: 56, height: 42, objectFit: "cover", borderRadius: 4, marginBottom: 4 }} />}
 												{v.registration}
 											</td>
 											<td>{[v.year, v.make, v.model, v.colour].filter(Boolean).join(" ")}</td>
@@ -728,33 +748,6 @@ function DetailingReports({ data, tech }) {
 	);
 }
 
-/** Thumbnails of a vehicle's photos; the chosen one is shown large underneath. `onRemove` adds a remove button to it. */
-function VehiclePhotos({ images = [], name, onRemove }) {
-	const [open, setOpen] = useState(-1);
-	if (!images.length) return null;
-	return (
-		<div>
-			<div className="tools" style={{ flexWrap: "wrap" }}>
-				{images.map((src, i) => (
-					<button key={src} type="button" aria-label={`Show photo ${i + 1} of ${name}`} aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} style={{ padding: 0, border: "1px solid var(--ui-line)", borderRadius: 6, overflow: "hidden", background: "none", cursor: "pointer" }}>
-						<img src={src} alt="" loading="lazy" style={{ display: "block", width: 72, height: 72, objectFit: "cover" }} />
-					</button>
-				))}
-			</div>
-			{images[open] && (
-				<figure style={{ margin: "8px 0 0" }}>
-					<img src={images[open]} alt={`Photo ${open + 1} of ${name}`} style={{ display: "block", maxWidth: "100%", maxHeight: "60vh", borderRadius: 6 }} />
-					{onRemove && (
-						<button type="button" className="btn out" style={{ marginTop: 6 }} onClick={() => (onRemove(images[open]), setOpen(-1))}>
-							Remove this photo
-						</button>
-					)}
-				</figure>
-			)}
-		</div>
-	);
-}
-
 /** One dialog component for the booking, vehicle, package, inspection and payment forms. */
 function DetailingModals({ modal, onClose, setModal, manager }) {
 	const data = useData();
@@ -834,18 +827,22 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 		);
 	}
 	const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
-	const addPhotos = async (e) => {
-		const room = MAX_VEHICLE_PHOTOS - (f.images || []).length;
+	const toDrive = !!data.settings.gdriveEmail;
+	const maxPhotos = toDrive ? MAX_DRIVE_PHOTOS : MAX_VEHICLE_PHOTOS;
+	const addPhotos = async (section, e) => {
+		const room = maxPhotos - (f.images || []).length;
 		const files = [...e.target.files];
 		e.target.value = "";
-		if (files.length > room) ui.notice(`A vehicle can hold ${MAX_VEHICLE_PHOTOS} photos.`);
+		if (toDrive && !f.registration?.trim()) return ui.notice("Enter the registration number first: it names the folder in Google Drive.");
+		if (files.length > room) ui.notice(`A vehicle can hold ${maxPhotos} photos.`);
 		setUploading(true);
 		for (const file of files.slice(0, room)) {
 			try {
-				const src = await storeImage(await compressProductImage(file, 1000, 0.72));
-				setF((v) => (v.formKey === f.formKey ? { ...v, images: [...new Set([...(v.images || []), src])] } : v));
-			} catch {
-				ui.notice(`${file.name} could not be read as an image.`);
+				// Google Drive gets the file as it is; app storage gets a resized copy
+				const entry = toDrive ? { section, driveId: await uploadDrivePhoto(file, f.registration.trim().toUpperCase(), section) } : { section, src: await storeImage(await compressProductImage(file, 1000, 0.72)) };
+				setF((v) => (v.formKey === f.formKey ? { ...v, images: [...(v.images || []).filter((p) => photoKey(p) !== photoKey(entry)), entry] } : v));
+			} catch (error) {
+				ui.notice(`${file.name} was not added. ${toDrive ? error.message : "It could not be read as an image."}`);
 			}
 		}
 		setUploading(false);
@@ -960,11 +957,8 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 							{field("Category", select("category", CATEGORIES.map((c) => <option key={c}>{c}</option>)))}
 							{field("Notes", <textarea className="input" rows="2" value={f.notes || ""} onChange={set("notes")} />, true)}
 							{field(
-								`Photos (up to ${MAX_VEHICLE_PHOTOS})`,
-								<>
-									<input className="input" type="file" accept="image/*" multiple aria-label="Add vehicle photos" disabled={uploading || (f.images || []).length >= MAX_VEHICLE_PHOTOS} onChange={addPhotos} />
-									<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} onRemove={(src) => setF((v) => ({ ...v, images: v.images.filter((x) => x !== src) }))} />
-								</>,
+								`Photos (up to ${maxPhotos}${toDrive ? ", saved in full quality to Google Drive; removing one here keeps it in Drive" : ""})`,
+								<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} disabled={uploading || (f.images || []).length >= maxPhotos} onAdd={addPhotos} onRemove={(key) => setF((v) => ({ ...v, images: v.images.filter((p) => photoKey(p) !== key) }))} />,
 								true,
 							)}
 						</>

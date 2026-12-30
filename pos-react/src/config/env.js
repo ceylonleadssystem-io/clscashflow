@@ -18,6 +18,7 @@ export const env = {
 	supportSessionUrl: e.VITE_SUPPORT_SESSION_URL || "/.netlify/functions/support-session",
 	supportIceServers: e.VITE_SUPPORT_ICE_SERVERS || "", // optional JSON list of extra relay (TURN) servers for networks that block direct connections
 	menuShareUrl: e.VITE_MENU_SHARE_URL || "/.netlify/functions/menu-share",
+	driveFunctionUrl: e.VITE_DRIVE_FUNCTION_URL || "/.netlify/functions/gdrive",
 	imagesFunctionUrl:
 		e.VITE_IMAGES_FUNCTION_URL || "/.netlify/functions/appwrite-files",
 	onboardingEmailUrl:
