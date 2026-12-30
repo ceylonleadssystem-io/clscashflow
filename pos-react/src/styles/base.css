@@ -96,7 +96,7 @@ table{min-width:680px}thead{position:relative}th{height:42px;font-size:calc(9px 
 
 @media(max-width:1280px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.crm-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:900px){.top,body.full .top{top:55px!important}.content,body.full .content{padding:11px!important}.dashboard-two{grid-template-columns:1fr!important}.panel-head{gap:10px}.panel-head>.tools{width:100%}.panel-head>.tools .input{flex:1 1 220px}.crm-grid{grid-template-columns:1fr!important}}
-@media(max-width:620px){.grid4{grid-template-columns:1fr!important}.card{min-height:98px}.form-grid{grid-template-columns:1fr!important}.field.full{grid-column:auto}.panel-head{align-items:stretch!important}.panel-head,.modal-body{padding:13px!important}.panel-head>.tools{display:grid;width:100%}.btn{white-space:normal}.settings-theme-picker{grid-template-columns:1fr!important}}
+@media(max-width:620px){.grid4{grid-template-columns:1fr!important}.card{min-height:98px}.form-grid{grid-template-columns:minmax(0,1fr)!important}.field{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:auto}.panel-head{align-items:stretch!important}.panel-head,.modal-body{padding:13px!important}.panel-head>.tools{display:grid;width:100%}.btn{white-space:normal}.settings-theme-picker{grid-template-columns:1fr!important}}
 
 /* ---- 01-base-layout.css ---- */
 .account-card #account-confirm-field[hidden] {

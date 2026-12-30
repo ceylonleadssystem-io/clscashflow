@@ -52,7 +52,17 @@ export function VehiclePhotos({ images = [], name, onAdd, onRemove, disabled }) 
 		return (
 			<fieldset key={section} style={{ border: 0, padding: 0, margin: "0 0 10px", minWidth: 0 }}>
 				<legend style={{ fontWeight: 600, padding: 0 }}>{label}</legend>
-				{onAdd && <input className="input" type="file" accept="image/*" multiple aria-label={`Add ${label.toLowerCase()} photos`} disabled={disabled} onChange={(e) => onAdd(section, e)} />}
+				{onAdd && (
+					<div className="photo-actions">
+						{/* capture opens the camera on phones and tablets; computers show the usual file picker */}
+						{[["Take photo", "btn", { capture: "environment" }], ["Upload photos", "btn out", { multiple: true }]].map(([text, look, extra]) => (
+							<label key={text} className={look + (disabled ? " disabled" : "")}>
+								{text}
+								<input type="file" accept="image/*" {...extra} aria-label={`${text}: ${label.toLowerCase()} side`} disabled={disabled} onChange={(e) => onAdd(section, e)} />
+							</label>
+						))}
+					</div>
+				)}
 				<div className="tools" style={{ flexWrap: "wrap", marginTop: list.length ? 6 : 0 }}>
 					{list.map((p, i) => (
 						<button key={photoKey(p)} type="button" aria-label={`Show ${label.toLowerCase()} photo ${i + 1} of ${name}`} aria-expanded={open === photoKey(p)} onClick={() => setOpen(open === photoKey(p) ? "" : photoKey(p))} style={{ padding: 0, border: "1px solid var(--ui-line)", borderRadius: 6, overflow: "hidden", background: "none", cursor: "pointer" }}>
