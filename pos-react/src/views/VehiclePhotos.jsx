@@ -42,7 +42,7 @@ export function PhotoImage({ photo, size, alt = "", style }) {
 }
 
 /** `onAdd(section, event)` and `onRemove(key)` make it editable; without them only sections with photos are listed. */
-export function VehiclePhotos({ images = [], name, onAdd, onRemove, disabled }) {
+export function VehiclePhotos({ images = [], name, onAdd, onRemove, disabled, progress }) {
 	const [open, setOpen] = useState("");
 	const photos = images.map(photoEntry);
 	return PHOTO_SECTIONS.map(([section, label]) => {
@@ -61,6 +61,14 @@ export function VehiclePhotos({ images = [], name, onAdd, onRemove, disabled }) 
 								<input type="file" accept="image/*" {...extra} aria-label={`${text}: ${label.toLowerCase()} side`} disabled={disabled} onChange={(e) => onAdd(section, e)} />
 							</label>
 						))}
+					</div>
+				)}
+				{progress?.section === section && (
+					<div role="status" style={{ marginTop: 8 }}>
+						<div className="muted">
+							{progress.text}: {Math.round(progress.value * 100)}%
+						</div>
+						<progress value={progress.value} max="1" aria-label={progress.text} style={{ width: "100%", accentColor: "var(--ui-accent)" }} />
 					</div>
 				)}
 				<div className="tools" style={{ flexWrap: "wrap", marginTop: list.length ? 6 : 0 }}>

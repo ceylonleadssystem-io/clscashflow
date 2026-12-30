@@ -735,7 +735,7 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 	const kind = modal?.kind;
 	const [f, setF] = useState({});
 	const [seed, setSeed] = useState("");
-	const [uploading, setUploading] = useState(false);
+	const [uploading, setUploading] = useState(null); // { section, text, value } while photos upload
 	const ui = useUi();
 	const key = kind ? kind + ":" + (modal.id || "") : "";
 	// load the form once per opened dialog
@@ -814,16 +814,18 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 		e.target.value = "";
 		if (!f.registration?.trim()) return ui.notice("Enter the registration number first: it names the folder in Google Drive.");
 		if (files.length > room) ui.notice(`A vehicle can hold ${MAX_VEHICLE_PHOTOS} photos.`);
-		setUploading(true);
-		for (const file of files.slice(0, room)) {
+		const batch = files.slice(0, room);
+		for (const [i, file] of batch.entries()) {
+			const show = (value) => setUploading({ section, value, text: `Uploading photo ${i + 1} of ${batch.length}` });
+			show(0);
 			try {
-				const entry = { section, driveId: await uploadDrivePhoto(file, f.registration.trim().toUpperCase(), section) };
+				const entry = { section, driveId: await uploadDrivePhoto(file, f.registration.trim().toUpperCase(), section, show) };
 				setF((v) => (v.formKey === f.formKey ? { ...v, images: [...(v.images || []).filter((p) => photoKey(p) !== photoKey(entry)), entry] } : v));
 			} catch (error) {
 				ui.notice(`${file.name} was not added. ${error.message}`);
 			}
 		}
-		setUploading(false);
+		setUploading(null);
 	};
 	const field = (label, node, full) => (
 		<div className={"field" + (full ? " full" : "")}>
@@ -877,7 +879,7 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 							Delete
 						</button>
 					)}
-					<button className="btn gold" disabled={uploading} onClick={SAVE}>
+					<button className="btn gold" disabled={!!uploading} onClick={SAVE}>
 						{uploading ? "Adding photos…" : "Save"}
 					</button>
 				</>
@@ -938,7 +940,7 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 								toDrive ? `Photos (up to ${MAX_VEHICLE_PHOTOS}, saved in full quality to Google Drive; removing one here keeps it in Drive)` : "Photos",
 								<>
 									{!toDrive && <p className="muted">{manager ? "Connect Google Drive in Settings to add photos." : "Ask the owner or a manager to connect Google Drive to add photos."}</p>}
-									<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} disabled={uploading || (f.images || []).length >= MAX_VEHICLE_PHOTOS} onAdd={toDrive ? addPhotos : undefined} onRemove={(key) => setF((v) => ({ ...v, images: v.images.filter((p) => photoKey(p) !== key) }))} />
+									<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} progress={uploading} disabled={!!uploading || (f.images || []).length >= MAX_VEHICLE_PHOTOS} onAdd={toDrive ? addPhotos : undefined} onRemove={(key) => setF((v) => ({ ...v, images: v.images.filter((p) => photoKey(p) !== key) }))} />
 								</>,
 								true,
 							)}
