@@ -11,8 +11,7 @@ import { useData } from "../store/DataProvider";
 import { usePos } from "../store/PosProvider";
 import { useUi } from "../store/UiProvider";
 import { detailingReport, JOB_FLOW, jobPaid, jobTechs, jobTotal, MAX_VEHICLE_PHOTOS } from "../services/pos/detailing";
-import { connectDrive, disconnectDrive, uploadDrivePhoto } from "../services/googleDrive";
-import { isAppwrite } from "../config/env";
+import { uploadDrivePhoto } from "../services/googleDrive";
 import { coverPhoto, PhotoImage, photoKey, VehiclePhotos } from "./VehiclePhotos";
 import { downloadInvoicePdf, invoiceEmailSale, invoiceEmailSubject, invoiceModel, shareInvoiceWhatsApp } from "../services/printing/invoicePdf";
 import { orderEmailHtml, orderEmailVariables } from "../services/printing/orderEmail";
@@ -86,15 +85,6 @@ export function Detailing({ tab: forced }) {
 		if (filter === "done") return ["Completed", "Invoiced"].includes(j.status);
 		return true;
 	});
-	const disconnect = async () => {
-		if (!(await ui.confirm("Disconnect Google Drive? Photos already there stay in Drive but no longer show here until it is connected again."))) return;
-		try {
-			await disconnectDrive();
-			await svc.settings.patchSettings({ gdriveEmail: "" });
-		} catch (e) {
-			ui.notice(e.message);
-		}
-	};
 	const message = (j) => {
 		const phone = whatsappPhone(data.customers.find((c) => c.id === j.customerId)?.phone);
 		if (!phone) return ui.notice("The customer has no valid phone number.");
@@ -401,14 +391,6 @@ export function Detailing({ tab: forced }) {
 							<div className="muted">Every customer vehicle and its service history</div>
 						</div>
 						<div className="tools">
-							{manager && isAppwrite() && (data.settings.gdriveEmail ? (
-								<>
-									<span className="muted">Photos go to {data.settings.gdriveEmail}</span>
-									<button className="btn out" onClick={disconnect}>Disconnect Drive</button>
-								</>
-							) : (
-								<button className="btn out" onClick={() => connectDrive().catch((e) => ui.notice(e.message))}>Connect Google Drive</button>
-							))}
 							<input className="input" type="search" placeholder="Search vehicles" aria-label="Search vehicles" value={q} onChange={(e) => setQ(e.target.value)} />
 							<button className="btn" onClick={() => setModal({ kind: "vehicle" })}>
 								+ Vehicle
@@ -955,7 +937,7 @@ function DetailingModals({ modal, onClose, setModal, manager }) {
 							{field(
 								toDrive ? `Photos (up to ${MAX_VEHICLE_PHOTOS}, saved in full quality to Google Drive; removing one here keeps it in Drive)` : "Photos",
 								<>
-									{!toDrive && <p className="muted">{manager ? "Connect Google Drive on the Vehicles page to add photos." : "Ask the owner or a manager to connect Google Drive to add photos."}</p>}
+									{!toDrive && <p className="muted">{manager ? "Connect Google Drive in Settings to add photos." : "Ask the owner or a manager to connect Google Drive to add photos."}</p>}
 									<VehiclePhotos images={f.images} name={f.registration || "this vehicle"} disabled={uploading || (f.images || []).length >= MAX_VEHICLE_PHOTOS} onAdd={toDrive ? addPhotos : undefined} onRemove={(key) => setF((v) => ({ ...v, images: v.images.filter((p) => photoKey(p) !== key) }))} />
 								</>,
 								true,

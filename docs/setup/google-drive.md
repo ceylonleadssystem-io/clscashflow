@@ -1,6 +1,6 @@
 # Google Drive for vehicle photos (Automobile)
 
-Once set up, the business owner presses **Connect Google Drive** on the Vehicles page. Photos added after that are saved
+Once set up, the business owner presses **Connect Google Drive** in Settings. Photos added after that are saved
 in full quality in their Drive, in `CeylonryLabs Vehicle Photos/<registration>/`.
 
 ## One-time setup (Google Cloud console)
