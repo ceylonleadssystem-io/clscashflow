@@ -11,7 +11,7 @@ const log = createLogger("images");
 
 export const isDataImage = (v) => /^data:image\/(jpeg|png|webp);base64,/.test(String(v || ""));
 
-async function authHeaders() {
+export async function authHeaders() {
 	const { getAppwriteCompat } = await import("./appwrite/appwriteCompat");
 	const user = getAppwriteCompat().auth().currentUser;
 	if (!user) return null;

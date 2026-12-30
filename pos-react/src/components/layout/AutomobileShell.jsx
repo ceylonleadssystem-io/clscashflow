@@ -10,6 +10,8 @@ import { usePos } from "../../store/PosProvider";
 import { useSession } from "../../store/SessionProvider";
 import { useNotice } from "../../store/UiProvider";
 import { CustomerModalHost } from "../../modals/CustomerModal";
+import { useUi } from "../../store/UiProvider";
+import { finishDriveSignIn } from "../../services/googleDrive";
 
 const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 const Detailing = page(() => import("../../views/Detailing"), "Detailing");
@@ -59,7 +61,8 @@ const ITEMS = [
 const ROLE_ITEMS = { technician: ["jobs", "timesheets"], cashier: ["jobs", "timesheets"], accountant: ["invoices", "reports"] };
 
 export function AutomobileShell() {
-	const { currentUser, staffLogout, setView } = usePos();
+	const { currentUser, staffLogout, setView, svc } = usePos();
+	const ui = useUi();
 	const { signOut } = useSession();
 	const { settings } = useData();
 	const notice = useNotice();
@@ -75,6 +78,21 @@ export function AutomobileShell() {
 		document.body.classList.add("nav-rail");
 		return () => document.body.classList.remove("nav-rail");
 	}, []);
+	// back from Google's sign-in (Connect Google Drive on the Vehicles page)
+	useEffect(() => {
+		if (!enabled) return;
+		finishDriveSignIn().then(
+			async (email) => {
+				if (!email) return;
+				await svc.settings.patchSettings({ gdriveEmail: email });
+				setId("vehicles");
+				ui.notice("Google Drive connected: " + email + ".");
+			},
+			(e) => ui.notice(e.message),
+		);
+		// once per visit: svc and ui change identity between renders
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [enabled]);
 	// the shared POS pages read the active view from PosProvider: keep it on the matching page
 	useEffect(() => {
 		if (enabled) setView(["customers", "inventory"].includes(current.id) ? current.id : current.id === "employees" ? "staff" : "settings");

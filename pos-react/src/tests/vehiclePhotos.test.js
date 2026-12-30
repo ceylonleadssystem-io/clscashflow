@@ -14,9 +14,9 @@ describe("Automobile vehicle photos (#270)", () => {
 		expect(h.data().vehicles[0].images).toEqual([]);
 	});
 
-	it("keeps no more than six", async () => {
+	it("keeps no more than twenty", async () => {
 		const h = await createHarness();
-		await h.svc.detailing.saveVehicle({ ...form, images: Array.from({ length: 9 }, (_, i) => "p" + i) });
-		expect(h.data().vehicles[0].images).toHaveLength(6);
+		await h.svc.detailing.saveVehicle({ ...form, images: Array.from({ length: 25 }, (_, i) => "p" + i) });
+		expect(h.data().vehicles[0].images).toHaveLength(20);
 	});
 });
