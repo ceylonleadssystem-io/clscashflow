@@ -20,7 +20,13 @@ const Inventory = page(() => import("../../views/Inventory"), "Inventory");
 const Staff = page(() => import("../../views/Staff"), "Staff");
 const Timesheets = page(() => import("../../views/Timesheets"), "Timesheets");
 const Settings = page(() => import("../../views/Settings"), "Settings");
-const BusinessSettings = () => <Settings only={["business"]} />;
+const Drive = page(() => import("../../views/DriveConnection"), "default");
+const BusinessSettings = () => (
+	<>
+		<Settings only={["business"]} />
+		<Drive />
+	</>
+);
 
 /** Stroke icons (24px grid, same style as NavIcon) for the sidebar entries. */
 const ICONS = {
@@ -78,14 +84,14 @@ export function AutomobileShell() {
 		document.body.classList.add("nav-rail");
 		return () => document.body.classList.remove("nav-rail");
 	}, []);
-	// back from Google's sign-in (Connect Google Drive on the Vehicles page)
+	// back from Google's sign-in (Connect Google Drive in Settings)
 	useEffect(() => {
 		if (!enabled) return;
 		finishDriveSignIn().then(
 			async (email) => {
 				if (!email) return;
 				await svc.settings.patchSettings({ gdriveEmail: email });
-				setId("vehicles");
+				setId("settings");
 				ui.notice("Google Drive connected: " + email + ".");
 			},
 			(e) => ui.notice(e.message),
