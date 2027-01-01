@@ -11,7 +11,7 @@
 			rel="stylesheet"
 		/>
 		<script src="/assets/appwrite-sdk.js"></script>
-		<script src="/assets/appwrite-compat.js?v=20261022-session-fix"></script>
+		<script src="/assets/appwrite-compat.js?v=20270101-google"></script>
 		<style>
 			*,
 			*::before,
@@ -345,7 +345,7 @@
 					Join the Team &rarr;
 				</button>
 
-				<div class="divider">or</div>
+				<div class="divider" id="google-divider">or</div>
 				<button
 					class="btn btn-google"
 					id="btn-google"
@@ -466,6 +466,7 @@
 						ROLE_LABELS[_invite.role] || "Team member";
 					el("f-email").value = _invite.email || "";
 					show("form");
+					await finishGoogle();
 				} catch (e) {
 					console.error("invite load error:", e);
 					el("invalid-title").textContent = "Something went wrong";
@@ -558,8 +559,47 @@
 				var provider = new clsBackend.auth.GoogleAuthProvider();
 				el("btn-google").disabled = true;
 				try {
-					var result = await _auth.signInWithPopup(provider);
-					var user = result.user;
+					// The browser leaves for Google and comes back to this page: finishGoogle goes on from there.
+					sessionStorage.setItem(
+						"cls-google-join",
+						JSON.stringify({ invite: _inviteId, name: name }),
+					);
+					await _auth.signInWithPopup(provider);
+				} catch (e) {
+					console.error("google join error:", e);
+					sessionStorage.removeItem("cls-google-join");
+					showMsg("Google sign-in did not complete. Please try again.");
+					el("btn-google").disabled = false;
+				}
+			};
+
+			async function finishGoogle() {
+				var google = window.Appwrite && window.Appwrite.google;
+				if (google)
+					google.ready().then(function (ready) {
+						["btn-google", "google-divider"].forEach(function (id) {
+							el(id).classList.toggle("hidden", !ready);
+						});
+					});
+				var started = JSON.parse(
+					sessionStorage.getItem("cls-google-join") || "null",
+				);
+				sessionStorage.removeItem("cls-google-join");
+				if (!started || started.invite !== _inviteId) return;
+				el("f-name").value = started.name;
+				el("btn-google").disabled = true;
+				try {
+					var user = await new Promise(function (resolve) {
+						_auth.onAuthStateChanged(resolve);
+					});
+					if (!user) {
+						showMsg(
+							(google && google.problem()) ||
+								"Google sign-in did not complete. Please try again.",
+						);
+						el("btn-google").disabled = false;
+						return;
+					}
 					if (
 						(user.email || "").toLowerCase() !==
 						(_invite.email || "").toLowerCase()
@@ -573,13 +613,13 @@
 						el("btn-google").disabled = false;
 						return;
 					}
-					await attachAndFinish(user, name);
+					await attachAndFinish(user, started.name);
 				} catch (e) {
 					console.error("google join error:", e);
 					showMsg("Google sign-in did not complete. Please try again.");
 					el("btn-google").disabled = false;
 				}
-			};
+			}
 
 			// ── CSP-safe delegation ──
 			document.addEventListener("click", function (e) {

@@ -18,7 +18,8 @@
     signInWithToken:async function(userId,secret){await endSession();await account.createSession(userId,secret);currentUser=await loadUser();emit();return{user:currentUser}},
     signOut:async function(){try{await account.deleteSession('current')}catch(_){}currentUser=null;emit()},
     sendPasswordResetEmail:async function(email){return account.createRecovery(email,location.origin+'/cashflow/reset-password.html')},
-    signInWithPopup:async function(provider){account.createOAuth2Session((provider&&provider.provider)||'google',location.origin+'/cashflow/signin.html',location.origin+'/cashflow/signin.html');return new Promise(function(){})}
+    // leaves the page; the person comes back to the sign-in page, or to the invitation they are accepting
+    signInWithPopup:async function(provider){var back=/\/accept-invite\.html$/.test(location.pathname)?location.origin+location.pathname+location.search:location.origin+'/cashflow/signin.html'+location.search;await account.createOAuth2Session((provider&&provider.provider)||'google',back,back);return new Promise(function(){})}
   };
   function GoogleAuthProvider(){this.provider='google'}
   function request(body,publicRead){return init.then(async function(){var h={'Content-Type':'application/json'};if(currentUser&&!publicRead)h.Authorization='Bearer '+await currentUser.getIdToken();var r=await fetch('/.netlify/functions/appwrite-docs',{method:'POST',headers:h,body:JSON.stringify(body)}),j=await r.json();if(!r.ok||j.ok===false)throw new Error(j.error||'Appwrite request failed.');return j})}

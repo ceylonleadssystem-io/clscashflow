@@ -29,6 +29,23 @@ test('the browser client has every account function the pages and the POS use', 
   for (const name of used) assert.equal(typeof new ctx.Appwrite.Account()[name], 'function', name);
 });
 
+test('the Google button: where the browser goes, where it comes back to, and what the page is told', async () => {
+  const open = async (pathname, search, replies) => {
+    const sent = [], gone = [], window = {}, ctx = vm.createContext({ window, URLSearchParams, console, Promise, setTimeout, clearTimeout, location: { origin: ORIGIN, pathname, search, assign: (to) => gone.push(to) },
+      fetch: async (_to, init) => { const body = JSON.parse(init.body), reply = replies[body.action]; sent.push(body); return { ok: !!reply, status: reply ? 200 : 503, json: async () => reply || { ok: false, error: 'not set up' } }; } });
+    vm.runInContext(CLIENT, ctx); vm.runInContext(COMPAT, ctx);
+    return { sent, gone, google: ctx.Appwrite.google, auth: window.clsBackend.auth() };
+  };
+  for (const [page, search, back] of [['/cashflow/signin.html', '?invite=a', '/cashflow/signin.html?invite=a'], ['/cashflow/accept-invite.html', '?i=1&owner=2', '/cashflow/accept-invite.html?i=1&owner=2'], ['/cashflow/other.html', '', '/cashflow/signin.html']]) {
+    const p = await open(page, search, { google: { url: 'https://accounts.google.com/x' }, options: { google: true } });
+    p.auth.signInWithPopup({ provider: 'google' }); await sleep(20);
+    assert.deepEqual(p.gone, ['https://accounts.google.com/x']); assert.equal(p.sent.find((b) => b.action === 'google').back, ORIGIN + back); assert.equal(await p.google.ready(), true);
+  }
+  const off = await open('/cashflow/signin.html', '?google=password', {});
+  assert.equal(await off.google.ready(), false); await assert.rejects(off.auth.signInWithPopup(), /not set up/);
+  assert.match(off.google.problem(), /sign in with your password/); assert.equal((await open('/', '?google=<b>', {})).google.problem(), '');
+});
+
 const url = process.env.TEST_DATABASE_URL;
 test('with a real PostgreSQL', { skip: !url && 'TEST_DATABASE_URL is not set' }, async (t) => {
   const { Pool } = require('pg');
@@ -166,6 +183,74 @@ test('with a real PostgreSQL', { skip: !url && 'TEST_DATABASE_URL is not set' },
     const b = await browser(); await b.auth.signInWithEmailAndPassword('moved@example.test', 'password');
     assert.match((await pool.query("select password_hash from accounts.users where id = 'moved'")).rows[0].password_hash, /m=65536,t=3,p=1/);
     await b.auth.signInWithEmailAndPassword('moved@example.test', 'password');
+  });
+
+  await t.test('Google: a new person, the same person again, and the safety rules', async () => {
+    const HOME = ORIGIN + '/cashflow/signin.html', asked = [];
+    let claims = {}, answer = null;
+    const google = { id: 'client-1', secret: 'made-up', fetch: async (to, init) => { asked.push([to, new URLSearchParams(init.body)]); return answer || { ok: true, status: 200, json: async () => ({ id_token: 'x.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.x' }) }; } };
+    const withGoogle = createAccounts(pool, { adminEmail: lib.ADMIN_EMAIL, google });
+    let n = 0; const ip = () => '10.2.0.' + ++n;
+    const begin = async (back = HOME, origin = ORIGIN) => {
+      const res = await withGoogle.handler({ httpMethod: 'POST', headers: { origin, 'x-nf-client-connection-ip': ip() }, body: JSON.stringify({ action: 'google', back }) });
+      return { status: res.statusCode, url: res.statusCode === 200 && new URL(JSON.parse(res.body).url), cookie: (res.headers['Set-Cookie'] || '').split(';')[0], flags: res.headers['Set-Cookie'] };
+    };
+    const finish = async (query, cookie) => {
+      const res = await withGoogle.handler({ httpMethod: 'GET', headers: { referer: 'https://accounts.google.com/', cookie, 'x-nf-client-connection-ip': ip() }, queryStringParameters: query });
+      const session = res.multiValueHeaders['Set-Cookie'].map((c) => c.split(';')[0]).find((c) => c.startsWith(COOKIE + '='));
+      assert.equal(res.statusCode, 302); assert.match(res.multiValueHeaders['Set-Cookie'][0], /^__Host-cls-google=;.*Max-Age=0$/);
+      return { to: res.headers.Location, session };
+    };
+    const good = (start, who) => ({ iss: 'https://accounts.google.com', aud: 'client-1', exp: Date.now() / 1000 + 600, nonce: start.url.searchParams.get('nonce'), email_verified: true, ...who });
+    const signIn = async (who, back) => { const start = await begin(back); claims = good(start, who); return finish({ code: 'c', state: start.url.searchParams.get('state') }, start.cookie); };
+
+    const start = await begin(HOME + '?invite=i1&owner=o1&google=failed#x');
+    assert.equal(start.url.origin + start.url.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
+    for (const flag of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Max-Age=600']) assert.ok(start.flags.includes(flag));
+    claims = good(start, { sub: 'g-1', email: 'Gina@Example.test', name: 'Gina' });
+    const first = await finish({ code: 'the-code', state: start.url.searchParams.get('state') }, start.cookie);
+    assert.equal(first.to, HOME + '?invite=i1&owner=o1'); // back where they came from, without the old message
+    const [to, sent] = asked[0];
+    assert.equal(to, 'https://oauth2.googleapis.com/token');
+    assert.deepEqual([sent.get('code'), sent.get('redirect_uri')], ['the-code', ORIGIN + '/.netlify/functions/account']);
+    assert.equal(require('node:crypto').createHash('sha256').update(sent.get('code_verifier')).digest('base64url'), start.url.searchParams.get('code_challenge'));
+    const gina = (await browser({ cookie: first.session })).auth.currentUser;
+    assert.deepEqual([gina.email, gina.displayName], ['gina@example.test', 'Gina']);
+    // the same Google account with another address is still the same person
+    assert.equal((await browser({ cookie: (await signIn({ sub: 'g-1', email: 'new-address@example.test' })).session })).auth.currentUser.uid, gina.uid);
+    await refused((await browser()).auth.signInWithEmailAndPassword('gina@example.test', 'anything-long'), 401); // no password exists
+
+    const no = async (result, word) => { assert.equal(result.session, undefined); assert.equal(new URL(result.to).searchParams.get('google'), word); };
+    // somebody registered this address with a password of their own: Google must not let the real owner into that account
+    await no(await signIn({ sub: 'g-2', email: 'shop@example.test' }), 'password');
+    await no(await signIn({ sub: 'g-3', email: lib.ADMIN_EMAIL }), 'refused');
+    await no(await signIn({ sub: 'g-4', email: 'unchecked@example.test', email_verified: false }), 'refused');
+    await no(await signIn({ sub: 'g-5', email: 'gina@example.test' }), 'refused'); // the address has gone to another Google account
+    for (const wrong of [{ aud: 'another-client' }, { iss: 'https://evil.example' }, { exp: 1 }, { nonce: 'of another sign-in' }, { sub: '' }]) await no(await signIn({ sub: 'g-6', email: 'six@example.test', ...wrong }), 'failed');
+    assert.equal(await count("accounts.users where email in ('unchecked@example.test', 'six@example.test')"), 0);
+    // a moved customer who only ever used Google gets their own account; a switched-off one stays out
+    await pool.query("insert into accounts.users (id, email) values ('google-only', 'moved-google@example.test')");
+    const moved = await signIn({ sub: 'g-7', email: 'moved-google@example.test' });
+    assert.equal((await browser({ cookie: moved.session })).auth.currentUser.uid, 'google-only');
+    await pool.query("update accounts.users set active = false where id = 'google-only'");
+    await no(await signIn({ sub: 'g-7', email: 'moved-google@example.test' }), 'refused');
+
+    // a code only works in the browser that asked for it
+    const mine = await begin(), other = await begin(); claims = good(mine, { sub: 'g-8', email: 'eight@example.test' });
+    const before = asked.length, state = mine.url.searchParams.get('state');
+    for (const [query, cookie] of [[{ code: 'c', state }, other.cookie], [{ code: 'c', state }, ''], [{ code: 'c', state: 'x' }, mine.cookie], [{ state }, mine.cookie]]) await no(await finish(query, cookie), 'failed');
+    assert.equal(asked.length, before); // Google was not even asked
+    await no(await finish({ error: 'access_denied', state }, mine.cookie), 'cancelled');
+    answer = { ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) }; await no(await finish({ code: 'used', state }, mine.cookie), 'failed'); answer = null;
+    // never to another website, neither at the start nor with a made-up cookie
+    for (const [back, origin] of [['https://evil.example/x', ORIGIN], ['//evil.example', ORIGIN], ['', ORIGIN], [HOME, '']]) assert.equal((await begin(back, origin)).status, 400, back);
+    assert.equal((await begin(HOME, 'https://evil.example')).status, 403);
+    const forged = mine.cookie.split('.')[0] + '.' + Buffer.from('https://evil.example/').toString('base64url');
+    assert.equal(new URL((await finish({ code: 'c', state }, forged)).to).origin, ORIGIN);
+    // without the two settings there is no button, and the address answers politely
+    const off = createAccounts(pool, { adminEmail: lib.ADMIN_EMAIL, google: {} }), ask = async (made, action) => { const r = await made.handler({ httpMethod: 'POST', headers: { origin: ORIGIN }, body: JSON.stringify({ action, back: HOME }) }); return [r.statusCode, JSON.parse(r.body).google]; };
+    assert.deepEqual([await ask(off, 'options'), await ask(off, 'google'), await ask(withGoogle, 'options')], [[200, false], [503, undefined], [200, true]]);
+    await lib.users().delete(gina.uid); assert.equal(await count("accounts.google where subject = 'g-1'"), 0);
   });
 
   await t.test('guessing is stopped', async () => {

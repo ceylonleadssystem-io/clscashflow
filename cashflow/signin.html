@@ -20,7 +20,7 @@
 		<script defer src="/assets/appwrite-sdk.js"></script>
 		<script
 			defer
-			src="/assets/appwrite-compat.js?v=20261022-session-fix"
+			src="/assets/appwrite-compat.js?v=20270101-google"
 		></script>
 
 		<style>
@@ -824,6 +824,19 @@
 					<button class="btn-sign" id="sign-btn" onclick="window.signIn()">
 						Sign In →
 					</button>
+
+					<!-- shown when the server offers Google sign-in (assets/account-client.js) -->
+					<div id="google-box" hidden>
+						<div class="divider"><span class="divider-text">or</span></div>
+						<button
+							class="btn-google"
+							type="button"
+							id="google-btn"
+							onclick="window.signInGoogle()"
+						>
+							Continue with Google
+						</button>
+					</div>
 
 					<div class="signup-link">
 						Don't have an account?
@@ -1661,6 +1674,13 @@
 					}
 				};
 				loadInvite();
+				const google = window.Appwrite && window.Appwrite.google;
+				if (google) {
+					if (google.problem()) showErr(google.problem());
+					google.ready().then(function (ready) {
+						document.getElementById("google-box").hidden = !ready;
+					});
+				}
 			});
 		</script>
 	</body>
