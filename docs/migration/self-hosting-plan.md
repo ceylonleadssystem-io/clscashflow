@@ -237,6 +237,10 @@ Exit: the function tests that touch documents pass against PostgreSQL.
 
 ### Phase 4: Authentication (6 to 10 days)
 
+Built on Dev1, used together with the PostgreSQL storage when `DATABASE_URL` is set: `scripts/server/pg-accounts.cjs` (tables `accounts.users` and `accounts.tokens`) and `assets/account-client.js`, which `deploy.sh` puts in place of the Appwrite browser library, so the pages themselves did not change. It differs from the design below in these ways: the 15 minute token is looked up in the database instead of being a JWT, so signing out or deleting a user works at once and there is no signing key to protect; the session cookie lasts one year, as with Appwrite, and belongs to one address (`__Host-`).
+
+Still open: Google sign-in (the button on `accept-invite.html` says it is not available); moving the existing users with their password hashes; whether any flow relies on one sign-in being shared between the addresses (`dashboard.`, `admin.`, `pos.`), because the cookie is not; the independent security review. At the cutover, raise `CACHE_NAME` in `sw.js`, or browsers start once more with the old Appwrite library.
+
 Build in the Node service:
 
 * **Tables**: `users(id, email unique lowercased, password_hash, name, labels, status, created_at, last_sign_in_at)`, `sessions(id, user_id, refresh_hash, expires_at, device, ip)`, `one_time_tokens(token_hash, user_id, purpose, expires_at)`.

@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 
 const adminRoute = (req, _res, next) => {
 	if (/^\/posv2\/admin\/?(\?.*)?$/.test(req.url || "")) req.url = "/admin.html";
@@ -31,6 +32,8 @@ export default defineConfig(({ mode }) => {
 				},
 			},
 		],
+		// our own server has its own sign-in (scripts/server/deploy.sh sets this); everywhere else it is Appwrite's
+		resolve: env.VITE_ACCOUNTS === "server" ? { alias: { appwrite: fileURLToPath(new URL("./src/services/appwrite/serverAccount.js", import.meta.url)) } } : {},
 		server: {
 			port: 5173,
 			// Netlify Functions (Appwrite document API, e-mail, onboarding...) are
