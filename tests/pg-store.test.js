@@ -47,12 +47,13 @@ test('text PostgreSQL cannot hold is repaired, other text is not touched', () =>
 const url = process.env.TEST_DATABASE_URL;
 test('with a real PostgreSQL', { skip: !url && 'TEST_DATABASE_URL is not set' }, async (t) => {
   const { Pool } = require('pg');
-  const wipe = new Pool({ connectionString: url });
+  const wipe = new Pool({ connectionString: url, max: 1 }); // stays open: the lock keeps the other database test waiting
   assert.match((await wipe.query('select current_database() as name')).rows[0].name, /_test$/);
-  await wipe.query('drop schema if exists pos cascade; drop table if exists documents'); await wipe.end();
+  await wipe.query('select pg_advisory_lock(1)');
+  await wipe.query('drop schema if exists pos, accounts cascade; drop table if exists documents');
   const lib = require('../netlify/lib/appwrite');
   const { pool, store } = await start(lib, url);
-  t.after(async () => { lib.useStore(null); await pool.end(); });
+  t.after(async () => { lib.useStore(null); await pool.end(); await wipe.end(); });
   const rows = async (sql, values) => (await pool.query(sql, values)).rows, POS = 'users/u1/pos';
   const save = (data, uid) => store.save('users/' + (uid || 'u1') + '/pos', 'main', data, { now: new Date().toISOString(), ownerUid: uid || 'u1', email: null });
 

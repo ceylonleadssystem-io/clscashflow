@@ -167,7 +167,7 @@ function schemaSql() {
 }
 
 // pg gives these as text; the POS expects numbers and ISO times. The number is exact: PostgreSQL keeps every digit that was written.
-function createStore(pool) {
+function createStore(pool, accounts) {
   const { types } = require('pg');
   const toDate = types.getTypeParser(1184), PARSE = { 1700: Number, 1184: (v) => toDate(v).toISOString() };
   const typed = { getTypeParser: (oid, format) => PARSE[oid] || types.getTypeParser(oid, format) };
@@ -232,7 +232,8 @@ function createStore(pool) {
   }
 
   return {
-    async migrate() { await transaction('', async (client) => { await client.query("select pg_advisory_xact_lock(hashtext('ceylonry schema'))"); for (const sql of schemaSql()) await client.query(sql); }); },
+    accounts,
+    async migrate() { await transaction('', async (client) => { await client.query("select pg_advisory_xact_lock(hashtext('ceylonry schema'))"); await client.query(schemaSql().join(';\n')); await accounts.migrate(client); }); },
     get: (path, id) => reading(async (client) => { const { rows } = await run(client, 'select * from documents where path = $1 and doc_id = $2', [path, id]); return rows.length ? hydrate(client, rows[0]) : null; }),
     async head(path, id) {
       const { rows } = await run(pool, 'select owner_uid, updated_at from documents where path = $1 and doc_id = $2', [path, id]);
@@ -262,8 +263,11 @@ async function start(lib, connectionString) {
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString, max: 10 });
   pool.on('error', (error) => console.error('database connection lost', error.message)); // the pool opens a new one
-  const store = createStore(pool);
+  const store = createStore(pool, require('./pg-accounts.cjs').createAccounts(pool, { adminEmail: lib.ADMIN_EMAIL }));
   await store.migrate();
+  const cleanUp = () => store.accounts.cleanUp().catch((error) => console.error('old sign-ins could not be removed', error.message));
+  await cleanUp();
+  setInterval(cleanUp, 3600000).unref();
   lib.useStore(store);
   return { pool, store };
 }

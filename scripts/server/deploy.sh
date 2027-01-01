@@ -32,7 +32,7 @@ cd src
 git fetch -q --depth 1 origin "$new"
 git checkout -qf --detach "$new"
 git clean -qfdx -e downloads # start from exactly what is on main
-npm run build
+VITE_ACCOUNTS=server npm run build # the POS signs in here, not at Appwrite
 
 out="$BASE/releases/$new"
 rm -rf "$out"
@@ -42,12 +42,13 @@ for p in "${PUBLIC[@]}" *.html; do
 	mkdir -p "$out/public/$(dirname "$p")"
 	cp -R "$p" "$out/public/$(dirname "$p")/"
 done
+cp assets/account-client.js "$out/public/assets/appwrite-sdk.js" # and so do the other pages
 [ -s "$out/public/index.html" ] && [ -s "$out/public/pos-react/dist/index.html" ] || { echo "the build has no start page, keeping the old version" >&2; exit 1; }
 
 # the server functions, next to the pages but not public; --check stops the update when one of them cannot be loaded
 mkdir -p "$out/server/scripts/server"
 cp -R netlify package.json pnpm-lock.yaml pnpm-workspace.yaml "$out/server/"
-cp scripts/server/{functions.cjs,pg-store.cjs,pos-tables.json} "$out/server/scripts/server/"
+cp scripts/server/{functions.cjs,pg-store.cjs,pg-accounts.cjs,pos-tables.json} "$out/server/scripts/server/"
 (cd "$out/server" && npx -y pnpm@10 install --prod --frozen-lockfile && node scripts/server/functions.cjs --check)
 echo "$new" >"$out/REVISION"
 

@@ -58,7 +58,7 @@ function serverClient() {
 }
 
 function databases() { return new Databases(serverClient()); }
-function users() { return new Users(serverClient()); }
+function users() { return external ? external.accounts.users : new Users(serverClient()); }
 function documentKey(path, id) { return crypto.createHash('sha256').update(path + '\0' + id).digest('hex').slice(0, 36); }
 function normalizeData(data) { return data && typeof data === 'object' && !Array.isArray(data) ? Object.assign({}, data) : {}; }
 function ownerFrom(path, id, data) {
@@ -142,6 +142,7 @@ const isCorrupt = function(error) { return !!error && (error instanceof SyntaxEr
 async function getUserFromEvent(event) {
   const auth = String((event.headers || {}).authorization || (event.headers || {}).Authorization || '').match(/^Bearer\s+(.+)$/i);
   if (!auth) return null;
+  if (external) { const own = await external.accounts.userOf(auth[1]); return own && { id: own.id, email: own.email, user_metadata: { name: own.name } }; }
   try {
     const client = new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID).setJWT(auth[1]);
     const user = await new Account(client).get();
@@ -297,8 +298,8 @@ async function sanitizeProfileWrite(path,id,data,user){
   return out;
 }
 
-// Our own server keeps the documents in PostgreSQL: it hands its store over here (scripts/server/pg-store.cjs). Netlify never does, so there
-// every function below uses Appwrite. Only where documents are kept changes; accounts and files are still Appwrite's.
+// Our own server keeps the documents and the accounts in PostgreSQL: it hands its store over here (scripts/server/pg-store.cjs and
+// pg-accounts.cjs). Netlify never does, so there everything in this file uses Appwrite. Files are still Appwrite's.
 let external = null;
 function useStore(store) { external = store; }
 
@@ -320,7 +321,7 @@ function appwriteAdmin(){
   return{
     firestore,
     auth:function(){return{
-      verifyIdToken:async function(token){var client=new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID).setJWT(token),u=await new Account(client).get();return{uid:u.$id,email:u.email||'',name:u.name||''}},
+      verifyIdToken:async function(token){if(external){var own=await external.accounts.userOf(token);if(!own)throw Object.assign(new Error('Please sign in again.'),{statusCode:401});return{uid:own.id,email:own.email,name:own.name}}var client=new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID).setJWT(token),u=await new Account(client).get();return{uid:u.$id,email:u.email||'',name:u.name||''}},
       deleteUser:async function(uid){return users().delete(uid)},
       listUsers:async function(max){
         var out=await users().list([Query.limit(Math.min(max||1000,5000))]);
@@ -330,6 +331,7 @@ function appwriteAdmin(){
       },
       generatePasswordResetLink:async function(email,opts){
         var url=(opts&&opts.url)||clean(process.env.PUBLIC_SITE_URL||'https://ceylonrylabs.io',500).replace(/\/$/,'')+'/cashflow/reset-password.html';
+        if(external){await external.accounts.sendRecovery(email);return url;}
         var response=await fetch(APPWRITE_ENDPOINT+'/account/recovery',{method:'POST',headers:{'Content-Type':'application/json','X-Appwrite-Project':APPWRITE_PROJECT_ID},body:JSON.stringify({email:email,url:url})});
         if(!response.ok){var detail=await response.text();throw new Error(detail||'Could not send password recovery email.');}
         return url;
