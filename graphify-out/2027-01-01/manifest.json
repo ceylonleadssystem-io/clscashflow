@@ -3414,9 +3414,9 @@
     "semantic_hash": ""
   },
   "docs/migration/self-hosting-plan.md": {
-    "mtime": 1798807456.038642,
-    "seen": 1798807538.550133,
-    "ast_hash": "18de8e3a63326bd42df8b18a0fa88e60",
+    "mtime": 1798817203.2065108,
+    "seen": 1798817234.697268,
+    "ast_hash": "f77fc5bcd722f8921929f0550dff5bd3",
     "semantic_hash": ""
   },
   "docs/Brand/01_Ceylonry_POS_Brand_Guidelines.pdf": {
@@ -4674,9 +4674,9 @@
     "semantic_hash": ""
   },
   "scripts/server/deploy.sh": {
-    "mtime": 1798799901.9292724,
-    "seen": 1798799963.6644568,
-    "ast_hash": "4398fe5cefd12028724dd5d54fdc5306",
+    "mtime": 1798817203.2056172,
+    "seen": 1798817234.6956391,
+    "ast_hash": "887bd23598811625d3e224ba6e0364c0",
     "semantic_hash": ""
   },
   "scripts/server/functions.cjs": {
@@ -4800,9 +4800,9 @@
     "semantic_hash": ""
   },
   "docs/migration/moving-the-data.md": {
-    "mtime": 1798807456.0426571,
-    "seen": 1798807538.550132,
-    "ast_hash": "0682fa0e38010e953fb2275343ee2bc3",
+    "mtime": 1798817203.2059333,
+    "seen": 1798817234.697267,
+    "ast_hash": "b63ea9064dcacdd8458f408d1c8a616b",
     "semantic_hash": ""
   },
   "tests/document-access.test.js": {
@@ -4827,6 +4827,18 @@
     "mtime": 1798814361.0777154,
     "seen": 1798814438.89875,
     "ast_hash": "dcdfafd9effb8518441fcdf96414a858",
+    "semantic_hash": ""
+  },
+  "tests/server-addresses.test.js": {
+    "mtime": 1798817160.2939663,
+    "seen": 1798817234.696726,
+    "ast_hash": "665d801e4095d546427d3f241e7897bc",
+    "semantic_hash": ""
+  },
+  "docs/setup/server-keys.md": {
+    "mtime": 1798814897.8348513,
+    "seen": 1798817234.6978052,
+    "ast_hash": "6f7c9c6db3afd24430f1d476ab77ea5f",
     "semantic_hash": ""
   }
 }

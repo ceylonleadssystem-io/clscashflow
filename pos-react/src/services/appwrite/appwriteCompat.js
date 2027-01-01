@@ -198,7 +198,7 @@ export function getAppwriteCompat() {
 				if (r.status === 401 && currentUser && !publicRead && attempt === 0) continue;
 				if (!r.ok || j.ok === false) {
 					log.warn("docs function request failed", null, { action: body.action, path: body.path, status: r.status });
-					throw new Error(j.error || "Appwrite request failed.");
+					throw Object.assign(new Error(j.error || "Appwrite request failed."), { closed: j.closed === true });
 				}
 				return j;
 			}

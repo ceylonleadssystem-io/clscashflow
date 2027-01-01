@@ -556,12 +556,15 @@ export class CloudSyncService {
 		} catch (e) {
 			this._failed();
 			this.markPending();
-			this._status(
-				navigator.onLine
-					? "Cloud sync failed · changes saved locally · tap to retry"
-					: "Offline · saved on this device",
-				navigator.onLine ? "retry" : "offline",
-			);
+			// closed for the move to our own server: nothing is wrong and tapping retry would not help
+			if (e?.closed) this._status("Online saving is paused while we move servers · keep selling, sales are saved on this device", "offline");
+			else
+				this._status(
+					navigator.onLine
+						? "Cloud sync failed · changes saved locally · tap to retry"
+						: "Offline · saved on this device",
+					navigator.onLine ? "retry" : "offline",
+				);
 			console.warn("POS cloud sync delayed; changes remain saved on this device", e);
 			log.error("push failed; changes kept locally", e, { ms: Date.now() - startedAt, online: navigator.onLine });
 		} finally {
