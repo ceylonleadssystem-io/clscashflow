@@ -751,11 +751,17 @@
     return parts.filter(Boolean).join(': ');
   }
 
+  // our mail functions only answer signed-in people
+  window.clsMailHeaders = async function() {
+    var user = getAuthUser(), token = user && user.getIdToken ? await user.getIdToken() : '';
+    return { 'Content-Type': 'application/json', Authorization: token ? 'Bearer ' + token : '' };
+  };
+
   async function sendEmailJsViaFunction(params, config) {
     if (!window.fetch) throw new Error('EmailJS browser send failed and fetch is unavailable.');
     var res = await fetch('/.netlify/functions/emailjs-reminder', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await window.clsMailHeaders(),
       body: JSON.stringify({ params: params, config: config })
     });
     var text = await res.text();
@@ -778,7 +784,7 @@
     }, 0);
     var res = await fetch('/.netlify/functions/send-invoice', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await window.clsMailHeaders(),
       body: JSON.stringify({
         to: String(opts.to || opts.toEmail || '').trim(),
         documentLabel: documentLabel,

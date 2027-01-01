@@ -1,4 +1,5 @@
 const { guard, siteOrigin, siteUrl } = require('../lib/security');
+const { mailSender } = require('../lib/mail-sender');
 const EMAILJS_API_URL = 'https://api.emailjs.com/api/v1.0/email/send';
 
 const corsHeaders = {
@@ -21,6 +22,9 @@ exports.handler = async function handler(event) {
   if (blocked) return blocked;
   if (event.httpMethod === 'OPTIONS') return json(204, {});
   if (event.httpMethod !== 'POST') return json(405, { ok: false, error: 'Method not allowed' });
+
+  const { denied } = await mailSender(event);
+  if (denied) return denied;
 
   let payload;
   try {

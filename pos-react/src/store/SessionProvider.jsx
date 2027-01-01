@@ -14,7 +14,6 @@ import { accessAllowed, billingOverdue, billingWarning, posAccessProfile } from 
 import {
 	loadCatalogueImages,
 	loadPlatformScript,
-	patchReceiptSubmission,
 	renderPaywall,
 	sendOnboardingEmails,
 	setPlatformProfile,
@@ -133,7 +132,7 @@ export function SessionProvider({ children }) {
 					const allowed = accessAllowed(profile);
 					setBilling({ profile, allowed, warning: billingWarning(profile), overdue: billingOverdue(profile) });
 					cloud.start();
-					if (navigator.onLine) loadPlatformScript().then(() => patchReceiptSubmission(fb)); // billing widgets and receipt e-mail need the connection; offline they are skipped
+					if (navigator.onLine) loadPlatformScript(); // billing widgets and receipt e-mail need the connection; offline they are skipped
 					sendOnboardingEmails(user, ctx.profile);
 					if (!allowed) {
 						try {

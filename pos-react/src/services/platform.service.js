@@ -98,44 +98,6 @@ export async function openBankTransfer(profile) {
 	if (window.clsOpenBankTransferPayment) window.clsOpenBankTransferPayment("pos", profile || window._profile || {});
 }
 
-/**
- * After a payment slip is submitted for the POS plan, mirror the POS specific
- * entitlement fields on the user profile (legacy behaviour).
- */
-export function patchReceiptSubmission(clsBackend) {
-	const base = window.clsSubmitSubscriptionReceipt;
-	if (!base || base.__posPatched) return;
-	const patched = async function (file, profile, plan, statusEl, cycle) {
-		const ok = await base(file, profile, plan, statusEl, cycle);
-		log.info("payment slip submitted", { plan, cycle, ok: !!ok });
-		if (ok && plan === "pos") {
-			const user = clsBackend.auth().currentUser;
-			const next = profile.nextPaymentDue || "";
-			if (user)
-				await clsBackend
-					.firestore()
-					.collection("users")
-					.doc(user.uid)
-					.set(
-						{
-							posPaid: true,
-							posAccountPaused: false,
-							posSubscriptionStatus: "receipt-submitted",
-							posPaymentReminderStatus: "submitted",
-							posLastPaymentSlipAt: new Date().toISOString(),
-							posNextPaymentDue: next,
-							posBillingCycle: cycle || "monthly",
-							updatedAt: clsBackend.firestore.FieldValue.serverTimestamp(),
-						},
-						{ merge: true },
-					);
-		}
-		return ok;
-	};
-	patched.__posPatched = true;
-	window.clsSubmitSubscriptionReceipt = patched;
-}
-
 /** Optional hook for kitchen-printer integrations (window.clsPrintKitchenTicket). */
 export const kitchenPrinterHook = () =>
 	typeof window !== "undefined" && typeof window.clsPrintKitchenTicket === "function"

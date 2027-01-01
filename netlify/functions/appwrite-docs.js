@@ -1,6 +1,8 @@
 'use strict';
-const {headers,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,canRead,canWrite,sanitizeProfileWrite}=require('../lib/appwrite');
+const {headers,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,isAdmin,canRead,canWrite,sanitizeProfileWrite}=require('../lib/appwrite');
 const log=require('../lib/log').createLogger('appwrite-docs');
+// An invited person is no member yet: with the secret from the link they may find that one invitation.
+function askedByToken(path,options,row){if(!/^users\/[^/]+\/team$/.test(path)||row.data.status!=='pending')return false;return (Array.isArray(options&&options.filters)?options.filters:[]).some(function(f){return f&&f.field==='inviteToken'&&f.op==='=='&&!!f.value&&f.value===row.data.inviteToken})}
 const {openEvent,packResponse}=require('../lib/gz');
 function response(code,body){return{statusCode:code,headers:headers(),body:JSON.stringify(body)}}
 function bodyOf(event){try{return JSON.parse(event.body||'{}')}catch(_){return{}}}
@@ -35,7 +37,7 @@ async function handle(event){
     if(action==='get'){var doc=await getDocument(path,id);if(!doc)return response(200,{ok:true,exists:false,doc:null});if(!await canRead({path,id:doc.id,data:doc.data},user))return response(403,{ok:false,error:'Not allowed.'});return response(200,{ok:true,exists:true,doc,stamp:doc.stamp||''});}
     if(action==='stamps'){if(!await canRead({path,id:'',data:{}},user))return response(403,{ok:false,error:'Not allowed.'});var all=await listStamps(path,b.limit),map={};all.forEach(function(v,k){map[k]=v});return response(200,{ok:true,stamps:map});}
     if(action==='stamp'){var head=await getDocumentStamp(path,id);if(!head.exists)return response(200,{ok:true,exists:false,stamp:''});if(!await canRead({path,id,data:{ownerUid:head.ownerUid}},user))return response(403,{ok:false,error:'Not allowed.'});return response(200,{ok:true,exists:true,stamp:head.stamp});}
-    if(action==='query'){var docs=await queryDocuments(path,b.options||{}),allowed=[];for(const row of docs)if(await canRead({path,id:row.id,data:row.data},user))allowed.push(row);log.info('query rows',{read:docs.length,returned:allowed.length});return response(200,{ok:true,docs:allowed});}
+    if(action==='query'){var docs=await queryDocuments(path,b.options||{}),allowed=[];for(const row of docs)if(askedByToken(path,b.options,row)||await canRead({path,id:row.id,data:row.data},user))allowed.push(row);log.info('query rows',{read:docs.length,returned:allowed.length});return response(200,{ok:true,docs:allowed});}
     if(action==='bulkGet'){
       var profile=await getDocument(path,id);
       if(profile&&!await canRead({path,id:profile.id,data:profile.data},user))return response(403,{ok:false,error:'Not allowed.'});
@@ -67,8 +69,8 @@ async function handle(event){
     if(action==='set'||action==='update'||action==='add'){id=id||newId('doc');var beforeKeys=Object.keys(data);data=await sanitizeProfileWrite(path,id,data,user);logStripped(path,beforeKeys,data);var current=await getDocument(path,id);if(!await canWrite(path,id,data,user,current))return response(403,{ok:false,error:'Not allowed.'});if(id==='main'&&/^users\/[^/]+\/pos$/.test(path)&&data.payload){if(current&&current.data&&current.data.payload){var incoming=data.payload;data.payload=mergePosPayload(current.data.payload,incoming);logAdminSettingChanges(current.data.payload,incoming,data.payload)}
 // sales history lives in monthly documents once a device declares it (salesSplit): the main document no longer carries it
 if(data.payload.salesSplit)delete data.payload.sales}
-    if(/^users\/[^/]+\/pos\/main\/sales$/.test(path)&&Array.isArray(data.rows)&&current&&current.data&&Array.isArray(current.data.rows))data.rows=mergeRows(current.data.rows,data.rows);var saved=await upsertDocument(path,id,data,action!=='set'||b.merge!==false,current);return response(200,{ok:true,doc:saved,stamp:saved.stamp||'',previousStamp:current&&current.stamp||''});}
-    if(action==='delete'){var old=await getDocument(path,id);if(old&&!await canWrite(path,id,old.data,user))return response(403,{ok:false,error:'Not allowed.'});await deleteDocument(path,id);return response(200,{ok:true});}
+    if(/^users\/[^/]+\/pos\/main\/sales$/.test(path)&&Array.isArray(data.rows)&&current&&current.data&&Array.isArray(current.data.rows))data.rows=mergeRows(current.data.rows,data.rows);var saved=await upsertDocument(path,id,data,action!=='set'||b.merge!==false||path==='users',current);return response(200,{ok:true,doc:saved,stamp:saved.stamp||'',previousStamp:current&&current.stamp||''});}
+    if(action==='delete'){var old=await getDocument(path,id);if(old&&(path==='users'&&!await isAdmin(user)||!await canWrite(path,id,old.data,user)))return response(403,{ok:false,error:'Not allowed.'});await deleteDocument(path,id);return response(200,{ok:true});}
     return response(400,{ok:false,error:'Unsupported action.'});
   }catch(e){log.error('docs action threw',e);return response(e.statusCode||500,{ok:false,error:e.message||'Appwrite request failed.'})}
 }

@@ -11967,7 +11967,7 @@
 						throw new Error("The payslip PDF could not be prepared.");
 					var res = await fetch("/.netlify/functions/send-payslip", {
 						method: "POST",
-						headers: { "Content-Type": "application/json" },
+						headers: await window.clsMailHeaders(),
 						body: JSON.stringify({
 							to: p.email,
 							employeeName: p.name,

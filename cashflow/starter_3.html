@@ -6932,7 +6932,7 @@ td .ln{font-weight:600;color:#15110d;white-space:pre-line}
 				try {
 					const res = await fetch("/.netlify/functions/send-invoice", {
 						method: "POST",
-						headers: { "Content-Type": "application/json" },
+						headers: await window.clsMailHeaders(),
 						body: JSON.stringify({
 							to: inv.cemail,
 							clientName: inv.client || "",

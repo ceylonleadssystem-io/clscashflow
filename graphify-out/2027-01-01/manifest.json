@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "assets/platform.js": {
-    "mtime": 1794860574.044689,
-    "seen": 1794865144.768547,
-    "ast_hash": "180d30c036b5175712f068ff22d9e04e",
+    "mtime": 1798813301.8891594,
+    "seen": 1798813726.073395,
+    "ast_hash": "8fcf3ba506b71c986c29a3489fa70cb6",
     "semantic_hash": ""
   },
   "assets/pos-industry-tools.js": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/appwrite-docs.js": {
-    "mtime": 1798554144.9203575,
-    "seen": 1798554172.8605828,
-    "ast_hash": "60f3babc444a230ad1990bf1a8fca386",
+    "mtime": 1798813301.8836875,
+    "seen": 1798813726.073544,
+    "ast_hash": "ec2a69ab7efa5a99ace41eb7b6711d71",
     "semantic_hash": ""
   },
   "netlify/functions/appwrite-files.js": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/emailjs-reminder.js": {
-    "mtime": 1794860574.1691973,
-    "seen": 1794865144.768557,
-    "ast_hash": "695aa9a988e4e818ce29a47458700e5f",
+    "mtime": 1798813301.8877394,
+    "seen": 1798813726.073641,
+    "ast_hash": "5b2ab8f99df3d7b928a653d0e1b9915d",
     "semantic_hash": ""
   },
   "netlify/functions/growth-partner-code.js": {
@@ -180,21 +180,21 @@
     "semantic_hash": ""
   },
   "netlify/functions/send-invite.js": {
-    "mtime": 1791175508.7528694,
-    "seen": 1791902041.28548,
-    "ast_hash": "283e6c7545df72f90c726afb3ea7426a",
+    "mtime": 1798813301.8863385,
+    "seen": 1798813726.074112,
+    "ast_hash": "539050de6f39524cbccae89874178481",
     "semantic_hash": ""
   },
   "netlify/functions/send-invoice.js": {
-    "mtime": 1794860574.170695,
-    "seen": 1794865144.768573,
-    "ast_hash": "f56ac2f5fac6c800aee258ec79e90ce5",
+    "mtime": 1798813301.8868084,
+    "seen": 1798813726.0741131,
+    "ast_hash": "c132ab9fb171a89cd56b4c66ccb1f3e3",
     "semantic_hash": ""
   },
   "netlify/functions/send-payslip.js": {
-    "mtime": 1791175508.7532613,
-    "seen": 1791902041.285482,
-    "ast_hash": "0aad4f6e5897a7de74cab2f5f83bfa25",
+    "mtime": 1798813301.8870552,
+    "seen": 1798813726.0741131,
+    "ast_hash": "ae2be4c8edb4c7d9f403068ddb30cc00",
     "semantic_hash": ""
   },
   "netlify/functions/send-story-submission.js": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/send-welcome.js": {
-    "mtime": 1794860574.1709251,
-    "seen": 1794865144.768575,
-    "ast_hash": "90e1b0c194b448979fbe70b75e0ce172",
+    "mtime": 1798813301.8878312,
+    "seen": 1798813726.074133,
+    "ast_hash": "b37adaec52565ef79b704f8a1c988f1b",
     "semantic_hash": ""
   },
   "netlify/functions/stripe-webhook.js": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "netlify/lib/appwrite.js": {
-    "mtime": 1798807278.2446344,
-    "seen": 1798807538.538816,
-    "ast_hash": "eb2d6626be02d4133924da39de3afa2c",
+    "mtime": 1798813342.9404464,
+    "seen": 1798813726.0744672,
+    "ast_hash": "7572aaaeb58e16dffa5cc8be38441479",
     "semantic_hash": ""
   },
   "netlify/lib/diagnostics-store.js": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798788564.9300716,
-    "seen": 1798788811.584876,
-    "ast_hash": "2dd78cd62e2468d884f903b2fd6ef1f7",
+    "mtime": 1798813301.9087138,
+    "seen": 1798813726.074839,
+    "ast_hash": "4a3050508383453007ba3b43f74d69c4",
     "semantic_hash": ""
   },
   "pos-react/.claude/launch.json": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "pos-react/public/assets/platform.js": {
-    "mtime": 1794860574.1750968,
-    "seen": 1794865144.7685928,
-    "ast_hash": "180d30c036b5175712f068ff22d9e04e",
+    "mtime": 1798813301.8916538,
+    "seen": 1798813726.074877,
+    "ast_hash": "8fcf3ba506b71c986c29a3489fa70cb6",
     "semantic_hash": ""
   },
   "pos-react/public/sw.js": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/adminApi.js": {
-    "mtime": 1798552121.6793373,
-    "seen": 1798552301.294018,
-    "ast_hash": "aab989866bbd5fe9c74c0655ef74e150",
+    "mtime": 1798813301.9011102,
+    "seen": 1798813726.075526,
+    "ast_hash": "538d343da9db3fecfc949d84e22844a7",
     "semantic_hash": ""
   },
   "pos-react/src/admin-app/adminFeedback.js": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/platform.service.js": {
-    "mtime": 1791904987.8481512,
-    "seen": 1792303007.454452,
-    "ast_hash": "0a5f9915c4ae42a9484c2f86ddb01d9a",
+    "mtime": 1798813301.9019957,
+    "seen": 1798813726.079725,
+    "ast_hash": "23fd83117d5707dc3f184a4d52589f70",
     "semantic_hash": ""
   },
   "pos-react/src/services/pos/catalog.js": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/store/SessionProvider.jsx": {
-    "mtime": 1798120162.760965,
-    "seen": 1798120253.81451,
-    "ast_hash": "4146e2e02b78c720765e81b22c289c18",
+    "mtime": 1798813301.902862,
+    "seen": 1798813726.08076,
+    "ast_hash": "1211aa86bc62c45bb11bc9037126c0ec",
     "semantic_hash": ""
   },
   "pos-react/src/store/UiProvider.jsx": {
@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "cashflow/accept-invite.html": {
-    "mtime": 1798802719.7227285,
-    "seen": 1798802832.403601,
-    "ast_hash": "ab91008011dce4aa8156d5264d2bae75",
+    "mtime": 1798813301.8840775,
+    "seen": 1798813726.086019,
+    "ast_hash": "322dc9bc0e6809701b616dcfc6a56dcd",
     "semantic_hash": ""
   },
   "cashflow/ceylonry-admin.html": {
@@ -1848,9 +1848,9 @@
     "semantic_hash": ""
   },
   "cashflow/growth.html": {
-    "mtime": 1794860574.0463877,
-    "seen": 1794865144.7688808,
-    "ast_hash": "4529a9a6537e3a2143b7bed5b381e254",
+    "mtime": 1798813301.8938785,
+    "seen": 1798813726.086049,
+    "ast_hash": "c1a047ba750b8ac9fcb504d2374e34b4",
     "semantic_hash": ""
   },
   "cashflow/invoice-public.html": {
@@ -1860,9 +1860,9 @@
     "semantic_hash": ""
   },
   "cashflow/onboarding.html": {
-    "mtime": 1794860574.0467386,
-    "seen": 1794865144.768883,
-    "ast_hash": "0e558bc31bf74e0b49f1443fdaa5008f",
+    "mtime": 1798813301.885601,
+    "seen": 1798813726.086091,
+    "ast_hash": "8d9541b77c04eb126ed017722c1db719",
     "semantic_hash": ""
   },
   "cashflow/payable-return.html": {
@@ -1878,9 +1878,9 @@
     "semantic_hash": ""
   },
   "cashflow/signin.html": {
-    "mtime": 1798802665.0661795,
-    "seen": 1798802832.4036071,
-    "ast_hash": "3faecc7cf7c5d7fd09183da163169131",
+    "mtime": 1798813301.8845146,
+    "seen": 1798813726.086126,
+    "ast_hash": "074a670ca0e573698e083be8cfa960ff",
     "semantic_hash": ""
   },
   "cashflow/solo.html": {
@@ -1890,15 +1890,15 @@
     "semantic_hash": ""
   },
   "cashflow/starter.html": {
-    "mtime": 1794860574.0480814,
-    "seen": 1794865144.768886,
-    "ast_hash": "01c5cd579d1667c13d029b6dc55fc9e1",
+    "mtime": 1798813301.897446,
+    "seen": 1798813726.086144,
+    "ast_hash": "7e4a2994365a298c181493edc91b1f17",
     "semantic_hash": ""
   },
   "cashflow/starter_3.html": {
-    "mtime": 1794860574.048549,
-    "seen": 1794865144.768887,
-    "ast_hash": "6f7949994d26780eb064e69b7763ce73",
+    "mtime": 1798813301.8992097,
+    "seen": 1798813726.086145,
+    "ast_hash": "3e6b1a2e9b563f46160a6f329b2f44ba",
     "semantic_hash": ""
   },
   "cashflow/success.html": {
@@ -1908,9 +1908,9 @@
     "semantic_hash": ""
   },
   "cashflow/team.html": {
-    "mtime": 1793069601.0363455,
-    "seen": 1793292707.863968,
-    "ast_hash": "43acca2c0bb34098943e9035b3587ff7",
+    "mtime": 1798813301.8998635,
+    "seen": 1798813726.086163,
+    "ast_hash": "f0a7624353b25bd267fb5f3d0a59ca9a",
     "semantic_hash": ""
   },
   "cashflow/upgrade.html": {
@@ -4803,6 +4803,24 @@
     "mtime": 1798807456.0426571,
     "seen": 1798807538.550132,
     "ast_hash": "0682fa0e38010e953fb2275343ee2bc3",
+    "semantic_hash": ""
+  },
+  "tests/document-access.test.js": {
+    "mtime": 1798813372.3232193,
+    "seen": 1798813726.0851982,
+    "ast_hash": "3cab7d98672bf76beda755c0c44b6510",
+    "semantic_hash": ""
+  },
+  "netlify/lib/mail-sender.js": {
+    "mtime": 1798813301.8858368,
+    "seen": 1798813726.0746,
+    "ast_hash": "adc666756e5c399126c41fac566d673c",
+    "semantic_hash": ""
+  },
+  "tests/mail-sender.test.js": {
+    "mtime": 1798813353.711818,
+    "seen": 1798813726.0853388,
+    "ast_hash": "98c432efe499844833f43b500389cdb9",
     "semantic_hash": ""
   }
 }

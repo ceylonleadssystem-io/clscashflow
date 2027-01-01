@@ -1,4 +1,5 @@
 const { guard, siteOrigin } = require('../lib/security');
+const { mailSender } = require('../lib/mail-sender');
 const nodemailer = require('nodemailer');
 const { validEmail, trustedLink } = require('../lib/security');
 
@@ -18,6 +19,9 @@ exports.handler = async function handler(event) {
       body: JSON.stringify({ ok: false, error: 'Method not allowed' })
     };
   }
+
+  const { denied } = await mailSender(event);
+  if (denied) return denied;
 
   let data;
   try {
