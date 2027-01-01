@@ -32,6 +32,12 @@ async function patient(ask, wait = 1000) {
   }
 }
 
+// Every answer of Appwrite takes about 0.3 seconds, so eight things are asked at the same time.
+async function each(items, work) {
+  const rest = items[Symbol.iterator]();
+  await Promise.all(Array.from({ length: 8 }, async () => { for (const item of rest) await work(item); }));
+}
+
 // what the sales list of a business adds up to, to be compared with what PostgreSQL adds up
 function salesOf(data) {
   const sales = data && data.payload && data.payload.sales;
@@ -121,20 +127,20 @@ async function importAll(lib, apply, { log = console.log, wait } = {}) {
 
   // ---- pictures
   const pictures = await marked('picture'), names = new Map([...pictures].map(([id, r]) => [id, r.target]));
-  for (const f of files) {
+  await each(files, async (f) => {
     count('pictures'); count('picture bytes', Number(f.sizeOriginal) || 0);
-    if (names.has(f.$id)) continue;
+    if (names.has(f.$id)) return;
     const [, owner, kind] = /^(.+)__(\w+)\.\w+$/.exec(f.name || '') || [];
-    if (!owner) { problem('picture ' + f.$id + ' has no owner in its name: not copied'); continue; }
+    if (!owner) { problem('picture ' + f.$id + ' has no owner in its name: not copied'); return; }
     names.set(f.$id, ''); // looking only: it is there
-    if (!apply) continue;
+    if (!apply) return;
     const bytes = Buffer.from(await ask(() => storage.getFileView(BUCKET, f.$id)));
     let added = null, why = null;
     for (const type of ['jpg', 'png', 'webp']) { try { added = await store.images.add(owner, kind, type, bytes); break; } catch (error) { if (!error.statusCode) throw error; if (!why || error.statusCode !== 400) why = error; } } // the content decides, not the name
-    if (!added) { names.delete(f.$id); problem('picture ' + f.$id + ': ' + why.message); continue; }
+    if (!added) { names.delete(f.$id); problem('picture ' + f.$id + ': ' + why.message); return; }
     names.set(f.$id, added.id);
     await mark('picture', f.$id, { target: added.id });
-  }
+  });
 
   // ---- documents
   const before = await marked('document'), changedHere = new Set();
@@ -147,33 +153,33 @@ async function importAll(lib, apply, { log = console.log, wait } = {}) {
     });
     return { data: JSON.parse(text), links };
   };
-  for (const [key, row] of documents) {
+  await each(documents, async ([key, row]) => {
     count('documents');
     const { path, docId } = row, was = before.get(key), id = business(path, docId);
     if (id) count('businesses');
     const listed = iso(row.updatedAt, row.$updatedAt);
     if (was) {
       const here = await store.head(path, docId);
-      if (here.stamp !== was.stamp) { changedHere.add(key); problem('changed on our server after it was copied, left alone: ' + key); continue; }
-      if (was.stamp === listed && (!was.site || was.site === site)) { count('documents that were up to date'); continue; }
+      if (here.stamp !== was.stamp) { changedHere.add(key); problem('changed on our server after it was copied, left alone: ' + key); return; }
+      if (was.stamp === listed && (!was.site || was.site === site)) { count('documents that were up to date'); return; }
     }
     try {
       // getDocument: what the apps see, also from the older copy when the newest cannot be read. Rows with another id are only found by listing.
       const doc = await ask(() => lib.getDocument(path, docId)) || await ask(async () => lib.hydratedRowToDoc(await lib.databases().getDocument(row.from.db, row.from.col, row.$id), row.from));
       const { data, links } = rewrite(doc.data), sums = id ? salesOf(data) : {};
       if (id) { count('sales', sums.sales); count('sales total', sums.total); }
-      if (!apply) continue;
+      if (!apply) return;
       const stamp = iso(doc.stamp, listed);
       await store.save(path, docId, data, { now: stamp, created: iso(row.createdAt, row.$createdAt, stamp), ownerUid: row.ownerUid || null, email: row.email || null });
       // only a document that came out the same counts as copied; any other is copied again the next time
-      if (!isDeepStrictEqual(json((await store.get(path, docId)).data), json(storable(data)))) { problem('not the same after copying: ' + key); continue; }
+      if (!isDeepStrictEqual(json((await store.get(path, docId)).data), json(storable(data)))) { problem('not the same after copying: ' + key); return; }
       await mark('document', key, { stamp, site: links ? site : null, ...sums });
       count('documents copied');
     } catch (error) {
-      if (gone(error) && !was) { count('documents deleted in Appwrite meanwhile, or with missing pieces'); problem('not found when it was read: ' + key); continue; }
+      if (gone(error) && !was) { count('documents deleted in Appwrite meanwhile, or with missing pieces'); problem('not found when it was read: ' + key); return; }
       problem('could not be copied: ' + key + ' (' + String(error.message).slice(0, 200) + ')');
     }
-  }
+  });
   for (const [key, was] of before) {
     const [path, docId] = JSON.parse(key);
     if (documents.has(key) || await ask(() => lib.getDocument(path, docId))) continue;

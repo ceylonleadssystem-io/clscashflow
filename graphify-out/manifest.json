@@ -4788,9 +4788,9 @@
     "semantic_hash": ""
   },
   "scripts/server/import-from-appwrite.cjs": {
-    "mtime": 1798807334.627482,
-    "seen": 1798807538.548643,
-    "ast_hash": "dec284251817e7a11cd5eba0148ae276",
+    "mtime": 1798811276.616576,
+    "seen": 1798812127.535101,
+    "ast_hash": "b90704700b7806e397385ee2431b34ea",
     "semantic_hash": ""
   },
   "tests/import-from-appwrite.test.js": {
