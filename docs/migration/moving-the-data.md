@@ -51,8 +51,9 @@ sudo rm -r /var/lib/ceylonry-trial
 2. In `functions.env`, `PUBLIC_SITE_URL` must be the final address: links to pictures are made with it. Start the import with `StateDirectory=ceylonry`, where the website looks for the pictures.
 3. Copy once while the old site still works. Then close the old site for changes and run the same command again: the short run.
 4. Go on only when it says "No problems." or every problem is understood.
-5. Set `SCHEDULED_JOBS=on` last (see the plan, phase 10). From then on the import refuses to run, because it would bring back old data.
-6. Delete the key in the Appwrite console, and `sudo rm /etc/ceylonry/import.env`.
+5. Add the live keys (payments, Shopify, AI): [the keys our server needs](../setup/server-keys.md), part 5.
+6. Set `SCHEDULED_JOBS=on` last (see the plan, phase 10). From then on the import refuses to run, because it would bring back old data.
+7. Delete the key in the Appwrite console, and `sudo rm /etc/ceylonry/import.env`.
 
 ## What the messages mean
 
