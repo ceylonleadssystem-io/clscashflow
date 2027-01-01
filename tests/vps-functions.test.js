@@ -13,6 +13,7 @@ write('echo.js', "exports.handler = async (event) => ({ statusCode: 201, headers
 write('boom.js', "exports.handler = async () => { throw new Error('secret detail'); };");
 write('cookies.js', "exports.handler = async () => ({ statusCode: 200, multiValueHeaders: { 'Set-Cookie': ['a=1', 'b=2'] }, isBase64Encoded: true, body: Buffer.from([0, 255, 7]).toString('base64') });");
 write('job-scheduled.js', 'exports.handler = async () => ({ statusCode: 200 });');
+write('bad-scheduled.js', 'throw new Error("no");');
 write('broken.js', 'throw new Error("no");');
 write('board/board.js', "exports.handler = async () => ({ statusCode: 200, body: 'board' });");
 
@@ -57,7 +58,7 @@ test('a failing function answers 500 without details, and a broken file does not
   const res = await fetch(base + 'boom');
   assert.equal(res.status, 500);
   assert.ok(!(await res.text()).includes('secret detail'));
-  assert.deepEqual(loaded.failed, ['broken']);
+  assert.deepEqual(loaded.failed, ['bad-scheduled', 'broken']);
   assert.equal(await (await fetch(base + 'board')).text(), 'board');
 });
 test('a body above the limit is refused', async () => {

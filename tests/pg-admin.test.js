@@ -47,22 +47,11 @@ test('administration data on our own server', { skip: !url && 'TEST_DATABASE_URL
     assert.match((await addAdmin({ ADMIN_EMAIL: boss, ADMIN_PASSWORD: pass + '2' })).stdout, /updated administrator/);
     assert.equal((await login(boss, pass + '2'))[0], 200);
   });
-  await t.test('the feature board: more than one page of cards, moving, messages in order', async () => {
-    const board = require('../netlify/functions/kanban-board/kanban-board');
-    const issues = Array.from({ length: 130 }, (_, i) => ({ number: 130 - i, title: 'Feature ' + (130 - i), state: 'open', labels: [] }));
-    board._deps.fetch = async (to) => ({ ok: true, json: async () => issues.slice((Number(/&page=(\d+)/.exec(to)[1]) - 1) * 100).slice(0, 100) });
-    const on = (body) => call('kanban-board/kanban-board', body, token);
-    assert.equal((await call('kanban-board/kanban-board', { action: 'kanbanList' }))[0], 401);
-    let [status, body] = await on({ action: 'kanbanImport' });
-    assert.equal(status, 200); assert.equal(body.added, 130); assert.equal(new Set(body.cards.map((c) => c.id)).size, 130);
-    assert.equal((await on({ action: 'kanbanImport' }))[1].added, 0);
-    assert.equal((await on({ action: 'kanbanMove', cardId: 'gh_7', status: 'progress' }))[1].card.status, 'progress');
-    for (const message of ['first', 'second 🍵']) assert.equal((await on({ action: 'kanbanAddUpdate', cardId: 'gh_7', message }))[0], 200);
-    [, body] = await on({ action: 'kanbanUpdates', cardId: 'gh_7' });
-    assert.deepEqual(body.updates.map((u) => [u.message, u.author]), [['first', boss], ['second 🍵', boss]]);
-    const card = (await on({ action: 'kanbanList' }))[1].cards.find((c) => c.id === 'gh_7');
-    assert.deepEqual([card.issue, card.status, card.lastUpdateAt], [7, 'progress', body.updates[1].at]);
-    assert.equal((await on({ action: 'kanbanMove', cardId: 'gh_999', status: 'done' }))[0], 404);
+  await t.test('a long list is read page by page, without gaps or repeats', async () => {
+    const all = (await db.listDocuments('', 'audit_log', [Query.orderDesc('at'), Query.limit(100)])).documents.map((d) => d.$id), seen = [];
+    assert.ok(all.length > 5);
+    for (let page; (page = (await db.listDocuments('', 'audit_log', [Query.orderDesc('at'), Query.limit(2), ...(seen.length ? [Query.cursorAfter(seen.at(-1))] : [])])).documents).length;) seen.push(...page.map((d) => d.$id));
+    assert.deepEqual(seen, all);
   });
   await t.test('kitchen display pairing', async () => {
     const pair = (body) => call('kds-pair', body), key = '123456', pairId = 'b'.repeat(24);

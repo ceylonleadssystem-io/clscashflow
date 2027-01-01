@@ -12,7 +12,6 @@ import { ChurnPanel, FunnelPanel, HeatmapPanel, KitchenPanel, LossPanel, TypesPa
 import { SubscriptionManagement } from "./SubscriptionManagement";
 import { NewAccountPanel } from "./NewAccountPanel";
 import { SupportViewer } from "./SupportViewer";
-import { KanbanBoard } from "../kanban-board/KanbanBoard";
 import { useUi } from "../store/UiProvider";
 import { adminApi } from "./adminApi";
 import { STATUSES, SUBSCRIPTIONS, appsOf, fmtDay, lastUsedOf, statusOf, subscriptionOf } from "./status";
@@ -32,7 +31,7 @@ export function AdminApp() {
 	const [stats, setStats] = useState(null);
 	const [loading, setLoading] = useState(false);
 	const [selected, setSelected] = useState("");
-	const [page, setPage] = useState("accounts"); // "accounts" | "subscriptions" | "board"
+	const [page, setPage] = useState("accounts"); // "accounts" | "subscriptions"
 	const [mainTab, setMainTab] = useState("analytics"); // the main page: "analytics" | "accounts" (account management)
 	const [q, setQ] = useState("");
 	const [fStatus, setFStatus] = useState("");
@@ -127,9 +126,6 @@ export function AdminApp() {
 					<button className={"btn " + (page === "subscriptions" ? "gold" : "out")} id="admin-nav-subscriptions" aria-pressed={page === "subscriptions"} onClick={() => { setPage(page === "subscriptions" ? "accounts" : "subscriptions"); setSelected(""); }}>
 						Subscription management
 					</button>
-					<button className={"btn " + (page === "board" ? "gold" : "out")} id="admin-nav-board" aria-pressed={page === "board"} onClick={() => { setPage(page === "board" ? "accounts" : "board"); setSelected(""); }}>
-						Feature board
-					</button>
 					<button className={"btn " + (supportOpen ? "gold" : "out")} id="admin-nav-support" aria-pressed={supportOpen} onClick={() => setSupportOpen((v) => !v)}>
 						Live support
 					</button>
@@ -146,8 +142,6 @@ export function AdminApp() {
 
 			{page === "subscriptions" ? (
 				<SubscriptionManagement />
-			) : page === "board" ? (
-				<KanbanBoard />
 			) : current ? (
 				<AccountDetail
 					account={current}

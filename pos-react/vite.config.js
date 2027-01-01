@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => {
 			},
 		},
 		build: {
-			rollupOptions: { input: { main: "index.html", admin: "admin.html", kds: "kds.html", kanban: "src/kanban-board/index.html" } },
+			rollupOptions: { input: { main: "index.html", admin: "admin.html", kds: "kds.html" } },
 			sourcemap: true,
 			chunkSizeWarningLimit: 1200,
 		},

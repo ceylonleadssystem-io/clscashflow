@@ -1,5 +1,5 @@
 /**
- * Administrator sign-in shared by the admin portal and the feature board page.
+ * Administrator sign-in of the admin portal.
  */
 import { env } from "../config/env";
 import { adminSession } from "./adminSession";

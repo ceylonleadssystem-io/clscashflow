@@ -30,7 +30,7 @@ What is allowed to stay (these are not Netlify or Appwrite): an outside authenti
 | Redirects and rewrites | 66 rules in `netlify.toml` (host rewrites, 301 redirects, old paths) | Caddyfile |
 | Header rules | 22 rules (cache, service worker scope `Service-Worker-Allowed`, security headers) | Caddyfile |
 | Functions | 36 functions in `netlify/functions` (full list in Appendix A) | One Node.js service |
-| Scheduled function | `ogf-push-scheduled`, every 15 minutes | A scheduler inside the Node service, or a systemd timer |
+| Scheduled functions | `ogf-push-scheduled` every 15 minutes, `billing-scheduled` daily at 02:00 UTC, `readable-copy-scheduled` every 15 minutes | Built: systemd timers that run `scripts/server/run-job.cjs`, off until `SCHEDULED_JOBS=on` in `functions.env`. The readable copy is not needed, PostgreSQL is readable itself |
 | HTTPS certificates, wildcard | Certificates for all the hostnames | Caddy (automatic Let's Encrypt) |
 | DNS | Netlify DNS for `ceylonrylabs.io` | A new DNS host (Peek DNS or another free DNS host). Must keep the mail records, see 5.7 |
 | Build and deploy | Build on push (`npm run build`) | A deploy script or a CI job that uploads the built files |
@@ -217,7 +217,7 @@ Exit: all functions that do not need Appwrite run as modules on staging with the
 
 ### Phase 3: Data layer (5 to 8 days)
 
-Built on Dev1, not switched on: `scripts/server/pg-store.cjs`. It differs from the design below in one way: the POS data of a business is not one JSON value but readable tables, one per list (`pos.sales`, `pos.sale_lines`, `pos.products` ...) with one column per value. Other documents are plain JSON in `documents`. It is used when `DATABASE_URL` is set on the server; Netlify keeps using Appwrite. Leave `VITE_SALES_SPLIT` off there, or sales go into monthly documents instead of `pos.sales`. Still on Appwrite: the signalling rows (`kds-store.js`, `diagnostics-store.js`), `admin-store.js`, `kanban-board.js`, the row deletion in `account-purge.js` and the check in `ready.js`. The administration data (administrators, audit log, feature board, kitchen display pairing, diagnostics requests) is in the schema `admin`: `scripts/server/pg-admin.cjs`. With `DATABASE_URL` set, `netlify/lib/appwrite.js` refuses to connect to Appwrite at all.
+Built on Dev1, not switched on: `scripts/server/pg-store.cjs`. It differs from the design below in one way: the POS data of a business is not one JSON value but readable tables, one per list (`pos.sales`, `pos.sale_lines`, `pos.products` ...) with one column per value. Other documents are plain JSON in `documents`. It is used when `DATABASE_URL` is set on the server; Netlify keeps using Appwrite. Leave `VITE_SALES_SPLIT` off there, or sales go into monthly documents instead of `pos.sales`. Still on Appwrite: the signalling rows (`kds-store.js`, `diagnostics-store.js`), `admin-store.js`, the row deletion in `account-purge.js` and the check in `ready.js`. The administration data (administrators, audit log, kitchen display pairing, diagnostics requests) is in the schema `admin`: `scripts/server/pg-admin.cjs`. With `DATABASE_URL` set, `netlify/lib/appwrite.js` refuses to connect to Appwrite at all.
 
 Design (all in PostgreSQL):
 
@@ -250,7 +250,7 @@ Build in the Node service:
 * **Account creation**: sign-up from `pos-onboarding.html` and the admin portal "New POS account".
 * **Admin functions**: the places that use Appwrite's Users API: create, list (with paging), delete, update, set labels, and the admin sign-in in `admin-signin.js` (which today uses an Appwrite user). The separate POS admin login (`pos-admin-login.js`, scrypt) already works without Appwrite's users.
 * **Handoff between POS addresses**: `pos-handoff.js` uses `users.createToken` and the client uses `createSession(userId, secret)`. Replace with the one-time token table.
-* **Google sign-in**: only if Phase 0 says it is in use.
+* **Google sign-in**: needed, customers use it (answered 2027-01-01). To be built before customers move.
 * **Existing passwords**: migrate the hashes with their algorithm settings, and let the sign-in code verify the old format and re-hash with argon2id at first sign-in. If the hashes cannot be exported, send everyone a reset link at cutover.
 * Security review of this phase specifically (token lifetime, cookie flags, brute force, enumeration, recovery abuse).
 
@@ -338,6 +338,7 @@ Cutover night (a quiet time in Sri Lanka):
 1. Put the old site into maintenance (Netlify and Appwrite stay up but writes are blocked by a flag in the functions).
 2. Run the final delta migration and the verification.
 3. Switch DNS to the new server. All hostnames at once.
+   * **Scheduled jobs, in this order:** remove the schedules of `billing-scheduled` and `ogf-push-scheduled` in `netlify.toml` and deploy that; copy the data (with the `ogfPrivate` documents, which say what the malls already have); only then set `SCHEDULED_JOBS=on` on the server. Never in both places: a card could be charged twice.
 4. Smoke tests: sign in on each address, open a POS, make a test sale, sync, admin portal create and delete test account, send an e-mail, check the 15 minute schedule fired.
 5. Open to customers. Watch logs and error rates for the first day.
 
@@ -429,7 +430,7 @@ About 12 to 13 weeks to cutover and about 16 to 17 weeks to being fully free of 
 
 1. Peek's remaining answers: DNS hosting, what the 99.99% uptime means (refund or credit), and the IPv6 block.
 2. Where is the domain registered, and who holds the login?
-3. Is Google sign-in in real use?
+3. Is Google sign-in in real use? **Yes** (answered 2027-01-01).
 4. Can Appwrite export password hashes for all users?
 5. How much data is there today (users, documents, files)?
 6. Which outside backup storage will we use (a second provider or a second small server)?

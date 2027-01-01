@@ -280,7 +280,7 @@ async function runPush(uid, options) {
   state.lock = now + LOCK_MS;
   await saveState(deps, uid, state);
   const logs = [];
-  let sent = 0;
+  let sent = 0, stopped = null;
   try {
     const sales = deps.getPayloadSales ? await deps.getPayloadSales(uid, payload, cfg.sendFrom) : payload;
     const waiting = collect(sales, cfg, state, now);
@@ -293,18 +293,23 @@ async function runPush(uid, options) {
           const log = await sendBatch(deps, uid, cfg, state, secrets.registers || {}, base.url, list[i].register, list.slice(i, i + BATCH_SIZE), name, taken, trigger);
           logs.push(log);
           sent += log.imported;
+          await saveState(deps, uid, state); // at once: a run that is stopped later must not send these again
         }
     };
     await phase('sale', waiting.newSales);
     // a void or refund goes in a later batch than the receipt it belongs to, so the receipt must already be at the mall
     await phase('reversal', waiting.reversals.filter(function(e) { return (state.sent[e.key] || {}).s; }));
     state.problems = waiting.problems.slice(0, 50);
+  } catch (error) {
+    stopped = error;
+    throw error;
   } finally {
     state.lock = 0;
     state.lastRunAt = new Date(deps.now()).toISOString();
     const bad = logs.find(function(l) { return l.status !== 'Success'; });
     state.lastStatus = logs.length ? (bad ? bad.status : 'Success') : 'Nothing to send';
     state.lastMessage = bad ? bad.message : logs.length ? sent + ' record' + (sent === 1 ? '' : 's') + ' sent.' : 'Everything is already sent.';
+    if (stopped) { state.lastStatus = 'Error'; state.lastMessage = 'The run stopped early. The rest is sent in the next run.'; }
     await saveState(deps, uid, state);
   }
   return { ok: true, sent, batches: logs, status: state.lastStatus, message: state.lastMessage };
@@ -442,10 +447,12 @@ function realDeps(lib) {
   return {
     now: function() { return Date.now(); },
     fetch: function(url, init) { return fetch(url, init); },
-    async getDoc(collection, id) { const doc = await lib.getDocument(collection, id).catch(function() { return null; }); return doc && doc.data ? doc.data : null; },
+    // A failed read must fail, never look like "no record": without the record of what was sent, every sale would be sent to the mall again,
+    // and a secret saved then would replace those of the other registers.
+    async getDoc(collection, id) { const doc = await lib.getDocument(collection, id); return doc && doc.data ? doc.data : null; },
     async putDoc(collection, id, data) { await lib.upsertDocument(collection, id, data, false); },
     async getPayload(uid) {
-      const doc = await lib.getDocument('users/' + uid + '/pos', 'main').catch(function() { return null; });
+      const doc = await lib.getDocument('users/' + uid + '/pos', 'main');
       return doc && doc.data && doc.data.payload || null;
     },
     // with the sales split by month the sales are not in the main document: read the months from the first day to send
@@ -453,13 +460,13 @@ function realDeps(lib) {
       if (!payload.salesSplit) return payload;
       const byId = new Map();
       for (const m of monthsFrom(sendFrom, Date.now())) {
-        const doc = await lib.getDocument('users/' + uid + '/pos/main/sales', m).catch(function() { return null; });
+        const doc = await lib.getDocument('users/' + uid + '/pos/main/sales', m);
         ((doc && doc.data && doc.data.rows) || []).forEach(function(s) { byId.set(s.id || s.receipt, s); });
       }
       return Object.assign({}, payload, { sales: [...byId.values()] });
     },
     async listAccounts() {
-      const rows = await lib.queryDocuments(COLLECTION, { fetchLimit: 1000 }).catch(function() { return []; });
+      const rows = await lib.queryDocuments(COLLECTION, { fetchLimit: 1000 });
       return rows.filter(function(r) { return r.data && r.data.kind === 'registry' && r.data.acct; }).map(function(r) { return r.data.acct; });
     }
   };

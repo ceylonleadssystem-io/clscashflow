@@ -16,9 +16,8 @@ function loadFunctions(dir) {
   const handlers = new Map(), failed = [];
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
     const name = file.slice(0, -3);
-    // Scheduled jobs are not reachable from the web, as on Netlify. They still run there; running them here as well would bill and push twice.
-    if (name.endsWith('-scheduled')) continue;
-    try { handlers.set(name, require(path.join(dir, file)).handler); } catch (error) { failed.push(name); console.error('function could not be loaded: ' + name, error); }
+    // Scheduled jobs are loaded, so a broken one stops an update, but are not reachable from the web, as on Netlify. run-job.cjs runs them.
+    try { const { handler } = require(path.join(dir, file)); if (!name.endsWith('-scheduled')) handlers.set(name, handler); } catch (error) { failed.push(name); console.error('function could not be loaded: ' + name, error); }
   }
   // a folder is a function too when it holds a file of the same name
   for (const entry of fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory())) {
