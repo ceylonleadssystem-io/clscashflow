@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "netlify/lib/appwrite.js": {
-    "mtime": 1798799901.9249678,
-    "seen": 1798799963.664103,
-    "ast_hash": "096366e83db5bec4a1e501e142622f0d",
+    "mtime": 1798807278.2446344,
+    "seen": 1798807538.538816,
+    "ast_hash": "eb2d6626be02d4133924da39de3afa2c",
     "semantic_hash": ""
   },
   "netlify/lib/diagnostics-store.js": {
@@ -3414,9 +3414,9 @@
     "semantic_hash": ""
   },
   "docs/migration/self-hosting-plan.md": {
-    "mtime": 1798802719.723759,
-    "seen": 1798802832.403614,
-    "ast_hash": "504295b77b080fac8ab9a2e4d397c8a7",
+    "mtime": 1798807456.038642,
+    "seen": 1798807538.550133,
+    "ast_hash": "18de8e3a63326bd42df8b18a0fa88e60",
     "semantic_hash": ""
   },
   "docs/Brand/01_Ceylonry_POS_Brand_Guidelines.pdf": {
@@ -4698,9 +4698,9 @@
     "semantic_hash": ""
   },
   "scripts/server/pg-store.cjs": {
-    "mtime": 1798799901.9272575,
-    "seen": 1798799963.6644611,
-    "ast_hash": "4dc313532060c12019e61de1b1add845",
+    "mtime": 1798807278.2441509,
+    "seen": 1798807538.5486798,
+    "ast_hash": "162b987ba1ad376bbef678553d6b00a4",
     "semantic_hash": ""
   },
   "scripts/server/pos-tables.json": {
@@ -4785,6 +4785,24 @@
     "mtime": 1798806100.3151069,
     "seen": 1798806111.2075431,
     "ast_hash": "2fdea56da616419ec6246f097ac322f5",
+    "semantic_hash": ""
+  },
+  "scripts/server/import-from-appwrite.cjs": {
+    "mtime": 1798807334.627482,
+    "seen": 1798807538.548643,
+    "ast_hash": "dec284251817e7a11cd5eba0148ae276",
+    "semantic_hash": ""
+  },
+  "tests/import-from-appwrite.test.js": {
+    "mtime": 1798807456.0378854,
+    "seen": 1798807538.5491579,
+    "ast_hash": "bf03459f7fe034bbfdd127663721e5cb",
+    "semantic_hash": ""
+  },
+  "docs/migration/moving-the-data.md": {
+    "mtime": 1798807456.0426571,
+    "seen": 1798807538.550132,
+    "ast_hash": "0682fa0e38010e953fb2275343ee2bc3",
     "semantic_hash": ""
   }
 }
