@@ -87,7 +87,10 @@ if (require.main === module) {
   if (process.argv.includes('--check')) { console.log(handlers.size + ' functions load' + (failed.length ? ', failed: ' + failed.join(', ') : '')); process.exit(failed.length ? 1 : 0); }
   process.on('unhandledRejection', (error) => console.error('unhandled rejection', error)); // one function's slip must not stop the others
   const server = createServer(handlers), port = Number(process.env.PORT) || 8787;
-  server.listen(port, '127.0.0.1', () => console.log(handlers.size + ' functions on port ' + port));
+  const listen = () => server.listen(port, '127.0.0.1', () => console.log(handlers.size + ' functions on port ' + port));
+  // with a DATABASE_URL the documents are kept in PostgreSQL, without it in Appwrite. No database: stop, systemd tries again.
+  if (process.env.DATABASE_URL) require('./pg-store.cjs').start(require('../../netlify/lib/appwrite'), process.env.DATABASE_URL).then(listen, (error) => { console.error('the database could not be opened', error); process.exit(1); });
+  else listen();
   const stop = () => { server.close(() => process.exit(0)); server.closeIdleConnections(); setTimeout(() => process.exit(0), 30000).unref(); };
   process.on('SIGTERM', stop);
   // deploy.sh switches this link to the new version; finish what is running and stop, systemd starts the new one. So deploys need no admin rights.

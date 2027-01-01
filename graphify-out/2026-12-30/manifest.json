@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/config/env.js": {
-    "mtime": 1798002720.3487806,
-    "seen": 1798002741.648489,
-    "ast_hash": "b4b9913b2dac20495dfe49906770308e",
+    "mtime": 1798620653.2440279,
+    "seen": 1798620731.751213,
+    "ast_hash": "20edfee548fa0952cd25bb565c323c28",
     "semantic_hash": ""
   },
   "pos-react/src/config/featurePresets.js": {
@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/imageStorage.js": {
-    "mtime": 1791904987.8479552,
-    "seen": 1792303007.454452,
-    "ast_hash": "f96c10e45ee1738474faab17efbc623d",
+    "mtime": 1798620653.2432704,
+    "seen": 1798620731.751311,
+    "ast_hash": "9d0839dc8acf19788e82d3acdc410a8f",
     "semantic_hash": ""
   },
   "pos-react/src/services/platform.service.js": {
@@ -3186,15 +3186,15 @@
     "semantic_hash": ""
   },
   "pos-react/src/services/pos/detailing.js": {
-    "mtime": 1795712248.8456142,
-    "seen": 1796019316.490883,
-    "ast_hash": "019ffe250581d865c8866a77cd1cb01a",
+    "mtime": 1798621285.4054277,
+    "seen": 1798621338.133464,
+    "ast_hash": "7dd1fc77ee8e5d03691d12be89c7bcb9",
     "semantic_hash": ""
   },
   "pos-react/src/views/Detailing.jsx": {
-    "mtime": 1795712248.863671,
-    "seen": 1796019316.490977,
-    "ast_hash": "1c50ae9d69c591bd6db5bbf0b566c82e",
+    "mtime": 1798628962.223986,
+    "seen": 1798628977.8454778,
+    "ast_hash": "8d25feeabd95c15476ea74caae78f7a7",
     "semantic_hash": ""
   },
   "tests/pos-admin-accounts.test.js": {
@@ -3210,9 +3210,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/components/layout/AutomobileShell.jsx": {
-    "mtime": 1794860574.1807356,
-    "seen": 1794865144.7686348,
-    "ast_hash": "c978b61f87bfacec2ef9b62cf7583c16",
+    "mtime": 1798627980.4940672,
+    "seen": 1798628065.1324952,
+    "ast_hash": "3ce64909c679ae425a3f7bb4d70c04f9",
     "semantic_hash": ""
   },
   "pos-react/src/domain/posRoute.js": {
@@ -4626,9 +4626,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/readable-copy-scheduled.js": {
-    "mtime": 1798558587.386216,
-    "seen": 1798558753.260855,
-    "ast_hash": "4e93c0d3c149e3d6822c3c3d73be4bfa",
+    "mtime": 1798621432.7581367,
+    "seen": 1798621447.085859,
+    "ast_hash": "290ed6bab50f1667db9ae553bb5d9a34",
     "semantic_hash": ""
   },
   "netlify/lib/readable-copy.js": {
@@ -4650,21 +4650,69 @@
     "semantic_hash": ""
   },
   "scripts/setup-readable-db.mjs": {
-    "mtime": 1798558587.4162316,
-    "seen": 1798558753.261204,
-    "ast_hash": "5325c1a5edb53fec42875875b4c3a10c",
+    "mtime": 1798618947.8510246,
+    "seen": 1798619004.328191,
+    "ast_hash": "f89c0ddeeb5930d598dde673b68305b4",
     "semantic_hash": ""
   },
   "tests/fake-appwrite.js": {
-    "mtime": 1798558659.8127728,
-    "seen": 1798558753.261217,
-    "ast_hash": "1957abe3da4d3b41f0ec8ca68d457f01",
+    "mtime": 1798618988.7112613,
+    "seen": 1798619004.328203,
+    "ast_hash": "9f01132265c710f3f023fed8879ef5de",
     "semantic_hash": ""
   },
   "tests/readable-copy.test.js": {
-    "mtime": 1798558659.8148828,
-    "seen": 1798558753.2612321,
-    "ast_hash": "8f684472cbd59a3a33e9c63685eddc7b",
+    "mtime": 1798618988.7115788,
+    "seen": 1798619004.328219,
+    "ast_hash": "a97c600c2996ffcfeeb5a122e4738cf0",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/vehiclePhotos.test.js": {
+    "mtime": 1798621285.4093945,
+    "seen": 1798621338.133565,
+    "ast_hash": "c19c07b3065bbcec71b72d9801aa2981",
+    "semantic_hash": ""
+  },
+  "netlify/functions/gdrive.js": {
+    "mtime": 1798620614.4887106,
+    "seen": 1798620731.751094,
+    "ast_hash": "01f3100f6d7a444922dcac0ac3950d6d",
+    "semantic_hash": ""
+  },
+  "pos-react/src/services/googleDrive.js": {
+    "mtime": 1798628962.2262385,
+    "seen": 1798628977.845353,
+    "ast_hash": "7ecaf20e71ee8122796e5285820514d6",
+    "semantic_hash": ""
+  },
+  "pos-react/src/views/VehiclePhotos.jsx": {
+    "mtime": 1798628917.5174274,
+    "seen": 1798628977.845492,
+    "ast_hash": "95f36e8d5c615f29b29fd7799306e6e5",
+    "semantic_hash": ""
+  },
+  "tests/gdrive.test.js": {
+    "mtime": 1798620614.49074,
+    "seen": 1798620731.751484,
+    "ast_hash": "795865e62d0935b6dd37c1528103a437",
+    "semantic_hash": ""
+  },
+  "docs/setup/google-drive.md": {
+    "mtime": 1798627980.4954903,
+    "seen": 1798628065.13287,
+    "ast_hash": "81c3cf9846b5ba9b3bab851f893ff53b",
+    "semantic_hash": ""
+  },
+  "pos-react/src/views/DriveConnection.jsx": {
+    "mtime": 1798628050.1755655,
+    "seen": 1798628065.132761,
+    "ast_hash": "1d846ee17f612a6a323703bd63ffab48",
+    "semantic_hash": ""
+  },
+  "scripts/server/setup.sh": {
+    "mtime": 1798626968.8074052,
+    "seen": 1798628065.1328042,
+    "ast_hash": "6ee68fa9d1e82d628c44113c6854d765",
     "semantic_hash": ""
   }
 }

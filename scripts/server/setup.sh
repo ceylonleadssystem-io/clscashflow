@@ -117,6 +117,9 @@ WantedBy=timers.target
 UNIT
 	# The functions run as their own user: the build (user deploy) runs downloaded packages and must not be able to read the keys.
 	id functions >/dev/null 2>&1 || adduser --system --group --no-create-home --shell /usr/sbin/nologin functions
+	# its database; it logs in over the local socket as the system user of the same name, so there is no password
+	sudo -u postgres psql -Atqc "select 1 from pg_roles where rolname = 'functions'" | grep -q 1 || sudo -u postgres createuser functions
+	sudo -u postgres psql -Atqc "select 1 from pg_database where datname = 'ceylonry'" | grep -q 1 || sudo -u postgres createdb -O functions ceylonry
 	install -d -m 700 /etc/ceylonry
 	if [ ! -e /etc/ceylonry/functions.env ]; then
 		install -m 600 "$here/functions.env.example" /etc/ceylonry/functions.env
@@ -124,7 +127,7 @@ UNIT
 	cat >/etc/systemd/system/ceylonry-functions.service <<'UNIT'
 [Unit]
 Description=Server functions (netlify/functions)
-After=network.target
+After=network.target postgresql.service
 StartLimitIntervalSec=0
 
 [Service]
