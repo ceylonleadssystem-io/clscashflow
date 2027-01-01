@@ -1,8 +1,11 @@
-# Test address only: the live addresses stay on Netlify until the cutover (docs/migration/self-hosting-plan.md).
-# A server function works here once its keys are in /etc/ceylonry/functions.env; scheduled jobs run on Netlify only.
-staging.ceylonrylabs.io {
+# The addresses of the website. The rules are the ones of netlify.toml: a change there belongs here too (tests/server-addresses.test.js compares them).
+# Only the test address is on. The live addresses are in live.caddy and stay on Netlify until the cutover (docs/migration/self-hosting-plan.md).
+# A server function works here once its keys are in /etc/ceylonry/functions.env.
+
+# import site <address of the POS> <address of the administrator portal>
+(site) {
 	encode zstd gzip
-	# the same protections as the live site (netlify.toml); the full content policy only reports, the short one below is enforced
+	# the full content policy only reports, the short one below is enforced
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(self), hid=(self)"
@@ -12,6 +15,39 @@ staging.ceylonrylabs.io {
 		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.emailjs.com https://www.gstatic.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.cloud.appwrite.io wss://*.cloud.appwrite.io https://api.emailjs.com https://api.stripe.com https://www.googleapis.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'; upgrade-insecure-requests"
 		Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 	}
+
+	# old addresses (bookmarks, e-mails already sent, installed shortcuts); what follows the ? is kept
+	@moved path /solo.html /starter.html /starter_3.html /growth.html /premium.html /team.html /accept-invite.html /signin.html /onboarding.html /upgrade.html /success.html /payable-return.html /reset-password.html /invoice-public.html /ceylonry-admin.html
+	redir @moved /cashflow{uri} 301
+	@start path /pos /pos/ /pos.html
+	redir @start /{http.request.uri.prefixed_query} 301
+	@cashflow path /cashflow /cashflow/
+	redir @cashflow /cashflow/signin.html{http.request.uri.prefixed_query} 302
+	# path ignores capitals, path_regexp does not: without the "not" the right spelling would be sent to itself for ever
+	@automobile {
+		path /automobile /automobile/
+		not path_regexp ^/Automobile/?$
+	}
+	redir @automobile /Automobile{http.request.uri.prefixed_query} 301
+	@oldpos path /pos-system /pos-system/*
+	redir @oldpos {args[0]}{http.request.uri.prefixed_query} 302
+	@admin path /posv2/admin /posv2/admin/
+	redir @admin {args[1]}{http.request.uri.prefixed_query} 301
+	@gm {
+		path /gm /gm/ /reservation-system /reservation-system/ /reservation-system/index.html
+		not path_regexp ^/GM/?$
+	}
+	redir @gm /GM{http.request.uri.prefixed_query} 301
+	@kds {
+		path /kds /kds/ /pos-react/dist/kds.html /posv2/kds
+		not path_regexp ^/KDS/?$
+	}
+	redir @kds /KDS{http.request.uri.prefixed_query} 301
+
+	# where Shopify sends a shop that has just installed the app
+	@shopify path /shopify/launch /shopify/launch/
+	rewrite @shopify /.netlify/functions/shopify-launch
+
 	handle /.netlify/functions/* {
 		reverse_proxy 127.0.0.1:8787 {
 			lb_try_duration 10s # waits while the function server restarts after an update
@@ -30,18 +66,74 @@ staging.ceylonrylabs.io {
 	}
 	handle {
 		root * /srv/ceylonry/current/public
-		header {
-			X-Robots-Tag "noindex, nofollow"
-			X-Frame-Options SAMEORIGIN
-			X-Content-Type-Options nosniff
-			Referrer-Policy strict-origin-when-cross-origin
-			Cache-Control no-cache
+		route { # from top to bottom: a later header replaces an earlier one, and the headers go by the address the visitor asked for
+			header {
+				X-Frame-Options SAMEORIGIN
+				X-Content-Type-Options nosniff
+				Referrer-Policy strict-origin-when-cross-origin
+				Cache-Control no-cache
+			}
+			@pages {
+				path *.html
+				not path /posv2/admin.html
+			}
+			header @pages Cache-Control "public, max-age=60, stale-while-revalidate=300"
+			@assets {
+				path /assets/*
+				not path /assets/platform.js /assets/account-client.js /assets/appwrite-sdk.js # change without a new name
+				file
+			}
+			header @assets Cache-Control "public, max-age=31536000, immutable"
+			@manifest path /manifest.webmanifest /posv2/manifest.webmanifest
+			header @manifest {
+				Content-Type application/manifest+json
+				Cache-Control "public, max-age=300, must-revalidate"
+			}
+			@worker path /sw.js /posv2/sw.js
+			header @worker {
+				Cache-Control "no-cache, no-store, must-revalidate"
+				Service-Worker-Allowed /
+			}
+			@public path /i/* /invoice/* /m/* /cashflow/menu-public* /cashflow/invoice-public*
+			header @public Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+			header /m/* X-Robots-Tag "noindex, nofollow"
+			@private path /admin /admin/ /cashflow/ceylonry-admin* /cashflow/team*
+			header @private Cache-Control no-store
+			@hidden path /admin /admin/ /cashflow/ceylonry-admin* /cashflow/team* /reservation-system/* /GM /GM/ /KDS /KDS/
+			header @hidden {
+				X-Frame-Options DENY
+				X-Robots-Tag "noindex, nofollow"
+			}
+			header /downloads/print-helper/* {
+				Content-Disposition attachment
+				Cache-Control "public, max-age=300"
+			}
+
+			@pos path /admin /admin/ /Automobile /Automobile/ /posv2
+			rewrite @pos /pos-react/dist/index.html
+			@kitchen path /KDS /KDS/
+			rewrite @kitchen /pos-react/dist/kds.html
+			@guests path /GM /GM/
+			rewrite @guests /reservation-system/index.html
+			@story path /mrs-gamage-story /mrs-gamage-story/ /join-the-movement /join-the-movement/
+			rewrite @story /mrs-gamage-story.html
+			@install path /install /install/
+			rewrite @install /app/index.html
+			@invoice path_regexp ^/(i/[^/]+|invoice/[^/]+/[^/]+)/?$
+			rewrite @invoice /cashflow/invoice-public.html
+			@menu path_regexp ^/m/[^/]+/?$
+			rewrite @menu /cashflow/menu-public.html
+			@posv2 path_regexp posv2 ^/posv2/(.*)$
+			rewrite @posv2 /pos-react/dist/{re.posv2.1}
+			try_files {path} {path}.html # pages also open without .html
+			file_server
 		}
-		rewrite /posv2 /pos-react/dist/index.html
-		rewrite /KDS /pos-react/dist/kds.html
-		rewrite /GM /reservation-system/index.html
-		@posv2 path_regexp posv2 ^/posv2/(.*)$
-		rewrite @posv2 /pos-react/dist/{re.posv2.1}
-		file_server
 	}
 }
+
+staging.ceylonrylabs.io {
+	header X-Robots-Tag "noindex, nofollow"
+	import site /posv2/ /posv2/admin.html
+}
+
+import /etc/caddy/live*.caddy

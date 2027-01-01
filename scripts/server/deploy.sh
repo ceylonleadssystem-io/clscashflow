@@ -43,6 +43,8 @@ for p in "${PUBLIC[@]}" *.html; do
 	cp -R "$p" "$out/public/$(dirname "$p")/"
 done
 cp assets/account-client.js "$out/public/assets/appwrite-sdk.js" # and so do the other pages
+# under its own name: browsers may keep the file they got from the old site under the old name for a year
+grep -rlZ --include='*.html' --include=sw.js 'assets/appwrite-sdk\.js' "$out/public" | xargs -0 -r sed -i 's#assets/appwrite-sdk\.js#assets/account-client.js#g'
 [ -s "$out/public/index.html" ] && [ -s "$out/public/pos-react/dist/index.html" ] || { echo "the build has no start page, keeping the old version" >&2; exit 1; }
 
 # the server functions, next to the pages but not public; --check stops the update when one of them cannot be loaded

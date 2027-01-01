@@ -52,8 +52,9 @@ sudo rm -r /var/lib/ceylonry-trial
 3. Copy once while the old site still works. Then close the old site for changes and run the same command again: the short run.
 4. Go on only when it says "No problems." or every problem is understood.
 5. Add the live keys (payments, Shopify, AI): [the keys our server needs](../setup/server-keys.md), part 5.
-6. Set `SCHEDULED_JOBS=on` last (see the plan, phase 10). From then on the import refuses to run, because it would bring back old data.
-7. Delete the key in the Appwrite console, and `sudo rm /etc/ceylonry/import.env`.
+6. Point the addresses to this server, then switch them on here (how: first lines of `scripts/server/live.caddy`).
+7. Set `SCHEDULED_JOBS=on` last (see the plan, phase 10). From then on the import refuses to run, because it would bring back old data.
+8. Delete the key in the Appwrite console, and `sudo rm /etc/ceylonry/import.env`.
 
 ## What the messages mean
 

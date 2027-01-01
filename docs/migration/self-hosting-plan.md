@@ -300,7 +300,7 @@ Exit: the full test suites pass, and a manual run-through of each page works on 
 
 ### Phase 7: Static hosting and deploy (2 to 3 days)
 
-* Translate `netlify.toml` into a Caddyfile: the five host rewrites to `index.html` or `admin.html`, the 301s from `/posv2` and old paths, the cache headers, `Service-Worker-Allowed`, and security headers. Write a test that parses the old `netlify.toml` and checks each rule against the Caddyfile (the existing `tests/pos-address.test.js` checks are a starting point).
+* **Done on Dev1** (`scripts/server/Caddyfile`, `scripts/server/live.caddy`, `tests/server-addresses.test.js`): translate `netlify.toml` into a Caddyfile: the five host rewrites to `index.html` or `admin.html`, the 301s from `/posv2` and old paths, the cache headers, `Service-Worker-Allowed`, and security headers. Write a test that parses the old `netlify.toml` and checks each rule against the Caddyfile (the existing `tests/pos-address.test.js` checks are a starting point).
 * Build step: the same `npm run build`, run locally or in CI, then upload `pos-react/dist` and the static pages with a script. Keep the previous release folder so a deploy can be rolled back in seconds (a `releases/` folder and a `current` symlink).
 * Certificates: one per hostname, automatic.
 

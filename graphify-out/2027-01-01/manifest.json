@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "netlify/functions/appwrite-docs.js": {
-    "mtime": 1798813301.8836875,
-    "seen": 1798813726.073544,
-    "ast_hash": "ec2a69ab7efa5a99ace41eb7b6711d71",
+    "mtime": 1798814353.6925516,
+    "seen": 1798814438.891347,
+    "ast_hash": "b04f88fb0ced579c0192421f49efeae0",
     "semantic_hash": ""
   },
   "netlify/functions/appwrite-files.js": {
@@ -4578,9 +4578,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/tests/voidDuplicate.test.js": {
-    "mtime": 1798554126.7827945,
-    "seen": 1798554172.860929,
-    "ast_hash": "c41b8f39a5c4338a05c34b2f56a58ce6",
+    "mtime": 1798814449.2610888,
+    "seen": 1798814467.427799,
+    "ast_hash": "ed77ca58f12d1d58f582ef7ce01e64ce",
     "semantic_hash": ""
   },
   "netlify/functions/readable-copy-scheduled.js": {
@@ -4806,9 +4806,9 @@
     "semantic_hash": ""
   },
   "tests/document-access.test.js": {
-    "mtime": 1798813741.1051695,
-    "seen": 1798813757.867098,
-    "ast_hash": "74568eef165aee381e56730013a6e50b",
+    "mtime": 1798814288.8338327,
+    "seen": 1798814438.902617,
+    "ast_hash": "c3aaea6896ec5c8ca30add69f6230291",
     "semantic_hash": ""
   },
   "netlify/lib/mail-sender.js": {
@@ -4821,6 +4821,12 @@
     "mtime": 1798813353.711818,
     "seen": 1798813726.0853388,
     "ast_hash": "98c432efe499844833f43b500389cdb9",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/adminSettings.test.js": {
+    "mtime": 1798814361.0777154,
+    "seen": 1798814438.89875,
+    "ast_hash": "dcdfafd9effb8518441fcdf96414a858",
     "semantic_hash": ""
   }
 }
