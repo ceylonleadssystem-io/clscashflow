@@ -48,6 +48,7 @@ export default defineConfig(({ mode }) => {
 		build: {
 			rollupOptions: { input: { main: "index.html", admin: "admin.html", kds: "kds.html" } },
 			sourcemap: true,
+			manifest: "asset-manifest.json", // which files each screen needs, read by src/services/offlineFiles.js
 			chunkSizeWarningLimit: 1200,
 		},
 		test: {

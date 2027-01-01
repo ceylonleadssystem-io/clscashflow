@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "pos-react/public/sw.js": {
-    "mtime": 1794860574.175355,
-    "seen": 1794865144.7685928,
-    "ast_hash": "365caeb35b05c7cf557d76ea2928f5f4",
+    "mtime": 1798818376.9241695,
+    "seen": 1798818577.618432,
+    "ast_hash": "79da4160de5cc93b3f15b83808a1f725",
     "semantic_hash": ""
   },
   "pos-react/src/App.jsx": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/main.jsx": {
-    "mtime": 1794860574.1900692,
-    "seen": 1794865144.768713,
-    "ast_hash": "0c2ddca7834f2a94e14d5a98d166813b",
+    "mtime": 1798818376.9233966,
+    "seen": 1798818577.6223009,
+    "ast_hash": "4aea298af1f4542feb8da37eb6b26d9a",
     "semantic_hash": ""
   },
   "pos-react/src/modals/BarcodeModal.jsx": {
@@ -1440,9 +1440,9 @@
     "semantic_hash": ""
   },
   "pos-react/src/tests/serviceWorker.test.js": {
-    "mtime": 1794860574.2048676,
-    "seen": 1794865144.768801,
-    "ast_hash": "810b0536df91ce671253e59156d74560",
+    "mtime": 1798818376.924658,
+    "seen": 1798818577.6262028,
+    "ast_hash": "acc297eba6e2012b5c4f250e24402eb1",
     "semantic_hash": ""
   },
   "pos-react/src/tests/settings-locations.test.js": {
@@ -1608,9 +1608,9 @@
     "semantic_hash": ""
   },
   "pos-react/vite.config.js": {
-    "mtime": 1798801491.4364872,
-    "seen": 1798801537.679484,
-    "ast_hash": "7de5cc701ff88dfff83d0ad5d8b38c36",
+    "mtime": 1798818376.9237504,
+    "seen": 1798818577.627829,
+    "ast_hash": "3e2c7af606191c74fc3cec5daa382090",
     "semantic_hash": ""
   },
   "reservation-system/js/app.mjs": {
@@ -4851,6 +4851,18 @@
     "mtime": 1798817823.125411,
     "seen": 1798817868.082894,
     "ast_hash": "2049ca92d288199ec04ae34cbead85b7",
+    "semantic_hash": ""
+  },
+  "pos-react/src/services/offlineFiles.js": {
+    "mtime": 1798818376.9079216,
+    "seen": 1798818577.623297,
+    "ast_hash": "f3b9f7ede115db163f0ea2a192007461",
+    "semantic_hash": ""
+  },
+  "pos-react/src/tests/offlineFiles.test.js": {
+    "mtime": 1798818376.9280405,
+    "seen": 1798818577.625688,
+    "ast_hash": "8bd83f120a52098460dce1b39766d389",
     "semantic_hash": ""
   }
 }

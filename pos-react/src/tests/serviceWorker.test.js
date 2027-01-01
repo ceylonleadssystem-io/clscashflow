@@ -14,6 +14,7 @@ describe("service worker strategies", () => {
 	it("never touches API calls, writes or other sites", () => {
 		expect(pick("https://pos.test/.netlify/functions/appwrite-docs")).toBe("skip");
 		expect(pick("https://pos.test/posv2/assets/x.png", { method: "POST" })).toBe("skip");
+		expect(pick("https://pos.test/posv2/asset-manifest.json")).toBe("skip");
 		expect(pick("https://fonts.googleapis.com/css2?family=DM+Sans")).toBe("skip");
 		expect(pick("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js")).toBe("revalidate");
 	});
