@@ -123,6 +123,17 @@ function createPurger(deps) {
   return { inventory, purge };
 }
 
+// On our own server everything is in one store: rows by path, pictures by owner (scripts/server/pg-store.cjs, images.cjs).
+function ownDeps(own) {
+  return {
+    stores: ['pos'],
+    async listRows(name, uid) { return (await own.rowsOf(uid)).map(function(r) { return { id: JSON.stringify([r.path, r.docId]), path: r.path, docId: r.docId }; }); },
+    async deleteRows(name, ids) { for (const id of ids) await own.remove(...JSON.parse(id)); },
+    async listImages(uid) { return own.images.list(uid); },
+    async deleteImages(ids) { return own.images.remove(ids); }
+  };
+}
+
 // Live access built on the shared Appwrite helpers.
 function realDeps(lib, env) {
   const { Query, Storage } = require('node-appwrite');
@@ -131,8 +142,9 @@ function realDeps(lib, env) {
   if (lib.DATABASE_ID !== lib.POS_DATABASE_ID || lib.COLLECTION_ID !== lib.POS_COLLECTION_ID) stores.push({ name: 'main', db: lib.DATABASE_ID, col: lib.COLLECTION_ID });
   if (process.env.APPWRITE_GM_ROUTING !== 'off') stores.push({ name: 'gm', db: lib.GM_DATABASE_ID, col: lib.GM_COLLECTION_ID });
   const store = function(name) { return stores.find(function(s) { return s.name === name; }); };
+  const own = lib.ownStore();
   const bounded = function(row, uid) { return row.path === 'users/' + uid || String(row.path || '').startsWith('users/' + uid + '/'); };
-  return {
+  return Object.assign({
     stores: stores.map(function(s) { return s.name; }),
     async listRows(name, uid) {
       const s = store(name), out = [];
@@ -186,7 +198,7 @@ function realDeps(lib, env) {
       const rows = await lib.queryDocuments('users/' + uid + '/team', { fetchLimit: 1000 }).catch(function() { return []; });
       return rows.filter(function(r) { return (r.data || {}).status === 'accepted' || (r.data || {}).acceptedUid; }).length;
     }
-  };
+  }, own ? ownDeps(own) : {});
 }
 
 module.exports = { createPurger, realDeps, kindOf, imageIdsOf, businessLabel, confirmWord };

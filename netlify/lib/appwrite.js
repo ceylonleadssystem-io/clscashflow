@@ -302,6 +302,7 @@ async function sanitizeProfileWrite(path,id,data,user){
 // pg-accounts.cjs). Netlify never does, so there everything in this file uses Appwrite. Files are still Appwrite's.
 let external = null;
 function useStore(store) { external = store; }
+function ownStore() { return external; }
 
 function snap(doc){return{id:doc&&doc.id||'',exists:!!doc,data:function(){return doc?Object.assign({},doc.data):undefined}}}
 function collection(path,filters,order,max){
@@ -340,4 +341,4 @@ function appwriteAdmin(){
   };
 }
 
-module.exports={ADMIN_EMAIL,APPWRITE_ENDPOINT,APPWRITE_PROJECT_ID,DATABASE_ID,COLLECTION_ID,POS_DATABASE_ID,POS_COLLECTION_ID,GM_DATABASE_ID,GM_COLLECTION_ID,isPosPath,isGmPath,storeFor,clean,headers,serverClient,databases,users,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,isAdmin,canRead,canWrite,sanitizeProfileWrite,appwriteAdmin,useStore};
+module.exports={ADMIN_EMAIL,APPWRITE_ENDPOINT,APPWRITE_PROJECT_ID,DATABASE_ID,COLLECTION_ID,POS_DATABASE_ID,POS_COLLECTION_ID,GM_DATABASE_ID,GM_COLLECTION_ID,isPosPath,isGmPath,storeFor,clean,headers,serverClient,databases,users,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,isAdmin,canRead,canWrite,sanitizeProfileWrite,appwriteAdmin,useStore,ownStore};

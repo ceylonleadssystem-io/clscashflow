@@ -48,7 +48,7 @@ cp assets/account-client.js "$out/public/assets/appwrite-sdk.js" # and so do the
 # the server functions, next to the pages but not public; --check stops the update when one of them cannot be loaded
 mkdir -p "$out/server/scripts/server"
 cp -R netlify package.json pnpm-lock.yaml pnpm-workspace.yaml "$out/server/"
-cp scripts/server/{functions.cjs,pg-store.cjs,pg-accounts.cjs,pos-tables.json} "$out/server/scripts/server/"
+cp scripts/server/{*.cjs,pos-tables.json} "$out/server/scripts/server/"
 (cd "$out/server" && npx -y pnpm@10 install --prod --frozen-lockfile && node scripts/server/functions.cjs --check)
 echo "$new" >"$out/REVISION"
 

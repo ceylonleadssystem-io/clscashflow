@@ -144,6 +144,8 @@ ExecStart=/usr/bin/node /srv/ceylonry/current/server/scripts/server/functions.cj
 Restart=always
 RestartSec=2
 MemoryMax=2G
+# /var/lib/ceylonry: the pictures, written by the functions and read by Caddy
+StateDirectory=ceylonry
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
