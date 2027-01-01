@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "assets/appwrite-compat.js": {
-    "mtime": 1793069601.0264175,
-    "seen": 1793292707.863709,
-    "ast_hash": "4eee5499c8d10f4ef740788864c089e0",
+    "mtime": 1798802665.0647247,
+    "seen": 1798802832.403166,
+    "ast_hash": "b33e704d7839f14bc2e31efd6472fbde",
     "semantic_hash": ""
   },
   "assets/appwrite-sdk.js": {
@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "cashflow/accept-invite.html": {
-    "mtime": 1793069601.0267901,
-    "seen": 1793292707.863961,
-    "ast_hash": "df30df5869cca9e40628bf35c6733f63",
+    "mtime": 1798802719.7227285,
+    "seen": 1798802832.403601,
+    "ast_hash": "ab91008011dce4aa8156d5264d2bae75",
     "semantic_hash": ""
   },
   "cashflow/ceylonry-admin.html": {
@@ -1878,9 +1878,9 @@
     "semantic_hash": ""
   },
   "cashflow/signin.html": {
-    "mtime": 1794860574.046924,
-    "seen": 1794865144.768885,
-    "ast_hash": "8cf946e87fdd9228ed4c19f07bdab2c8",
+    "mtime": 1798802665.0661795,
+    "seen": 1798802832.4036071,
+    "ast_hash": "3faecc7cf7c5d7fd09183da163169131",
     "semantic_hash": ""
   },
   "cashflow/solo.html": {
@@ -3414,9 +3414,9 @@
     "semantic_hash": ""
   },
   "docs/migration/self-hosting-plan.md": {
-    "mtime": 1798801515.0193322,
-    "seen": 1798801537.679577,
-    "ast_hash": "976d8902c082fa37452d310e48e20508",
+    "mtime": 1798802719.723759,
+    "seen": 1798802832.403614,
+    "ast_hash": "504295b77b080fac8ab9a2e4d397c8a7",
     "semantic_hash": ""
   },
   "docs/Brand/01_Ceylonry_POS_Brand_Guidelines.pdf": {
@@ -4716,9 +4716,9 @@
     "semantic_hash": ""
   },
   "assets/account-client.js": {
-    "mtime": 1798789846.3154323,
-    "seen": 1798790140.256483,
-    "ast_hash": "f12a999c1153e7726c6ac1681f57bf34",
+    "mtime": 1798802665.0638177,
+    "seen": 1798802832.4031649,
+    "ast_hash": "7481feca5d012a8256a16a990086a9f9",
     "semantic_hash": ""
   },
   "pos-react/src/services/appwrite/serverAccount.js": {
@@ -4728,15 +4728,15 @@
     "semantic_hash": ""
   },
   "scripts/server/pg-accounts.cjs": {
-    "mtime": 1798790477.881303,
-    "seen": 1798790710.213734,
-    "ast_hash": "399ffdf3b656b3087adc8603f0119947",
+    "mtime": 1798802665.0634394,
+    "seen": 1798802832.403554,
+    "ast_hash": "298529a1dc8e356330cfefdf32cd519d",
     "semantic_hash": ""
   },
   "tests/pg-accounts.test.js": {
-    "mtime": 1798800369.541451,
-    "seen": 1798800457.814946,
-    "ast_hash": "2fc1be1250ed81ab189120369709b7f0",
+    "mtime": 1798802719.723189,
+    "seen": 1798802832.40358,
+    "ast_hash": "b3a90d37e2856dce0e1bfb4f78eda324",
     "semantic_hash": ""
   },
   "scripts/server/images.cjs": {
@@ -4773,6 +4773,18 @@
     "mtime": 1798801178.749589,
     "seen": 1798801220.360245,
     "ast_hash": "cd6d3fc0242bd05e411ef770e7f33082",
+    "semantic_hash": ""
+  },
+  "docs/setup/google-sign-in.md": {
+    "mtime": 1798804331.242041,
+    "seen": 1798806111.207563,
+    "ast_hash": "3243834237d41993ca1029e2175c299f",
+    "semantic_hash": ""
+  },
+  "docs/setup/database-access.md": {
+    "mtime": 1798806100.3151069,
+    "seen": 1798806111.2075431,
+    "ast_hash": "2fdea56da616419ec6246f097ac322f5",
     "semantic_hash": ""
   }
 }
