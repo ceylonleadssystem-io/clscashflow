@@ -1,0 +1,29 @@
+# The live addresses. Off until this file is in /etc/caddy: only then, and only after the addresses point to this server, because Caddy asks for a
+# certificate for every name here at once and the certificate office refuses for a while after too many failed tries.
+#   sudo install -m 644 ~/setup/live.caddy /etc/caddy/live.caddy && sudo systemctl reload caddy
+
+(live) {
+	@adminfile path /posv2/admin.html /pos-react/dist/admin.html
+	redir @adminfile https://admin.ceylonrylabs.io/{http.request.uri.prefixed_query} 301
+	import site https://pos.ceylonrylabs.io/ https://admin.ceylonrylabs.io/
+}
+
+ceylonrylabs.io {
+	@posv2main path /posv2 /posv2/
+	redir @posv2main https://pos.ceylonrylabs.io/{http.request.uri.prefixed_query} 301
+	import live
+}
+
+www.ceylonrylabs.io {
+	redir https://ceylonrylabs.io{uri} 301
+}
+
+pos.ceylonrylabs.io, dashboard.ceylonrylabs.io, automobile.ceylonrylabs.io, ogf.ceylonrylabs.io {
+	rewrite / /posv2/
+	import live
+}
+
+admin.ceylonrylabs.io {
+	rewrite / /posv2/admin.html
+	import live
+}
