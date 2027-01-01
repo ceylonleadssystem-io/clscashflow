@@ -129,6 +129,17 @@
 			file_server
 		}
 	}
+	# no such page: 404.html says so, and sends an address typed with capitals to the one in small letters
+	handle_errors 404 {
+		root * /srv/ceylonry/current/public
+		header {
+			Cache-Control no-cache
+			X-Frame-Options SAMEORIGIN
+			X-Content-Type-Options nosniff
+		}
+		rewrite * /404.html
+		file_server
+	}
 }
 
 staging.ceylonrylabs.io {

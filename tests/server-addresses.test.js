@@ -28,3 +28,17 @@ test('the live addresses stay off until they are switched on by hand', () => {
   const folders = read('scripts/server/deploy.sh').match(/^PUBLIC=\(([^)]+)\)/m)[1].split(' ');
   for (const r of rules.filter((x) => x.to === '/404.html')) assert.ok(!folders.includes(r.from.split('/')[1]), r.from);
 });
+
+test('a wrong address shows 404.html, and one typed with capitals goes to the right page on the same site', () => {
+  assert.match(read('scripts/server/Caddyfile'), /handle_errors 404 \{[^}]*\{[^}]*\}\s*rewrite \* \/404\.html\s*file_server/);
+  const script = read('404.html').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const open = (pathname, search = '', hash = '') => { let to = null; new Function('location', script)({ origin: 'https://site.test', pathname, search, hash, replace: (url) => { to = url; } }); return to; };
+  assert.equal(open('/Cashflow/SignIn.html', '?Next=A', '#B'), 'https://site.test/cashflow/signin.html?Next=A#B');
+  assert.equal(new URL(open('//Other.test/x')).host, 'site.test');
+  assert.equal(open('/nothing'), null); // stays: no endless loop
+});
+
+test('the invitation page asks for the same password length as the server', () => {
+  const least = read('scripts/server/pg-accounts.cjs').match(/MIN_PASSWORD = (\d+)/)[1], page = read('cashflow/accept-invite.html');
+  assert.ok(page.includes('pass.length < ' + least) && page.includes('minlength="' + least + '"') && !/at least 6/i.test(page));
+});

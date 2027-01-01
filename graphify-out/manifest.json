@@ -1836,9 +1836,9 @@
     "semantic_hash": ""
   },
   "cashflow/accept-invite.html": {
-    "mtime": 1798813301.8840775,
-    "seen": 1798813726.086019,
-    "ast_hash": "322dc9bc0e6809701b616dcfc6a56dcd",
+    "mtime": 1798820580.6779137,
+    "seen": 1798820630.081457,
+    "ast_hash": "b512901a9bcff7af624f6f8a8fcbb6a5",
     "semantic_hash": ""
   },
   "cashflow/ceylonry-admin.html": {
@@ -4830,9 +4830,9 @@
     "semantic_hash": ""
   },
   "tests/server-addresses.test.js": {
-    "mtime": 1798817160.2939663,
-    "seen": 1798817234.696726,
-    "ast_hash": "665d801e4095d546427d3f241e7897bc",
+    "mtime": 1798820580.7012365,
+    "seen": 1798820630.081215,
+    "ast_hash": "ef7f5fb7fff80028130becc1df59a000",
     "semantic_hash": ""
   },
   "docs/setup/server-keys.md": {
@@ -4863,6 +4863,12 @@
     "mtime": 1798818376.9280405,
     "seen": 1798818577.625688,
     "ast_hash": "8bd83f120a52098460dce1b39766d389",
+    "semantic_hash": ""
+  },
+  "404.html": {
+    "mtime": 1798820580.6812706,
+    "seen": 1798820630.081357,
+    "ast_hash": "268be11704099e2f71fdf7c74f1bfbc3",
     "semantic_hash": ""
   }
 }

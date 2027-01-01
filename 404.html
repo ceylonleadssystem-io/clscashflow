@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="robots" content="noindex" />
+		<title>Page not found | CeylonryLabs.io</title>
+		<link rel="icon" type="image/png" href="/assets/favicon.png" />
+		<script>
+			// our addresses are in small letters: one typed with capitals goes to the right page (with the origin, so it can only stay on this site)
+			if (/[A-Z]/.test(location.pathname)) location.replace(location.origin + location.pathname.toLowerCase() + location.search + location.hash);
+		</script>
+		<style>
+			body {
+				margin: 0;
+				min-height: 100vh;
+				display: grid;
+				place-items: center;
+				background: #f3eadf;
+				color: #2a1c13;
+				font: 1.0625rem/1.6 "DM Sans", Inter, system-ui, Arial, sans-serif;
+			}
+			main {
+				max-width: 30rem;
+				padding: 2rem 1.5rem;
+				text-align: center;
+			}
+			h1 {
+				margin: 0 0 0.75rem;
+				font-size: 2rem;
+				line-height: 1.2;
+			}
+			p {
+				margin: 0 0 1.5rem;
+			}
+			a {
+				display: inline-block;
+				margin: 0.25rem;
+				padding: 0.75rem 1.25rem;
+				border: 2px solid #2a1c13;
+				border-radius: 0.625rem;
+				color: #2a1c13;
+				font-weight: 600;
+				text-decoration: none;
+			}
+			a.main {
+				background: #2a1c13;
+				color: #fffaf4;
+			}
+			a:focus-visible {
+				outline: 3px solid #8a5a00;
+				outline-offset: 3px;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Page not found</h1>
+			<p>There is no page at this address. It may have moved, or the address may have a typing mistake.</p>
+			<a class="main" href="/">Go to the start page</a>
+			<a href="/posv2/">Open the POS</a>
+		</main>
+	</body>
+</html>
