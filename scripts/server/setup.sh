@@ -4,7 +4,7 @@
 #
 #   Step 1, as root:                       bash setup.sh install
 #   Step 2, once "ssh ceylonry@SERVER" and "sudo true" work there:   sudo bash setup.sh lock-ssh
-#   Step 3, automatic updates from main:   sudo bash setup.sh deploys   (with deploy.sh and Caddyfile next to it)
+#   Step 3, automatic updates from main:   sudo bash setup.sh deploys   (from a folder with all files of scripts/server)
 set -euo pipefail
 
 ADMIN=ceylonry
@@ -82,7 +82,7 @@ lock_ssh() {
 
 install_deploys() {
 	here=$(cd "$(dirname "$0")" && pwd)
-	[ -f "$here/deploy.sh" ] && [ -f "$here/Caddyfile" ] || die "deploy.sh and Caddyfile must be next to this script"
+	[ -f "$here/deploy.sh" ] && [ -f "$here/Caddyfile" ] && [ -f "$here/functions.env.example" ] || die "copy the whole scripts/server folder, not only this script"
 	apt-get install -yq git
 	id deploy >/dev/null 2>&1 || adduser --system --group --home /var/lib/deploy --shell /usr/sbin/nologin deploy
 	install -d -m 755 -o deploy -g deploy /srv/ceylonry
@@ -115,10 +115,41 @@ AccuracySec=5s
 [Install]
 WantedBy=timers.target
 UNIT
+	# The functions run as their own user: the build (user deploy) runs downloaded packages and must not be able to read the keys.
+	id functions >/dev/null 2>&1 || adduser --system --group --no-create-home --shell /usr/sbin/nologin functions
+	install -d -m 700 /etc/ceylonry
+	if [ ! -e /etc/ceylonry/functions.env ]; then
+		install -m 600 "$here/functions.env.example" /etc/ceylonry/functions.env
+	fi
+	cat >/etc/systemd/system/ceylonry-functions.service <<'UNIT'
+[Unit]
+Description=Server functions (netlify/functions)
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+User=functions
+EnvironmentFile=/etc/ceylonry/functions.env
+Environment=CONTEXT=production PORT=8787 CURRENT_LINK=/srv/ceylonry/current
+ExecStart=/usr/bin/node /srv/ceylonry/current/server/scripts/server/functions.cjs
+Restart=always
+RestartSec=2
+MemoryMax=2G
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
 	caddy validate --config "$here/Caddyfile" --adapter caddyfile
 	install -m 644 "$here/Caddyfile" /etc/caddy/Caddyfile
 	systemctl daemon-reload
+	[ -d /srv/ceylonry/current/server ] || rm -f /srv/ceylonry/current/REVISION # built before the functions existed: makes the timer build it again
 	systemctl enable --now ceylonry-deploy.timer
+	systemctl enable ceylonry-functions
+	systemctl restart ceylonry-functions # also reads changed keys; keeps trying until the first version with functions is in place
 	systemctl reload caddy
 	echo "Updates are on. See them with: journalctl -u ceylonry-deploy"
 }

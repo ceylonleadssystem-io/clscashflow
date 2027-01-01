@@ -1,20 +1,26 @@
 # Test address only: the live addresses stay on Netlify until the cutover (docs/migration/self-hosting-plan.md).
-# Pages load here, but everything that needs the server functions (sign-in, sync, billing, e-mail) does not work yet.
+# A server function works here once its keys are in /etc/ceylonry/functions.env; scheduled jobs run on Netlify only.
 staging.ceylonrylabs.io {
-	root * /srv/ceylonry/current/public
 	encode zstd gzip
-	header {
-		X-Robots-Tag "noindex, nofollow"
-		X-Frame-Options SAMEORIGIN
-		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
-		Cache-Control no-cache
+	handle /.netlify/functions/* {
+		reverse_proxy 127.0.0.1:8787 {
+			lb_try_duration 10s # waits while the function server restarts after an update
+		}
 	}
-	respond /.netlify/* "Not available on the test server yet" 503
-	rewrite /posv2 /pos-react/dist/index.html
-	rewrite /KDS /pos-react/dist/kds.html
-	rewrite /GM /reservation-system/index.html
-	@posv2 path_regexp posv2 ^/posv2/(.*)$
-	rewrite @posv2 /pos-react/dist/{re.posv2.1}
-	file_server
+	handle {
+		root * /srv/ceylonry/current/public
+		header {
+			X-Robots-Tag "noindex, nofollow"
+			X-Frame-Options SAMEORIGIN
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			Cache-Control no-cache
+		}
+		rewrite /posv2 /pos-react/dist/index.html
+		rewrite /KDS /pos-react/dist/kds.html
+		rewrite /GM /reservation-system/index.html
+		@posv2 path_regexp posv2 ^/posv2/(.*)$
+		rewrite @posv2 /pos-react/dist/{re.posv2.1}
+		file_server
+	}
 }

@@ -34,10 +34,16 @@ for p in "${PUBLIC[@]}" *.html; do
 	cp -R "$p" "$out/public/$(dirname "$p")/"
 done
 [ -s "$out/public/index.html" ] && [ -s "$out/public/pos-react/dist/index.html" ] || { echo "the build has no start page, keeping the old version" >&2; exit 1; }
+
+# the server functions, next to the pages but not public; --check stops the update when one of them cannot be loaded
+mkdir -p "$out/server/scripts/server"
+cp -R netlify package.json pnpm-lock.yaml pnpm-workspace.yaml "$out/server/"
+cp scripts/server/functions.cjs "$out/server/scripts/server/"
+(cd "$out/server" && npx -y pnpm@10 install --prod --frozen-lockfile && node scripts/server/functions.cjs --check)
 echo "$new" >"$out/REVISION"
 
 ln -sfn "$out" "$BASE/next"
-mv -Tf "$BASE/next" "$BASE/current" # one step, so visitors never meet a half-updated site
+mv -Tf "$BASE/next" "$BASE/current" # one step, so visitors never meet a half-updated site; the function server sees it and restarts itself
 rm -f "$BASE/failed"
 ls -1dt "$BASE"/releases/* | tail -n +4 | xargs -r rm -rf # keeps the last three
 echo "now on $new"
