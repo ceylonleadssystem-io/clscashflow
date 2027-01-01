@@ -133,3 +133,33 @@ test('when the Mac blocks the shop network the job goes through the system print
   assert.match((await both.json()).error, /EHOSTUNREACH.*Mac print system could not print either: no queue/);
   c.real.close();
 });
+
+test('the deploy step gets the installers from a private repository with REPO_READ_TOKEN, and from the public links without it', async () => {
+  const { main, RELEASE, FILES } = await import('../scripts/fetch-helper-installers.mjs');
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'helper-'));
+  const real = globalThis.fetch, before = process.env.REPO_READ_TOKEN;
+  let seen = [], refuse = false;
+  globalThis.fetch = async (url, init) => {
+    seen.push([url, init.headers.Authorization]);
+    if (refuse) return new Response('', { status: 401 });
+    if (url.endsWith('/tags/helper-latest')) return Response.json({ assets: FILES.map((name, i) => ({ name, url: 'https://api.github.com/assets/' + i })) });
+    return new Response('installer');
+  };
+  try {
+    delete process.env.REPO_READ_TOKEN;
+    assert.equal(await main(dir), 3);
+    assert.deepEqual(seen, FILES.map((f) => [RELEASE + f, undefined]));
+    seen = [];
+    process.env.REPO_READ_TOKEN = 'test-token';
+    assert.equal(await main(dir), 3);
+    assert.deepEqual(seen.slice(1), FILES.map((f, i) => ['https://api.github.com/assets/' + i, 'Bearer test-token']));
+    refuse = true;
+    assert.equal(await main(dir), 0, 'a refused token does not stop the deploy');
+    assert.equal(fs.readdirSync(dir).length, 3, 'and keeps the installers that are there');
+  } finally {
+    globalThis.fetch = real;
+    if (before === undefined) delete process.env.REPO_READ_TOKEN; else process.env.REPO_READ_TOKEN = before;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
