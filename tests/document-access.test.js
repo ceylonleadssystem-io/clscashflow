@@ -106,3 +106,27 @@ test('sign-up, the payment reminder and the POS account repair still write what 
   }
   assert.deepEqual(await profile(owner, { posEnabled: true, posPlan: 'pos' }), { email: owner.email, posEnabled: true, posPlan: 'pos' });
 });
+
+test('plan, price, limits and feature switches stay as the administrator set them', async () => {
+  const at = '2026-12-01T00:00:00.000Z', later = '2099-01-01T00:00:00.000Z', plan = { tier: 'pro', exceptionAmount: 9000 }, tax = { enabled: true, rate: 18 };
+  const main = () => read('users/owner/pos', 'main').data.payload;
+  const push = (settings, times, extra) => as(owner, { action: 'set', path: 'users/owner/pos', id: 'main', data: { payload: { settings, syncMeta: { settings: times }, ...extra } } });
+  put('users/owner/pos', 'main', { payload: { settings: { plan, invoiceTax: tax, business: 'Old' }, syncMeta: { settings: { plan: at, business: at } }, sales: [{ id: 'S1' }] } });
+  // an ordinary device: its own settings and sales arrive, nothing about the plan changes
+  assert.equal(await push({ plan, invoiceTax: tax, business: 'New' }, { plan: at, business: later }, { sales: [{ id: 'S2' }] }), 200);
+  assert.deepEqual([main().settings, main().syncMeta.settings.plan, main().sales.map((x) => x.id).sort()], [{ plan, invoiceTax: tax, business: 'New' }, at, ['S1', 'S2']]);
+  // other values, also with a later time, for keys that exist and keys that do not
+  for (const time of [at, later, '', 'x', '+275760-09-13T00:00:00.000Z']) {
+    assert.equal(await push({ plan: { tier: 'starter' }, invoiceTax: null, subscription: { enforced: false }, features: { a: true }, locationFeatures: {}, invoiceExtras: {} }, { plan: time, features: time }), 200);
+    assert.deepEqual(main().settings, { plan, invoiceTax: tax, business: 'New' });
+    assert.ok(Date.parse(main().syncMeta.settings.plan) >= (Date.parse(time) || 0), 'the device takes over the stored value');
+  }
+  // not by emptying, replacing or deleting the document either
+  for (const body of [{ action: 'set', merge: false, data: {} }, { action: 'set', data: { payload: null } }, { action: 'set', data: { payload: { __delete: true } } }, { action: 'delete' }, { action: 'bulkReplace', data: { payload: { settings: {} } } }])
+    await as(owner, { path: 'users/owner/pos', id: 'main', ...body });
+  for (const name of ['pos', 'p.os']) assert.equal(await as(owner, { action: 'bulkReplace', path: 'users', id: 'owner', data: {}, collections: { [name]: [] } }), 403);
+  assert.deepEqual(main().settings.plan, plan);
+  // a new account cannot choose its own price
+  assert.equal(await as(stranger, { action: 'set', path: 'users/stranger/pos', id: 'main', data: { payload: { settings: { business: 'B', plan: { tier: 'starter', exceptionAmount: 1 } } } } }), 200);
+  assert.deepEqual(read('users/stranger/pos', 'main').data.payload.settings, { business: 'B' });
+});

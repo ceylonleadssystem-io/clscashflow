@@ -1,7 +1,7 @@
 # Graph Report - clscashflow  (2027-01-01)
 
 ## Corpus Check
-- 678 files · ~1,515,615 words
+- 678 files · ~1,515,656 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: .css 15, (none) 6, .webmanifest 2)
 
@@ -1203,9 +1203,9 @@ Nodes (49): ACTIONS, billsOf(), bindGuestFill(), cancelDialog(), canSend(), deta
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `ai-keys.js`, `ceylo.js`, `KdsHealthPages.jsx`, `KdsApp.jsx`, `Tables.jsx`, `adminAnalytics.js`, `DevicePages.jsx`, `ViewRouter.jsx`, `appwriteCompat.js`, `logger.js`, `net.js`, `settings.js`, `labelPrinter.js`, `usb.js`, `useData`, `SessionProvider.jsx`, `pos-admin-data.js`, `scanner.js`, `systemOptions.js`, `appwriteCompat.test.js`, `localAdmin.js`, `supportProtocol.test.js`, `reportBuilders.js`, `ref_node_path`, `LocationChecks`, `Detailing.jsx`, `UsersPages.jsx`, `pos/sales.js`, `qrBrand.js`, `adminInsightsParity.test.js`, `createLogger`, `salesSplit.test.js`, `OnlineOrders.jsx`, `imageStorage.test.js`, `domain.test.js`, `MenuAdminPages.jsx`, `receipt.test.js`, `pos-react/package.json`, `printing.js`, `businessTypeLocked`, `reports.test.js`, `pos/catalog.js`, `adminInsights.js`, `salesLog.js`, `pos/supplierBilling.js`, `pg-store.cjs`, `AssignmentTree`, `diagnosticsShared.js`, `SalesPushPage.jsx`, `serviceWorker.test.js`, `assist.js`, `AdminApp.jsx`, `plans.js`, `nowIso`, `adminApi.js`, `bigSync.test.js`, `PortalShell.jsx`, `PosProvider.jsx`, `EodPanel.jsx`, `cloud.service.js`, `features.js`, `pos/staff.js`?**
-  _High betweenness centrality (0.153) - this node is a cross-community bridge._
+  _High betweenness centrality (0.152) - this node is a cross-community bridge._
 - **Why does `react` connect `react` to `today`, `ceylo.js`, `KdsApp.jsx`, `SystemOptionsPages.jsx`, `KdsHealthPages.jsx`, `Tables.jsx`, `diagnosticsPeer.js`, `ViewRouter.jsx`, `DevicePages.jsx`, `ReportPage.jsx`, `useData`, `SessionProvider.jsx`, `vitest`, `AccountDetail.jsx`, `LocationChecks`, `Detailing.jsx`, `LiveSupportPanel.jsx`, `UsersPages.jsx`, `money`, `createLogger`, `SupportViewer.jsx`, `OnlineOrders.jsx`, `Modal`, `usePos`, `MenuAdminPages.jsx`, `pos-react/package.json`, `useInstall.js`, `supportViewerState.js`, `analytics.js`, `pos/catalog.js`, `AssignmentTree`, `react-dom`, `SalesPushPage.jsx`, `serviceWorker.test.js`, `assist.js`, `AdminApp.jsx`, `plans.js`, `AnalyticsTab.jsx`, `adminApi.js`, `subscription.js`, `PortalShell.jsx`, `PosProvider.jsx`, `supportLive.js`, `EodPanel.jsx`, `features.js`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **Why does `5. Data layer (WatermelonDB)` connect `PosStore.js` to `AppwriteAuthProvider`, `defineTable.js`, `assets/catalog.js`, `store.mjs`?**
   _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **What connects `Permission`, `crypto`, `{
