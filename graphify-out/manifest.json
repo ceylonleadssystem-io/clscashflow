@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "netlify/lib/appwrite.js": {
-    "mtime": 1798807278.2446344,
-    "seen": 1798807538.538816,
-    "ast_hash": "eb2d6626be02d4133924da39de3afa2c",
+    "mtime": 1798812916.493043,
+    "seen": 1798812927.5593011,
+    "ast_hash": "19e68ca47bea3d7ac387b1d802a2d540",
     "semantic_hash": ""
   },
   "netlify/lib/diagnostics-store.js": {
@@ -4803,6 +4803,12 @@
     "mtime": 1798807456.0426571,
     "seen": 1798807538.550132,
     "ast_hash": "0682fa0e38010e953fb2275343ee2bc3",
+    "semantic_hash": ""
+  },
+  "tests/document-access.test.js": {
+    "mtime": 1798812916.4936142,
+    "seen": 1798812927.569699,
+    "ast_hash": "c8e04b8474535190d7d34282e7731f47",
     "semantic_hash": ""
   }
 }

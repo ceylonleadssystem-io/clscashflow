@@ -263,7 +263,7 @@ async function deleteDocument(path,id){
 }
 function newId(prefix){return clean((prefix?prefix+'_':'')+ID.unique(),36);}
 async function isAdmin(user){if(clean(user&&user.email,240).toLowerCase()===ADMIN_EMAIL)return true;const p=user&&await getDocument('users',user.id);return !!(p&&p.data&&p.data.adminAccess===true);}
-function belongs(row,user){const d=row.data||{},m=String(row.path||'').match(/^users\/([^/]+)/);return !!user&&(row.id===user.id||d.uid===user.id||d.userUid===user.id||d.ownerUid===user.id||(m&&m[1]===user.id)||clean(d.email,240).toLowerCase()===clean(user.email,240).toLowerCase());}
+function belongs(row,user){const d=row.data||{},m=String(row.path||'').match(/^users\/([^/]+)/);return !!user&&(row.id===user.id||d.uid===user.id||d.userUid===user.id||d.ownerUid===user.id||(m&&m[1]===user.id)||(!!clean(user.email,240)&&clean(d.email,240).toLowerCase()===clean(user.email,240).toLowerCase()));}
 async function linkedOwnerUid(user){if(!user)return'';const profile=await getDocument('users',user.id).catch(function(){return null});return clean(profile&&profile.data&&profile.data.ownerUid,240)||user.id;}
 async function canRead(row,user){if(belongs(row,user)||await isAdmin(user))return true;const ownerUid=await linkedOwnerUid(user),pathOwner=(String(row.path||'').match(/^users\/([^/]+)/)||[])[1]||'',dataOwner=clean((row.data||{}).ownerUid,240);return ownerUid!==user.id&&(ownerUid===pathOwner||ownerUid===dataOwner);}
 async function canWrite(path,id,data,user,known){
@@ -275,7 +275,9 @@ async function canWrite(path,id,data,user,known){
   const ownerUid=await linkedOwnerUid(user),teamAccess=ownerUid!==user.id&&ownerUid===pathOwner;
   const old=known!==undefined?known:await getDocument(path,id);
   if(old)return belongs({path,id,data:old.data},user)||teamAccess;
-  if(pathOwner===user.id||teamAccess||id===user.id)return true;
+  if(pathOwner===user.id||teamAccess)return true;
+  // a new document with the caller's own id, only outside other accounts' spaces
+  if(!pathOwner&&id===user.id)return true;
   // New top-level document: it may only be created in the caller's own name.
   const d=data||{};
   return !pathOwner&&[d.uid,d.userUid,d.ownerUid].some(function(v){return v!=null&&String(v)===user.id});
