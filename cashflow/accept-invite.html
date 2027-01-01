@@ -482,6 +482,7 @@
 					name: name || user.displayName || "",
 					email: (user.email || _invite.email || "").toLowerCase(),
 					ownerUid: _invite.ownerUid,
+					inviteToken: _invite.inviteToken,
 					role: _invite.role,
 					plan: normalizePlan(_invite.plan),
 					bizName: _invite.bizName || "",

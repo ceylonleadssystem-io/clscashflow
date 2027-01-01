@@ -1,4 +1,5 @@
 const { guard, siteOrigin } = require('../lib/security');
+const { mailSender } = require('../lib/mail-sender');
 const nodemailer = require('nodemailer');
 const { validEmail } = require('../lib/security');
 
@@ -15,6 +16,9 @@ exports.handler = async function handler(event) {
     return { statusCode: 405, body: JSON.stringify({ error: 'Method not allowed' }) };
   }
 
+  const { denied, sender } = await mailSender(event);
+  if (denied) return denied;
+
   let data;
   try {
     data = JSON.parse(event.body || '{}');
@@ -22,7 +26,7 @@ exports.handler = async function handler(event) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid request body' }) };
   }
 
-  const to      = (data.to || '').trim();
+  const to      = sender.email; // a welcome goes to the person who signed up, whatever the page asks
   const name    = (data.name || '').trim();
   const rawPlan = (data.plan || 'solo').trim().toLowerCase();
   const planAliases = { starter: 'studio', growth: 'business', premium: 'business' };

@@ -57,7 +57,7 @@ export async function emailInvoice({ to, invoice, clientName, businessName }) {
 	}
 	const res = await fetch(env.sendInvoiceUrl, {
 		method: "POST",
-		headers: { "Content-Type": "application/json" },
+		headers: { "Content-Type": "application/json", Authorization: "Bearer " + (adminSession.get()?.token || "") },
 		body: JSON.stringify({
 			to,
 			bizName: "Ceylonry Labs",

@@ -8301,7 +8301,7 @@
 				try {
 					const response = await fetch("/.netlify/functions/send-welcome", {
 						method: "POST",
-						headers: { "Content-Type": "application/json" },
+						headers: await window.clsMailHeaders(),
 						body: JSON.stringify({
 							to: recipient,
 							name: _profile.name || DB.settings.username || "",
@@ -13752,7 +13752,7 @@
 						pdf = await payrollPayslipPdfBase64(p),
 						response = await fetch("/.netlify/functions/send-payslip", {
 							method: "POST",
-							headers: { "Content-Type": "application/json" },
+							headers: await window.clsMailHeaders(),
 							body: JSON.stringify({
 								to: p.email,
 								employeeName: p.name,

@@ -1257,7 +1257,7 @@
 					try {
 						var res = await fetch("/.netlify/functions/send-invite", {
 							method: "POST",
-							headers: { "Content-Type": "application/json" },
+							headers: await window.clsMailHeaders(),
 							body: JSON.stringify({
 								to: email,
 								role: role,

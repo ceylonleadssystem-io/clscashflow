@@ -5321,6 +5321,7 @@
 						{
 							role: invite.role || "viewer",
 							ownerUid: state.inviteOwner,
+							inviteToken: state.inviteToken,
 							plan: ownerPlan,
 							currentPlan: ownerPlan,
 							lastPlan: ownerPlan,
@@ -5367,7 +5368,7 @@
 			async function sendWelcomeEmail(payload) {
 				const response = await fetch("/.netlify/functions/send-welcome", {
 					method: "POST",
-					headers: { "Content-Type": "application/json" },
+					headers: await window.clsMailHeaders(),
 					body: JSON.stringify(payload),
 					keepalive: true,
 				});

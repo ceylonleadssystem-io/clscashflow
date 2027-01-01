@@ -263,12 +263,14 @@ async function deleteDocument(path,id){
 }
 function newId(prefix){return clean((prefix?prefix+'_':'')+ID.unique(),36);}
 async function isAdmin(user){if(clean(user&&user.email,240).toLowerCase()===ADMIN_EMAIL)return true;const p=user&&await getDocument('users',user.id);return !!(p&&p.data&&p.data.adminAccess===true);}
-function belongs(row,user){const d=row.data||{},m=String(row.path||'').match(/^users\/([^/]+)/);return !!user&&(row.id===user.id||d.uid===user.id||d.userUid===user.id||d.ownerUid===user.id||(m&&m[1]===user.id)||(!!clean(user.email,240)&&clean(d.email,240).toLowerCase()===clean(user.email,240).toLowerCase()));}
+function belongs(row,user){const d=row.data||{},m=String(row.path||'').match(/^users\/([^/]+)/);if(!user)return false;if(m)return m[1]===user.id; // inside an account's space only its owner (team members: see teamAccess), never whoever an entry there names
+  return (row.id===user.id||d.uid===user.id||d.userUid===user.id||d.ownerUid===user.id||(!!clean(user.email,240)&&clean(d.email,240).toLowerCase()===clean(user.email,240).toLowerCase()));}
 async function linkedOwnerUid(user){if(!user)return'';const profile=await getDocument('users',user.id).catch(function(){return null});return clean(profile&&profile.data&&profile.data.ownerUid,240)||user.id;}
 async function canRead(row,user){if(belongs(row,user)||await isAdmin(user))return true;const ownerUid=await linkedOwnerUid(user),pathOwner=(String(row.path||'').match(/^users\/([^/]+)/)||[])[1]||'',dataOwner=clean((row.data||{}).ownerUid,240);return ownerUid!==user.id&&(ownerUid===pathOwner||ownerUid===dataOwner);}
 async function canWrite(path,id,data,user,known){
   if(!user)return false;
   if(await isAdmin(user))return true;
+  if(path==='subscriptionPayments'||/^users\/[^/]+\/posInvoices(\/|$)/.test(path))return false; // payment records: only our own functions write them
   // Ownership is decided from the path, the stored document and the verified
   // user - never from owner fields inside the request body, which the caller controls.
   const pathOwner=(String(path||'').match(/^users\/([^/]+)/)||[])[1]||'';
@@ -276,28 +278,47 @@ async function canWrite(path,id,data,user,known){
   const old=known!==undefined?known:await getDocument(path,id);
   if(old)return belongs({path,id,data:old.data},user)||teamAccess;
   if(pathOwner===user.id||teamAccess)return true;
+  if(path==='users')return id===user.id; // a profile is only ever made for oneself
   // a new document with the caller's own id, only outside other accounts' spaces
   if(!pathOwner&&id===user.id)return true;
   // New top-level document: it may only be created in the caller's own name.
   const d=data||{};
   return !pathOwner&&[d.uid,d.userUid,d.ownerUid].some(function(v){return v!=null&&String(v)===user.id});
 }
-async function hasTeamInvite(ownerUid,user){
-  if(!ownerUid||!user)return false;
+// An invitation is taken with the secret from its link, not with the e-mail address alone (addresses are not verified at sign-up).
+async function hasTeamInvite(ownerUid,user,token){
+  token=clean(token,240);if(!ownerUid||!user||!token)return false;
   const email=clean(user.email,240).toLowerCase();if(!email)return false;
   const rows=await queryDocuments('users/'+ownerUid+'/team',{fetchLimit:1000}).catch(function(){return[]});
-  return rows.some(function(row){const d=row.data||{};return clean(d.email,240).toLowerCase()===email&&(d.status==='pending'||d.status==='accepted');});
+  return rows.some(function(row){const d=row.data||{};return String(d.inviteToken||row.id)===token&&clean(d.email,240).toLowerCase()===email&&d.status==='pending'&&!(Date.parse(d.expiresAt||'')<=Date.now());});
 }
-// Own-profile writes may not self-grant platform admin or attach to someone else's workspace.
+// What decides whether the POS is paid for: written by our own functions (payments, the administrator portal), never by a browser.
+const POS_BILLING=/^(isTestAccount$|pos(Paid|NextPaymentDue|Subscription|AccountPaused|AccountStatus|IsTest|TestAccount|Trial|Payment|LastPayment|Billing|Invoice|Autopay|Onepay|Access))/;
+const TRIAL_MS=7*86400000; // as in new-account.js
+// The two things a browser may still say: a new account starts its trial, and the POS reports that its own payment is due.
+function billingFromBrowser(key,value,old,now){
+  const first=old[key]===undefined,due=String(old.posSubscriptionStatus||'')!=='paused'; // paused: disabled by an administrator
+  if(key==='isTestAccount'||key==='posPaid')return first&&value===false;
+  if(key==='posTrialStart')return first;
+  if(key==='posTrialEnd')return first&&Date.parse(value)<=now+TRIAL_MS+3600000; // an hour for a device clock that runs ahead
+  if(key==='posSubscriptionStatus')return due&&value==='payment-required'||first&&value==='trial';
+  if(key==='posAccountPaused')return due&&value===true;
+  if(key==='posPaymentReminderStatus')return due&&value==='due'||first&&value==='scheduled';
+  return key==='posPaymentReminderAt';
+}
+// Profile writes may not self-grant platform admin, attach to someone else's workspace or change what has been paid.
 async function sanitizeProfileWrite(path,id,data,user){
   data=data&&typeof data==='object'?data:{};
-  if(path!=='users'||!user||id!==user.id||await isAdmin(user))return data;
+  if(path!=='users'||!user||await isAdmin(user))return data;
   const out=Object.assign({},data),existing=await getDocument('users',id),old=existing&&existing.data||{};
   const keep=function(key){if(old[key]===undefined)delete out[key];else out[key]=old[key];};
   if('adminAccess'in out)keep('adminAccess');
   ['role','accountType','plan','currentPlan','lastPlan'].forEach(function(key){if(/^(platform_admin|admin)$/i.test(String(out[key]||'')))keep(key);});
-  const wanted=clean(out.ownerUid,240);
-  if(wanted&&wanted!==id&&wanted!==clean(old.ownerUid,240)&&!await hasTeamInvite(wanted,user)){keep('ownerUid');keep('isTeamMember');if('role'in out)keep('role');}
+  Object.keys(out).forEach(function(key){if(POS_BILLING.test(key)&&!billingFromBrowser(key,out[key],old,Date.now()))keep(key);});
+  if('posTrialEnd'in data&&!out.posTrialEnd&&!old.posTrialEnd)out.posTrialEnd=new Date(Date.now()+TRIAL_MS).toISOString(); // asked for too much: the normal trial, not one without an end
+  if(/test/i.test(String(out.customerType||'')))keep('customerType');
+  const wanted=clean(out.ownerUid,240),token=out.inviteToken;delete out.inviteToken;
+  if(wanted&&wanted!==id&&wanted!==clean(old.ownerUid,240)&&!await hasTeamInvite(wanted,user,token)){keep('ownerUid');keep('isTeamMember');if('role'in out)keep('role');}
   return out;
 }
 
