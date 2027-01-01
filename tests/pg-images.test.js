@@ -13,7 +13,7 @@ const url = process.env.TEST_DATABASE_URL;
 
 test('pictures on our own server', { skip: !url && 'TEST_DATABASE_URL is not set' }, async (t) => {
   const { Pool } = require('pg');
-  const wipe = new Pool({ connectionString: url, max: 1 }); // stays open: the lock keeps the other database tests waiting
+  const wipe = new Pool({ connectionString: url, max: 1, idleTimeoutMillis: 0 }); // stays open: the lock keeps the other database tests waiting
   assert.match((await wipe.query('select current_database() as name')).rows[0].name, /_test$/);
   await wipe.query('select pg_advisory_lock(1)');
   await wipe.query('drop schema if exists pos, accounts cascade; drop table if exists documents, images');

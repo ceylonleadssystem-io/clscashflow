@@ -4,8 +4,7 @@
 // at most 10 minutes (checked on every read). Orders never come here: they travel browser to browser on the local Wi-Fi.
 // Key = a 6-digit pairing code (first pairing) or the 24-hex pair id (reconnecting). Document id `k_<key>`.
 
-const { Databases } = require('node-appwrite');
-const { serverClient } = require('./appwrite');
+const { databases: db } = require('./appwrite');
 const { ADMIN_DATABASE_ID } = require('./admin-store');
 
 const COLLECTION = 'kds_pairs';
@@ -24,7 +23,6 @@ function checkSdp(sdp) {
   return sdp;
 }
 
-const db = () => new Databases(serverClient());
 const missingDoc = (e) => e && e.code === 404 && !/collection|database/i.test(String(e.type || ''));
 function wrap(e) {
   if (e && e.statusCode) return e;
