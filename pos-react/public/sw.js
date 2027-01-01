@@ -17,6 +17,7 @@ const isPosPage = (pathname) => pathname === "/" || /^\/(posv2|admin|automobile)
 function strategyFor(url, req, origin) {
 	if (req.method !== "GET") return "skip";
 	if (url.pathname.startsWith("/.netlify/")) return "skip"; // never cache API calls
+	if (url.pathname.endsWith("/asset-manifest.json")) return "skip"; // must describe the version the server has now
 	const cdn = url.href.startsWith("https://cdn.jsdelivr.net/npm/xlsx@");
 	if (url.origin !== origin && !cdn) return "skip";
 	if (req.mode === "navigate") return isPosPage(url.pathname) ? "page" : "skip";
