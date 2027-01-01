@@ -1,13 +1,11 @@
 'use strict';
-// The administration data on our own server: administrators, audit log, feature board and the short-lived connection requests of kitchen displays
+// The administration data on our own server: administrators, audit log and the short-lived connection requests of kitchen displays
 // and diagnostics. One readable table each, in the schema "admin", apart from the customers' data. The code that uses them (netlify/lib/admin-store.js,
-// kds-store.js, diagnostics-store.js and the kanban-board function) was written for Appwrite's Databases class, so this offers the calls they use under
+// kds-store.js and diagnostics-store.js) was written for Appwrite's Databases class, so this offers the calls they use under
 // the same names, with the same answers and error codes. Anything else is refused, never ignored.
 const TABLES = {
   admins: { email: 'text not null unique', name: 'text', role: "text not null default 'admin'", passwordHash: 'text not null', active: 'boolean not null default true', failedAttempts: 'integer not null default 0', lockedUntil: 'timestamptz', lastLoginAt: 'timestamptz' },
   audit_log: { at: 'timestamptz not null', adminEmail: 'text', action: 'text not null', target: 'text', detail: 'text' },
-  kanban_cards: { issue: 'integer', title: 'text not null', status: 'text not null', lastUpdateAt: 'timestamptz' },
-  kanban_updates: { cardId: 'text not null references admin.kanban_cards on delete cascade', message: 'text not null', author: 'text', at: 'timestamptz not null' },
   kds_pairs: { key: 'text not null', offer: 'text not null', answer: 'text', pairId: 'text', createdAt: 'timestamptz not null' },
   diag_signals: { uid: 'text not null', requestId: 'text not null', offer: 'text not null', answer: 'text', createdAt: 'timestamptz not null' }
 };
@@ -15,7 +13,7 @@ const snake = (name) => name.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());
 // "number" keeps the order in which the rows were made
 const SCHEMA = ['create schema if not exists admin',
   ...Object.entries(TABLES).map(([name, columns]) => `create table if not exists admin.${name} (id text primary key, number bigint generated always as identity, ${Object.entries(columns).map(([c, type]) => snake(c) + ' ' + type).join(', ')})`),
-  'create index if not exists audit_log_at on admin.audit_log (at desc)', 'create index if not exists kanban_updates_card on admin.kanban_updates (card_id, at)'].join(';\n');
+  'create index if not exists audit_log_at on admin.audit_log (at desc)'].join(';\n');
 const refuse = (code, type, message) => Object.assign(new Error(message), { code, type });
 
 function createAdminDb(pool) {

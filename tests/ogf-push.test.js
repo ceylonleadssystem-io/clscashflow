@@ -308,3 +308,46 @@ test('half of the sales: every second sale of the day is sent, the choice is mad
   // 100 means everything
   assert.equal(push.cleanConfig({ sendShare: 30 }).sendShare, 100);
 });
+
+test('when the record of what was sent cannot be read, nothing is sent and the record stays', async () => {
+  const stored = new Map(), down = new Set();
+  const lib = {
+    getDocument: async (c, id) => { if ([...down].some((d) => (c + '/' + id).includes(d))) throw new Error('database away'); return stored.has(c + '/' + id) ? { data: JSON.parse(JSON.stringify(stored.get(c + '/' + id))) } : null; },
+    upsertDocument: async (c, id, d) => { stored.set(c + '/' + id, JSON.parse(JSON.stringify(d))); },
+    queryDocuments: async () => { throw new Error('database away'); }
+  };
+  await setup([sale(1)]);
+  const live = Object.assign(push.realDeps(lib), { allowAnyUrl: true, now: () => clock }), go = () => push.runPush(UID, { deps: live, trigger: 'manual' });
+  stored.set('users/' + UID + '/pos/main', { payload: workspace });
+  await push.saveSecret(UID, live, 'r1', CLIENT.secret);
+  assert.equal((await go()).sent, 1);
+  for (const broken of [push.idOf(UID, 'state'), push.idOf(UID, 'secrets'), 'users/']) { down.add(broken); clock += 7200000; await assert.rejects(go(), /database away/); down.clear(); }
+  await assert.rejects(live.listAccounts(), /database away/);
+  down.add(push.idOf(UID, 'secrets')); await assert.rejects(push.saveSecret(UID, live, 'r2', 'x')); down.clear(); // would have wiped r1's secret
+  assert.equal((await go()).sent, 0);
+  assert.deepEqual(sentReceipts(), ['ORD-0001:Sales']);
+});
+
+test('a run that is stopped between two batches does not send the first one again', async () => {
+  await setup(Array.from({ length: 101 }, (_, i) => sale(i + 1, { createdAt: '2026-11-07T05:00:00.000Z' }))); // one more than a batch holds
+  const real = deps(); let calls = 0;
+  // the function is ended by the host after the first batch: nothing it would still do happens
+  const killed = Object.assign(deps(), { fetch: (u, i) => (/importpossales/.test(u) && ++calls > 1 ? new Promise(() => {}) : fetch(u, i)) });
+  push.runPush(UID, { deps: killed, trigger: 'manual' });
+  for (let n = 0; calls < 2 && n < 200; n++) await new Promise((r) => setTimeout(r, 10));
+  assert.equal(calls, 2);
+  clock += 300000; // the lock of the stopped run has passed
+  await push.runPush(UID, { deps: real, trigger: 'manual' });
+  assert.deepEqual(mall.batches.map((b) => b.records.length), [100, 1]);
+  assert.equal(new Set(sentReceipts()).size, 101);
+});
+
+test('a record that cannot be saved stops the run, says so, and the next run sends only the rest', async () => {
+  await setup([sale(1)]);
+  const flaky = deps(), put = flaky.putDoc; let saves = 0;
+  flaky.putDoc = async (...a) => { if (++saves === 2) throw new Error('database away'); return put(...a); };
+  await assert.rejects(push.runPush(UID, { deps: flaky, trigger: 'manual' }), /database away/);
+  assert.equal((await push.statusFor(UID, deps())).lastStatus, 'Error');
+  assert.equal((await run()).sent, 0);
+  assert.deepEqual(sentReceipts(), ['ORD-0001:Sales']);
+});

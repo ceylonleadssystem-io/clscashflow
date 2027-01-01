@@ -80,6 +80,22 @@ lock_ssh() {
 	sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication) '
 }
 
+job_timer() {
+	cat >"/etc/systemd/system/ceylonry-job-$1.timer" <<UNIT
+[Unit]
+Description=Times of the scheduled job $1
+
+[Timer]
+OnCalendar=$2
+Persistent=yes
+AccuracySec=5s
+Unit=ceylonry-job@$1.service
+
+[Install]
+WantedBy=timers.target
+UNIT
+}
+
 install_deploys() {
 	here=$(cd "$(dirname "$0")" && pwd)
 	[ -f "$here/deploy.sh" ] && [ -f "$here/Caddyfile" ] && [ -f "$here/functions.env.example" ] || die "copy the whole scripts/server folder, not only this script"
@@ -140,7 +156,8 @@ StartLimitIntervalSec=0
 [Service]
 User=functions
 EnvironmentFile=/etc/ceylonry/functions.env
-Environment=CONTEXT=production PORT=8787 CURRENT_LINK=/srv/ceylonry/current
+# TZ: the code was written for Netlify, where the clock is UTC
+Environment=CONTEXT=production TZ=UTC PORT=8787 CURRENT_LINK=/srv/ceylonry/current
 ExecStart=/usr/bin/node /srv/ceylonry/current/server/scripts/server/functions.cjs
 Restart=always
 RestartSec=2
@@ -155,11 +172,35 @@ PrivateTmp=yes
 [Install]
 WantedBy=multi-user.target
 UNIT
+	# The scheduled jobs. The timers always run; the jobs do nothing until SCHEDULED_JOBS=on is in functions.env (run-job.cjs says why).
+	cat >/etc/systemd/system/ceylonry-job@.service <<'UNIT'
+[Unit]
+Description=Scheduled job %i
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=functions
+EnvironmentFile=/etc/ceylonry/functions.env
+Environment=CONTEXT=production TZ=UTC
+ExecStart=/usr/bin/node /srv/ceylonry/current/server/scripts/server/run-job.cjs %i
+TimeoutStartSec=30min
+MemoryMax=2G
+StateDirectory=ceylonry
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UNIT
+	# the same times as in netlify.toml; Persistent: a run missed while the server was off is made up for
+	job_timer billing-scheduled '*-*-* 02:00:00 UTC'
+	job_timer ogf-push-scheduled '*:0/15'
 	caddy validate --config "$here/Caddyfile" --adapter caddyfile
 	install -m 644 "$here/Caddyfile" /etc/caddy/Caddyfile
 	systemctl daemon-reload
 	[ -d /srv/ceylonry/current/server ] || rm -f /srv/ceylonry/current/REVISION # built before the functions existed: makes the timer build it again
-	systemctl enable --now ceylonry-deploy.timer
+	systemctl enable --now ceylonry-deploy.timer ceylonry-job-billing-scheduled.timer ceylonry-job-ogf-push-scheduled.timer
 	systemctl enable ceylonry-functions
 	systemctl restart ceylonry-functions # also reads changed keys; keeps trying until the first version with functions is in place
 	systemctl reload caddy
