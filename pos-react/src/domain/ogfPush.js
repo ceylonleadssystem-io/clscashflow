@@ -47,6 +47,16 @@ export const formFrom = (saved) => {
 	};
 };
 
+// BREWLABS' POS ID, and who at OGF approved sending half of its sales
+const BREWLABS_ID = "CCB1-PS-26-00000033";
+const BREWLABS_AGREEMENT = "Approved by Sam (OGF)";
+
+/** The form with the share chosen. BREWLABS gets its approver filled in; every other business still has to name its own agreement. */
+export const withShare = (f, share) => {
+	const brewlabs = (f.registers || []).some((r) => r.posInterfaceCode === BREWLABS_ID);
+	return { ...f, sendShare: share, agreementRef: share === 50 && brewlabs && !String(f.agreementRef || "").trim() ? BREWLABS_AGREEMENT : f.agreementRef };
+};
+
 export const newRegister = (n = 1) => ({ id: "reg" + Date.now().toString(36) + n, name: "", locationId: "", deviceId: "", posInterfaceCode: "", clientId: "" });
 
 // OGF's live server: a business must never be pointed at it while testing

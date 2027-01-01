@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blankForm, formFrom, formProblems, newRegister, registerProblem, PAYMENT_ROWS, INTERVALS } from "../domain/ogfPush";
+import { blankForm, formFrom, formProblems, newRegister, registerProblem, withShare, PAYMENT_ROWS, INTERVALS } from "../domain/ogfPush";
 import { settingsGroups } from "../views/settings/SettingsHome";
 
 describe("Sales push settings (OGF only)", () => {
@@ -29,6 +29,13 @@ describe("Sales push settings (OGF only)", () => {
 		expect(blankForm()).toMatchObject({ sendShare: 100, agreementRef: "" });
 		expect(formProblems({ ...ok, sendShare: 50 })).toEqual(["Name the agreement with OGF (date and who confirmed it) before sending only half of the sales."]);
 		expect(formProblems({ ...ok, sendShare: 50, agreementRef: "22 Dec 2026, confirmed by OGF" })).toEqual([]);
+	});
+	it("fills in the approver for BREWLABS only, and keeps a reference already typed", () => {
+		const shop = (code, agreementRef = "") => ({ ...blankForm(), agreementRef, registers: [{ ...newRegister(), posInterfaceCode: code }] });
+		expect(withShare(shop("CCB1-PS-26-00000033"), 50).agreementRef).toBe("Approved by Sam (OGF)");
+		expect(withShare(shop("CCB1-PS-26-00000033", "typed"), 50).agreementRef).toBe("typed");
+		expect(withShare(shop("OTHER"), 50).agreementRef).toBe("");
+		expect(withShare(shop("CCB1-PS-26-00000033"), 100).agreementRef).toBe("");
 	});
 	it("refuses OGF's production address while testing, and a last day before the first day", () => {
 		const ok = { ...blankForm(), propertyCode: "CCB1", testBaseUrl: "https://d3dsrywsljg161.cloudfront.net", registers: [newRegister()] };
