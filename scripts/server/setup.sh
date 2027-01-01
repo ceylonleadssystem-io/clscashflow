@@ -94,6 +94,7 @@ Description=Update the site to the newest main branch
 [Service]
 Type=oneshot
 User=deploy
+EnvironmentFile=-/etc/ceylonry/deploy.env
 ExecStart=/usr/local/bin/ceylonry-deploy
 TimeoutStartSec=20min
 Nice=10
@@ -121,6 +122,11 @@ UNIT
 	sudo -u postgres psql -Atqc "select 1 from pg_roles where rolname = 'functions'" | grep -q 1 || sudo -u postgres createuser functions
 	sudo -u postgres psql -Atqc "select 1 from pg_database where datname = 'ceylonry'" | grep -q 1 || sudo -u postgres createdb -O functions ceylonry
 	install -d -m 700 /etc/ceylonry
+	# read by systemd as root; the value is filled in on the server only
+	[ -e /etc/ceylonry/deploy.env ] || install -m 600 /dev/stdin /etc/ceylonry/deploy.env <<'ENV'
+# GitHub token that can only read the clscashflow repository (Contents: read-only). Needed once the repository is private.
+#REPO_READ_TOKEN=
+ENV
 	if [ ! -e /etc/ceylonry/functions.env ]; then
 		install -m 600 "$here/functions.env.example" /etc/ceylonry/functions.env
 	fi

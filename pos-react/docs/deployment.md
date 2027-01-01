@@ -24,6 +24,10 @@ Function-side variables (never `VITE_`): `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_
 Netlify checklist for production: `VITE_AUTH_PROVIDER=appwrite`, `VITE_ADMIN_EMAILS` (or leave unset),
 `VITE_ADMIN_FUNCTION_URL`, `VITE_SEND_INVOICE_URL`, EmailJS ids (`VITE_EJS_*`), and the server `APPWRITE_*`.
 
+Private repository: the build needs `REPO_READ_TOKEN`, a fine-grained GitHub token made by the repository owner for this repository only, with
+*Contents: Read-only*. It is used to copy the print helper installers; without it their download links answer 404 after the next deploy. Set it in
+Netlify, and on the server in `/etc/ceylonry/deploy.env` (after `sudo bash setup.sh deploys`), where it also fetches the code.
+
 ## Releasing
 1. `npm test` and `npm run build` in `pos-react/`.
 2. Push the branch, open a PR to `main`, merge → Netlify deploys.

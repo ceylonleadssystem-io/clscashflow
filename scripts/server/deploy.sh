@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Keeps the server on the newest main branch: fetches it, builds it, and only then switches the site over. Started every minute by
-# ceylonry-deploy.timer (setup.sh deploys). The repository is public, so no key or password is needed here or on GitHub.
+# ceylonry-deploy.timer (setup.sh deploys). A private repository needs REPO_READ_TOKEN
+# (from /etc/ceylonry/deploy.env): a GitHub token that can only read this repository. The build uses it too, for the print helper installers.
 # Runs as the user "deploy", which has no admin rights, because a build runs whatever code is on main.
 # If a build fails the old version stays online, and the same version is tried again after 15 minutes.
 set -euo pipefail
@@ -9,6 +10,14 @@ REPO=${REPO:-https://github.com/ceylonleadssystem-io/clscashflow.git}
 BASE=${BASE:-/srv/ceylonry}
 # Only these are public. The repository also holds server code, tests and notes, so a new public folder must be added here.
 PUBLIC=(assets cashflow reservation-system app help downloads pos-react/dist sw.js robots.txt sitemap.xml llms.txt manifest.webmanifest)
+
+export GIT_TERMINAL_PROMPT=0 # fail instead of waiting for a password
+if [ -n "${REPO_READ_TOKEN:-}" ]; then
+	# through the environment, so the token is never in a command line, the address or src/.git/config
+	export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+	GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$REPO_READ_TOKEN" | base64 | tr -d '\n')"
+	export GIT_CONFIG_VALUE_0
+fi
 
 new=$(git ls-remote "$REPO" refs/heads/main | cut -f1)
 [ -n "$new" ] || { echo "GitHub gave no version for main" >&2; exit 1; }
