@@ -19,6 +19,7 @@ const KEEP_BATCHES = 60;
 const KEEP_SENT = 20000;
 const LOCK_MS = 4 * 60 * 1000;
 const APP_CODE = 'POS-02';
+const BREWLABS_ID = 'CCB1-PS-26-00000033';
 const PRODUCTION = /(^|\/\/)mims\.imonitor\.center/i; // OGF's live server: never for testing
 
 const idOf = (uid, kind) => crypto.createHash('sha256').update('ogf:' + kind + ':' + uid).digest('hex').slice(0, 36);
@@ -57,7 +58,8 @@ function cleanConfig(raw) {
     paymentMap: map,
     // agreed with OGF: send every second sale of the day only (100 = all, the normal case); the agreement must be named
     sendShare: Number(raw.sendShare) === 50 ? 50 : 100,
-    agreementRef: text(raw.agreementRef, 200),
+    // BREWLABS' half was approved by Sam at OGF, so its reference is filled in when none was typed
+    agreementRef: text(raw.agreementRef, 200) || (registers.some(function(r) { return r.posInterfaceCode === BREWLABS_ID || r.clientId === BREWLABS_ID; }) ? 'Approved by Sam (OGF)' : ''),
     registers
   };
 }

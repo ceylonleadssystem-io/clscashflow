@@ -309,3 +309,9 @@ test('half of the sales: every second sale of the day is sent, the choice is mad
   assert.ok(push.configProblems(push.cleanConfig(config({ sendShare: 50 })), { r1: 'x' }).some((p) => /agreement/.test(p)));
   assert.equal(push.cleanConfig({ sendShare: 30 }).sendShare, 100);
 });
+
+test("BREWLABS' approver is filled in on the server too, and for no other business", () => {
+  const reg = (id) => push.cleanConfig({ sendShare: 50, registers: [{ id: 'r1', posInterfaceCode: id, clientId: id }] }).agreementRef;
+  assert.equal(reg('CCB1-PS-26-00000033'), 'Approved by Sam (OGF)');
+  assert.equal(reg('OTHER'), '');
+});

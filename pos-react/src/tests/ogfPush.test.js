@@ -36,6 +36,10 @@ describe("Sales push settings (OGF only)", () => {
 		expect(withShare(shop("CCB1-PS-26-00000033", "typed"), 50).agreementRef).toBe("typed");
 		expect(withShare(shop("OTHER"), 50).agreementRef).toBe("");
 		expect(withShare(shop("CCB1-PS-26-00000033"), 100).agreementRef).toBe("");
+		// already on half when the page opens, or the register added afterwards: no message either
+		const half = { ...shop("CCB1-PS-26-00000033"), sendShare: 50, propertyCode: "CCB1", testBaseUrl: "https://d3dsrywsljg161.cloudfront.net" };
+		expect(formFrom(half).agreementRef).toBe("Approved by Sam (OGF)");
+		expect(formProblems(half).join()).not.toMatch(/agreement/);
 	});
 	it("refuses OGF's production address while testing, and a last day before the first day", () => {
 		const ok = { ...blankForm(), propertyCode: "CCB1", testBaseUrl: "https://d3dsrywsljg161.cloudfront.net", registers: [newRegister()] };

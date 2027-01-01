@@ -13,6 +13,19 @@ export const PAYMENT_ROWS = [
 
 export const INTERVALS = [15, 30, 60, 120, 240, 720];
 
+// BREWLABS' POS ID, and who at OGF approved sending half of its sales. Every other business names its own agreement
+const BREWLABS_ID = "CCB1-PS-26-00000033";
+const BREWLABS_AGREEMENT = "Approved by Sam (OGF)";
+
+/** The form with BREWLABS' approver filled in when it sends half and nothing was typed. */
+const withApprover = (f) =>
+	Number(f.sendShare) === 50 && !String(f.agreementRef || "").trim() && f.registers.some((r) => [r.posInterfaceCode, r.clientId].some((v) => String(v || "").trim() === BREWLABS_ID))
+		? { ...f, agreementRef: BREWLABS_AGREEMENT }
+		: f;
+
+/** The form with the share chosen. */
+export const withShare = (f, share) => withApprover({ ...f, sendShare: share });
+
 export const blankForm = () => ({
 	enabled: false,
 	environment: "test",
@@ -39,22 +52,12 @@ export const blankForm = () => ({
 export const formFrom = (saved) => {
 	const s = saved && typeof saved === "object" ? saved : {};
 	const b = blankForm();
-	return {
+	return withApprover({
 		...b,
 		...Object.fromEntries(Object.keys(b).filter((k) => s[k] !== undefined && s[k] !== null).map((k) => [k, s[k]])),
 		paymentMap: { ...(s.paymentMap || {}) },
 		registers: Array.isArray(s.registers) ? s.registers.map((r) => ({ id: "", name: "", locationId: "", deviceId: "", posInterfaceCode: "", clientId: "", ...r })) : [],
-	};
-};
-
-// BREWLABS' POS ID, and who at OGF approved sending half of its sales
-const BREWLABS_ID = "CCB1-PS-26-00000033";
-const BREWLABS_AGREEMENT = "Approved by Sam (OGF)";
-
-/** The form with the share chosen. BREWLABS gets its approver filled in; every other business still has to name its own agreement. */
-export const withShare = (f, share) => {
-	const brewlabs = (f.registers || []).some((r) => r.posInterfaceCode === BREWLABS_ID);
-	return { ...f, sendShare: share, agreementRef: share === 50 && brewlabs && !String(f.agreementRef || "").trim() ? BREWLABS_AGREEMENT : f.agreementRef };
+	});
 };
 
 export const newRegister = (n = 1) => ({ id: "reg" + Date.now().toString(36) + n, name: "", locationId: "", deviceId: "", posInterfaceCode: "", clientId: "" });
@@ -76,7 +79,7 @@ export function formProblems(f) {
 	const out = [];
 	if (!f.propertyCode.trim()) out.push("Enter the property code OGF gave you.");
 	const url = f.environment === "live" ? f.liveBaseUrl : f.testBaseUrl;
-	if (Number(f.sendShare) === 50 && !String(f.agreementRef || "").trim()) out.push("Name the agreement with OGF (date and who confirmed it) before sending only half of the sales.");
+	if (Number(f.sendShare) === 50 && !String(withApprover(f).agreementRef || "").trim()) out.push("Name the agreement with OGF (date and who confirmed it) before sending only half of the sales.");
 	if (f.sendFrom && f.sendTo && f.sendTo < f.sendFrom) out.push("The last day to send is before the first day.");
 	if (!url.trim()) out.push("Enter the " + f.environment + " server address.");
 	else if (f.environment === "test" && PRODUCTION.test(url)) out.push("That is OGF's production address. Use the UAT address for testing.");
