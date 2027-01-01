@@ -1,0 +1,572 @@
+{
+ "products": {
+  "table": "products",
+  "fields": {
+   "name": "string",
+   "type": "string",
+   "code": "string",
+   "category": "string",
+   "subcategory": "string",
+   "description": "string",
+   "cost": "number",
+   "price": "number",
+   "image": "string",
+   "imageFit": "string",
+   "imagePositionX": "number",
+   "imagePositionY": "number",
+   "imageSource": "string",
+   "stock": "number",
+   "unit": "string",
+   "supplier": "string",
+   "trackStock": "boolean",
+   "barcode": "string",
+   "modifierIds": "json",
+   "modifierRules": "json",
+   "recipe": "json",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "subcategories": {
+  "table": "subcategories",
+  "fields": {
+   "name": "string",
+   "parent": "string",
+   "updatedAt": "string"
+  }
+ },
+ "modifiers": {
+  "table": "modifier_groups",
+  "fields": {
+   "name": "string",
+   "mode": "string",
+   "required": "boolean",
+   "options": "json",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "customers": {
+  "table": "customers",
+  "fields": {
+   "name": "string",
+   "phone": "string",
+   "email": "string",
+   "birthday": "string",
+   "company": "string",
+   "address": "string",
+   "tags": "string",
+   "notes": "string",
+   "type": "string",
+   "discountEligible": "boolean",
+   "discountType": "string",
+   "discountValue": "number",
+   "discountExpiry": "string",
+   "discountNote": "string",
+   "lastFeedbackAt": "string",
+   "lastContactAt": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "customerCommunications": {
+  "table": "customer_communications",
+  "fields": {
+   "customerId": "string",
+   "type": "string",
+   "message": "string",
+   "at": "string",
+   "userId": "string",
+   "locationId": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "sales": {
+  "table": "sales",
+  "fields": {
+   "receipt": "string",
+   "orderNumber": "string",
+   "date": "string",
+   "createdAt": "string",
+   "customerId": "string",
+   "customerName": "string",
+   "customerPhone": "string",
+   "payment": "string",
+   "payments": "json",
+   "total": "number",
+   "cost": "number",
+   "profit": "number",
+   "receiptEmail": "string",
+   "receiptSentAt": "string",
+   "staffId": "string",
+   "cashShiftId": "string",
+   "status": "string",
+   "orderReference": "string",
+   "orderChannel": "string",
+   "platformOrderId": "string",
+   "openOrderId": "string",
+   "discount": "json",
+   "serviceCharge": "json",
+   "cashAmount": "number",
+   "cashDue": "number",
+   "cashTendered": "number",
+   "changeGiven": "number",
+   "originalTotal": "number",
+   "originalCost": "number",
+   "refunds": "json",
+   "refundAt": "string",
+   "refundReason": "string",
+   "refundBy": "string",
+   "voidAt": "string",
+   "voidReason": "string",
+   "voidBy": "string",
+   "voidAmount": "number",
+   "voidCashShiftId": "string",
+   "voidCashAmount": "number",
+   "inventoryDeducted": "boolean",
+   "inventoryRestored": "boolean",
+   "productStockDeducted": "boolean",
+   "productStockRestored": "boolean",
+   "printRequested": "boolean",
+   "committedAt": "string",
+   "locationId": "string",
+   "locationName": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "openOrders": {
+  "table": "open_orders",
+  "fields": {
+   "orderNumber": "string",
+   "openedAt": "string",
+   "updatedAt": "string",
+   "createdAt": "string",
+   "status": "string",
+   "staffId": "string",
+   "customerId": "string",
+   "orderReference": "string",
+   "orderChannel": "string",
+   "platformOrderId": "string",
+   "lines": "json",
+   "discount": "json",
+   "kitchenSentAt": "string",
+   "kitchenSendCount": "number",
+   "saleId": "string",
+   "closedAt": "string",
+   "voidedAt": "string",
+   "voidedBy": "string",
+   "voidReason": "string",
+   "locationId": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string"
+  }
+ },
+ "voidOrders": {
+  "table": "void_orders",
+  "fields": {
+   "at": "string",
+   "staffId": "string",
+   "lines": "json",
+   "total": "number",
+   "locationId": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "kitchenTickets": {
+  "table": "kitchen_tickets",
+  "fields": {
+   "orderId": "string",
+   "orderNumber": "string",
+   "reference": "string",
+   "destination": "string",
+   "status": "string",
+   "createdAt": "string",
+   "lines": "json",
+   "locationId": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "users": {
+  "table": "users",
+  "fields": {
+   "name": "string",
+   "role": "string",
+   "pin": "string",
+   "active": "boolean",
+   "commissionRate": "number",
+   "locationAccess": "string",
+   "locationIds": "json",
+   "clockInBehaviour": "string",
+   "registerBehaviour": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "timeEntries": {
+  "table": "time_entries",
+  "fields": {
+   "userId": "string",
+   "clockIn": "string",
+   "clockOut": "string",
+   "breaks": "json",
+   "locationId": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "cashShifts": {
+  "table": "cash_shifts",
+  "fields": {
+   "userId": "string",
+   "openedAt": "string",
+   "openingCash": "number",
+   "status": "string",
+   "expectedCash": "number",
+   "actualCash": "number",
+   "variance": "number",
+   "closedAt": "string",
+   "cashTenderedTotal": "number",
+   "changeGivenTotal": "number",
+   "netCashSales": "number",
+   "locationId": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "inventory": {
+  "table": "inventory_items",
+  "fields": {
+   "name": "string",
+   "sku": "string",
+   "type": "string",
+   "unit": "string",
+   "qty": "number",
+   "reorder": "number",
+   "cost": "number",
+   "supplier": "string",
+   "productId": "string",
+   "autoProductStock": "boolean",
+   "locationQuantities": "json",
+   "locationQuantityUpdatedAt": "json",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "stockMovements": {
+  "table": "stock_movements",
+  "fields": {
+   "itemId": "string",
+   "itemName": "string",
+   "at": "string",
+   "change": "number",
+   "balance": "number",
+   "reason": "string",
+   "note": "string",
+   "userId": "string",
+   "locationId": "string",
+   "businessId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "stockTransfers": {
+  "table": "stock_transfers",
+  "fields": {
+   "itemId": "string",
+   "fromLocationId": "string",
+   "toLocationId": "string",
+   "qty": "number",
+   "status": "string",
+   "note": "string",
+   "createdAt": "string",
+   "userId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "locations": {
+  "table": "locations",
+  "fields": {
+   "name": "string",
+   "code": "string",
+   "address": "string",
+   "phone": "string",
+   "email": "string",
+   "openingHours": "string",
+   "active": "boolean",
+   "receiptHeader": "string",
+   "receiptFooter": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "locationAudit": {
+  "table": "location_audit",
+  "fields": {
+   "businessId": "string",
+   "userId": "string",
+   "locationId": "string",
+   "sessionId": "string",
+   "deviceId": "string",
+   "action": "string",
+   "details": "string",
+   "at": "string",
+   "updatedAt": "string"
+  }
+ },
+ "supportAudit": {
+  "table": "support_audit",
+  "fields": {
+   "at": "string",
+   "action": "string",
+   "details": "string",
+   "session": "string",
+   "userId": "string",
+   "locationId": "string",
+   "sessionId": "string",
+   "updatedAt": "string"
+  }
+ },
+ "appointments": {
+  "table": "appointments",
+  "fields": {
+   "customerId": "string",
+   "serviceId": "string",
+   "time": "string",
+   "staffId": "string",
+   "status": "string",
+   "notes": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "memberships": {
+  "table": "memberships",
+  "fields": {
+   "customerId": "string",
+   "name": "string",
+   "discount": "number",
+   "status": "string",
+   "start": "string",
+   "end": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "prescriptions": {
+  "table": "prescriptions",
+  "fields": {
+   "customerId": "string",
+   "reference": "string",
+   "date": "string",
+   "prescriber": "string",
+   "status": "string",
+   "notes": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "medicineBatches": {
+  "table": "medicine_batches",
+  "fields": {
+   "itemId": "string",
+   "batchNumber": "string",
+   "quantity": "number",
+   "expiry": "string",
+   "received": "string",
+   "supplier": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "commissionPayments": {
+  "table": "commission_payments",
+  "fields": {
+   "userId": "string",
+   "amount": "number",
+   "from": "string",
+   "to": "string",
+   "paidAt": "string",
+   "recordedBy": "string",
+   "updatedAt": "string"
+  }
+ },
+ "vehicles": {
+  "table": "vehicles",
+  "fields": {
+   "customerId": "string",
+   "registration": "string",
+   "make": "string",
+   "model": "string",
+   "year": "string",
+   "colour": "string",
+   "category": "string",
+   "notes": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "detailPackages": {
+  "table": "detail_packages",
+  "fields": {
+   "name": "string",
+   "category": "string",
+   "price": "number",
+   "durationMin": "number",
+   "description": "string",
+   "supplies": "json",
+   "active": "boolean",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "detailJobs": {
+  "table": "detail_jobs",
+  "fields": {
+   "customerId": "string",
+   "vehicleId": "string",
+   "packageId": "string",
+   "packageName": "string",
+   "price": "number",
+   "discount": "number",
+   "scheduledAt": "string",
+   "address": "string",
+   "technicianId": "string",
+   "status": "string",
+   "paused": "boolean",
+   "notes": "string",
+   "inspection": "string",
+   "signedBy": "string",
+   "startedAt": "string",
+   "completedAt": "string",
+   "stockDeducted": "boolean",
+   "invoiceNumber": "string",
+   "invoicedAt": "string",
+   "payments": "json",
+   "saleId": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "suppliers": {
+  "table": "suppliers",
+  "fields": {
+   "name": "string",
+   "contact": "string",
+   "phone": "string",
+   "email": "string",
+   "address": "string",
+   "notes": "string",
+   "active": "boolean",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "purchaseOrders": {
+  "table": "purchase_orders",
+  "fields": {
+   "number": "string",
+   "supplierId": "string",
+   "supplierName": "string",
+   "status": "string",
+   "orderDate": "string",
+   "expectedDate": "string",
+   "locationId": "string",
+   "deliveryNote": "string",
+   "lines": "json",
+   "discountPct": "number",
+   "taxPct": "number",
+   "subtotal": "number",
+   "discount": "number",
+   "tax": "number",
+   "total": "number",
+   "notes": "string",
+   "history": "json",
+   "createdBy": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "goodsReceipts": {
+  "table": "goods_receipts",
+  "fields": {
+   "number": "string",
+   "purchaseOrderId": "string",
+   "poNumber": "string",
+   "supplierId": "string",
+   "supplierName": "string",
+   "receivedDate": "string",
+   "locationId": "string",
+   "lines": "json",
+   "notes": "string",
+   "receivedBy": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "supplierInvoices": {
+  "table": "supplier_invoices",
+  "fields": {
+   "number": "string",
+   "supplierInvoiceNo": "string",
+   "purchaseOrderId": "string",
+   "poNumber": "string",
+   "supplierId": "string",
+   "supplierName": "string",
+   "invoiceDate": "string",
+   "dueDate": "string",
+   "lines": "json",
+   "discountPct": "number",
+   "taxPct": "number",
+   "subtotal": "number",
+   "discount": "number",
+   "tax": "number",
+   "total": "number",
+   "expectedTotal": "number",
+   "totalDiff": "number",
+   "flags": "json",
+   "status": "string",
+   "notes": "string",
+   "history": "json",
+   "createdBy": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ },
+ "supplierPayments": {
+  "table": "supplier_payments",
+  "fields": {
+   "number": "string",
+   "invoiceId": "string",
+   "invoiceNumber": "string",
+   "supplierInvoiceNo": "string",
+   "supplierId": "string",
+   "supplierName": "string",
+   "amount": "number",
+   "date": "string",
+   "method": "string",
+   "reference": "string",
+   "note": "string",
+   "paidBy": "string",
+   "createdAt": "string",
+   "updatedAt": "string"
+  }
+ }
+}

@@ -150,6 +150,7 @@ async function getUserFromEvent(event) {
 }
 
 async function getDocument(path, id) {
+  if (external) return external.get(path, id);
   const stores = [storeFor(path), legacyStoreFor(path)].filter(Boolean);
   let unreadable = null;
   for (const store of stores) {
@@ -166,6 +167,7 @@ async function getDocument(path, id) {
 
 // Only the row's last-write time, without reading the (possibly multi-megabyte) data: lets a device ask "did anything change?" cheaply.
 async function getDocumentStamp(path, id) {
+  if (external) return external.head(path, id);
   for (const store of [storeFor(path), legacyStoreFor(path)].filter(Boolean)) {
     try {
       const row = await databases().getDocument(store.db, store.col, documentKey(path, id), [Query.select(['path', 'docId', 'ownerUid', 'updatedAt'])]);
@@ -177,6 +179,7 @@ async function getDocumentStamp(path, id) {
 
 // Write times of every document directly under a path (no data): one small request tells a device which of them changed.
 async function listStamps(path, limit) {
+  if (external) return external.stamps(path, Math.min(Number(limit) || 1000, 5000));
   const out = new Map();
   for (const store of [storeFor(path), legacyStoreFor(path)].filter(Boolean)) {
     const res = await databases().listDocuments(store.db, store.col, [Query.equal('path', [path]), Query.select(['docId', 'updatedAt', 'ownerUid']), Query.limit(Math.min(Number(limit) || 1000, 5000))]);
@@ -189,9 +192,9 @@ async function queryDocuments(path, options) {
   options = options || {};
   const limit = Math.min(Number(options.fetchLimit || 1000), 5000);
   // rows still waiting in the main database (before the POS move) are listed too; a row in the POS database wins
-  const stores = [storeFor(path), legacyStoreFor(path)].filter(Boolean);
+  const stores = external ? [] : [storeFor(path), legacyStoreFor(path)].filter(Boolean);
   const seen = new Set();
-  let rows = [];
+  let rows = external ? await external.list(path, limit) : [];
   for (const store of stores) {
     const result = await databases().listDocuments(store.db, store.col, [Query.equal('path', [path]), Query.limit(limit)]);
     // A large document whose chunk is missing (404) must not break the whole listing - skip it and log.
@@ -214,7 +217,9 @@ async function upsertDocument(path, id, data, merge, known) {
   const existing = merge ? (known !== undefined ? known : await getDocument(path, id)) : null;
   const next = Object.assign({}, existing ? existing.data : {}, normalizeData(data));
   Object.keys(next).forEach(function(key){ if(next[key] && next[key].__delete === true) delete next[key]; });
-  const now = new Date().toISOString(), serialized = packData(JSON.stringify(next));
+  const now = new Date().toISOString();
+  if (external) { await external.save(path, id, next, { now, ownerUid: ownerFrom(path, id, next), email: clean(next.email, 320) || null }); return { id, data: next, stamp: now }; }
+  const serialized = packData(JSON.stringify(next));
   const payload = { path, docId:id, data:serialized, ownerUid:ownerFrom(path,id,next), email:clean(next.email,320)||null, createdAt:now, updatedAt:now };
   const key = documentKey(path,id), store = storeFor(path);
   let current = null, oldChunkCount = 0;
@@ -244,6 +249,7 @@ async function upsertDocument(path, id, data, merge, known) {
 // Removes the row (and its split pieces) from the routed store and, while a move is in progress, from the old store too
 // so a deleted document cannot reappear from the fallback.
 async function deleteDocument(path,id){
+  if(external)return external.remove(path,id);
   for(const store of [storeFor(path),legacyStoreFor(path)].filter(Boolean)){
     try{
       const current=await databases().getDocument(store.db,store.col,documentKey(path,id));
@@ -291,6 +297,11 @@ async function sanitizeProfileWrite(path,id,data,user){
   return out;
 }
 
+// Our own server keeps the documents in PostgreSQL: it hands its store over here (scripts/server/pg-store.cjs). Netlify never does, so there
+// every function below uses Appwrite. Only where documents are kept changes; accounts and files are still Appwrite's.
+let external = null;
+function useStore(store) { external = store; }
+
 function snap(doc){return{id:doc&&doc.id||'',exists:!!doc,data:function(){return doc?Object.assign({},doc.data):undefined}}}
 function collection(path,filters,order,max){
   filters=filters||[];
@@ -327,4 +338,4 @@ function appwriteAdmin(){
   };
 }
 
-module.exports={ADMIN_EMAIL,APPWRITE_ENDPOINT,APPWRITE_PROJECT_ID,DATABASE_ID,COLLECTION_ID,POS_DATABASE_ID,POS_COLLECTION_ID,GM_DATABASE_ID,GM_COLLECTION_ID,isPosPath,isGmPath,storeFor,clean,headers,serverClient,databases,users,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,isAdmin,canRead,canWrite,sanitizeProfileWrite,appwriteAdmin};
+module.exports={ADMIN_EMAIL,APPWRITE_ENDPOINT,APPWRITE_PROJECT_ID,DATABASE_ID,COLLECTION_ID,POS_DATABASE_ID,POS_COLLECTION_ID,GM_DATABASE_ID,GM_COLLECTION_ID,isPosPath,isGmPath,storeFor,clean,headers,serverClient,databases,users,getUserFromEvent,getDocument,getDocumentStamp,listStamps,queryDocuments,upsertDocument,deleteDocument,newId,isAdmin,canRead,canWrite,sanitizeProfileWrite,appwriteAdmin,useStore};
