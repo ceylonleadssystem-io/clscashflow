@@ -22,7 +22,11 @@
     updateName:async function(name){return(await call('name',{name:name})).user},
     createRecovery:async function(email){await call('recover',{email:email})},
     updateRecovery:async function(userId,secret,password){await call('reset',{userId:userId,secret:secret,password:password})},
-    createOAuth2Session:function(){throw new Error('Google sign-in is not available. Please use your email and password.')}
+    // leaves the page for Google; the person comes back to `back`, signed in or with ?google=<why not>
+    createOAuth2Session:async function(_provider,back){location.assign((await call('google',{back:back})).url)}
   };
-  globalThis.Appwrite={Client:Client,Account:Account,ID:{unique:function(){return''}}}; // the server chooses the id
+  var WHY_NOT={cancelled:'Google sign-in was cancelled.',password:'This email address already has an account with a password. Please sign in with your password.',refused:'This Google account cannot be used here. Please use your email and password.',failed:'Google sign-in did not complete. Please try again.'};
+  // for the pages with a Google button: is it set up on this server, and why it did not work
+  var google={ready:async function(){try{return(await call('options')).google===true}catch(_){return false}},problem:function(){return WHY_NOT[new URLSearchParams(location.search).get('google')]||''}};
+  globalThis.Appwrite={Client:Client,Account:Account,google:google,ID:{unique:function(){return''}}}; // the server chooses the id
 })();

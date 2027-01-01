@@ -239,7 +239,9 @@ Exit: the function tests that touch documents pass against PostgreSQL.
 
 Built on Dev1, used together with the PostgreSQL storage when `DATABASE_URL` is set: `scripts/server/pg-accounts.cjs` (tables `accounts.users` and `accounts.tokens`) and `assets/account-client.js`, which `deploy.sh` puts in place of the Appwrite browser library, so the pages themselves did not change. It differs from the design below in these ways: the 15 minute token is looked up in the database instead of being a JWT, so signing out or deleting a user works at once and there is no signing key to protect; the session cookie lasts one year, as with Appwrite, and belongs to one address (`__Host-`).
 
-Still open: Google sign-in (the button on `accept-invite.html` says it is not available); moving the existing users with their password hashes; whether any flow relies on one sign-in being shared between the addresses (`dashboard.`, `admin.`, `pos.`), because the cookie is not; the independent security review. At the cutover, raise `CACHE_NAME` in `sw.js`, or browsers start once more with the old Appwrite library.
+Google sign-in is built as well (`docs/setup/google-sign-in.md`), off until its two settings are on the server.
+
+Still open: moving the existing users with their password hashes **and their Google identities** (Appwrite's list of identities, `providerUid`, into `accounts.google`: without it, a customer who has a password cannot use Google any more); whether any flow relies on one sign-in being shared between the addresses (`dashboard.`, `admin.`, `pos.`), because the cookie is not; the independent security review. At the cutover, raise `CACHE_NAME` in `sw.js`, or browsers start once more with the old Appwrite library.
 
 Build in the Node service:
 
@@ -250,7 +252,7 @@ Build in the Node service:
 * **Account creation**: sign-up from `pos-onboarding.html` and the admin portal "New POS account".
 * **Admin functions**: the places that use Appwrite's Users API: create, list (with paging), delete, update, set labels, and the admin sign-in in `admin-signin.js` (which today uses an Appwrite user). The separate POS admin login (`pos-admin-login.js`, scrypt) already works without Appwrite's users.
 * **Handoff between POS addresses**: `pos-handoff.js` uses `users.createToken` and the client uses `createSession(userId, secret)`. Replace with the one-time token table.
-* **Google sign-in**: needed, customers use it (answered 2027-01-01). To be built before customers move.
+* **Google sign-in**: needed, customers use it (answered 2027-01-01). Built, see above.
 * **Existing passwords**: migrate the hashes with their algorithm settings, and let the sign-in code verify the old format and re-hash with argon2id at first sign-in. If the hashes cannot be exported, send everyone a reset link at cutover.
 * Security review of this phase specifically (token lifetime, cookie flags, brute force, enumeration, recovery abuse).
 
