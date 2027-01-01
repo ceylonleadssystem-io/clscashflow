@@ -15,6 +15,11 @@ URL: `https://admin.<main domain>/` (for the live site https://admin.ceylonrylab
 2. In Netlify set `POS_ADMIN_TOKEN_SECRET` to a random string of at least 32 characters (for example `openssl rand -base64 48`).
 3. Add an administrator: run `node scripts/hash-admin-password.mjs`. It asks for the email (@ceylonrylabs.io), the name, a password (12+ characters typed twice, or leave empty to generate one that is shown once) and the Appwrite API key (databases scope, typed hidden), shows a summary, and after you confirm creates the record in `pos_admin` > `admins` (`active` = true, `failedAttempts` = 0). If the email already exists it updates that administrator instead (new password, active again, lock cleared). The key and password are never stored. For scripts, set `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD`, `APPWRITE_API_KEY` and `ADMIN_YES=1` to skip the questions.
 
+## On our own server (VPS)
+With `DATABASE_URL` set, the same data is in PostgreSQL, schema `admin` (`scripts/server/pg-admin.cjs`). The server makes the tables itself and `setup.sh deploys` makes `POS_ADMIN_TOKEN_SECRET`, so steps 1 and 2 are not needed. Add or update an administrator on the server with:
+
+`sudo -u functions env DATABASE_URL='socket://functions@/var/run/postgresql?db=ceylonry' node /srv/ceylonry/current/server/scripts/hash-admin-password.mjs`
+
 ## Changing or removing an administrator
 - New password: generate a new hash and paste it into `passwordHash`.
 - Remove access: set `active` = false (or delete the record). Existing sessions stop working on their next request.

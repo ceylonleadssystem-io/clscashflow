@@ -130,6 +130,7 @@ ENV
 	if [ ! -e /etc/ceylonry/functions.env ]; then
 		install -m 600 "$here/functions.env.example" /etc/ceylonry/functions.env
 	fi
+	grep -q '^POS_ADMIN_TOKEN_SECRET=.' /etc/ceylonry/functions.env || echo "POS_ADMIN_TOKEN_SECRET=$(openssl rand -hex 32)" >>/etc/ceylonry/functions.env # made here, shown nowhere
 	cat >/etc/systemd/system/ceylonry-functions.service <<'UNIT'
 [Unit]
 Description=Server functions (netlify/functions)

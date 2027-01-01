@@ -13,6 +13,7 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 const { siteUrl } = require('../../netlify/lib/security');
 const { createImages } = require('./images.cjs');
+const { createAdminDb } = require('./pg-admin.cjs');
 const POS = require('./pos-tables.json');
 
 const LINE = { id: 'string', productId: 'string', key: 'string', name: 'string', code: 'string', category: 'string', type: 'string', qty: 'number', price: 'number', cost: 'number', basePrice: 'number', image: 'string', modifiers: 'json', recipe: 'json', isDiscount: 'boolean', isServiceCharge: 'boolean' };
@@ -186,6 +187,7 @@ function createStore(pool, accounts, images) {
     } catch (error) { await client.query('rollback').catch((e) => { broken = e; }); throw error; } finally { client.release(broken); }
   }
   // one moment in time for the document and all its rows, also while another device saves
+  const adminDb = createAdminDb(pool);
   const reading = (work) => transaction('isolation level repeatable read read only', work);
 
   async function hydrate(client, doc) {
@@ -235,8 +237,9 @@ function createStore(pool, accounts, images) {
   }
 
   return {
-    accounts, images,
-    async migrate() { await transaction('', async (client) => { await client.query("select pg_advisory_xact_lock(hashtext('ceylonry schema'))"); await client.query(schemaSql().join(';\n')); await accounts.migrate(client); await images.migrate(client); }); },
+    accounts, images, adminDb,
+    ping: () => pool.query('select 1'),
+    async migrate() { await transaction('', async (client) => { await client.query("select pg_advisory_xact_lock(hashtext('ceylonry schema'))"); await client.query(schemaSql().join(';\n')); await accounts.migrate(client); await images.migrate(client); await adminDb.migrate(client); }); },
     // every document of one account except its profile, for deleting the account
     rowsOf: async (uid) => (await run(pool, 'select path, doc_id from documents where path = $1 or starts_with(path, $2)', ['users/' + uid, 'users/' + uid + '/'])).rows.map((r) => ({ path: r.path, docId: r.doc_id })),
     get: (path, id) => reading(async (client) => { const { rows } = await run(client, 'select * from documents where path = $1 and doc_id = $2', [path, id]); return rows.length ? hydrate(client, rows[0]) : null; }),
@@ -271,7 +274,7 @@ async function start(lib, connectionString, dataDir = process.env.STATE_DIRECTOR
   const images = createImages(pool, { dir: dataDir && path.join(dataDir, 'images'), site: siteUrl });
   const store = createStore(pool, require('./pg-accounts.cjs').createAccounts(pool, { adminEmail: lib.ADMIN_EMAIL }), images);
   await store.migrate();
-  const cleanUp = () => store.accounts.cleanUp().catch((error) => console.error('old sign-ins could not be removed', error.message));
+  const cleanUp = () => Promise.all([store.accounts.cleanUp(), store.adminDb.cleanUp()]).catch((error) => console.error('old sign-ins could not be removed', error.message));
   await cleanUp();
   setInterval(cleanUp, 3600000).unref();
   lib.useStore(store);

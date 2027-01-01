@@ -1,9 +1,9 @@
 // Feature board of the admin portal: one card per feature (GitHub issue labelled "enhancement") with messages and
 // updates under it. Everything lives in the separate administration database (collections kanban_cards and
 // kanban_updates, created by scripts/setup-admin-db.mjs) and only full administrators can read or change it.
-const { Databases, Query, ID } = require('node-appwrite');
+const { Query, ID } = require('node-appwrite');
 const { guard, reply } = require('../../lib/security');
-const { serverClient } = require('../../lib/appwrite');
+const { databases } = require('../../lib/appwrite');
 const { verifyToken, isAdminEmail, canUsePortal } = require('../../lib/admin-auth');
 const store = require('../../lib/admin-store');
 const log = require('../../lib/log').createLogger('kanban-board');
@@ -13,7 +13,7 @@ const MAX_MESSAGE = 4000;
 const REPO = process.env.KANBAN_GITHUB_REPO || 'ceylonleadssystem-io/clscashflow';
 
 // replaced in tests
-const deps = { db: function() { return new Databases(serverClient()); }, getAdmin: store.getAdmin, audit: store.audit, fetch: function(url, options) { return fetch(url, options); } };
+const deps = { db: databases, getAdmin: store.getAdmin, audit: store.audit, fetch: function(url, options) { return fetch(url, options); } };
 
 const fail = function(statusCode, message) { const e = new Error(message); e.statusCode = statusCode; return e; };
 

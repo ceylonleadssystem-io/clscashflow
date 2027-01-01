@@ -9,6 +9,7 @@
 // Nothing is written until you confirm. The API key and password are never printed or stored.
 //
 // Settings with defaults (override with environment variables): APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID, APPWRITE_ADMIN_DATABASE_ID.
+// On our own server it saves to PostgreSQL and asks for no key (docs/setup/pos-admin-portal.md): DATABASE_URL is set there.
 // For scripts: ADMIN_EMAIL, ADMIN_NAME, ADMIN_ROLE (admin or support), ADMIN_PASSWORD and APPWRITE_API_KEY answer the matching questions;
 // add ADMIN_YES=1 to skip the final confirmation. Run scripts/setup-admin-db.mjs first if the database does not exist yet
 // (run it again on an existing database to add the account type field).
@@ -18,7 +19,8 @@ import { createRequire } from "node:module";
 import { createInterface } from "node:readline/promises";
 import { Client, Databases, ID, Query } from "node-appwrite";
 
-const { hashPassword, verifyPassword } = createRequire(import.meta.url)("../netlify/lib/admin-auth.js");
+const require = createRequire(import.meta.url);
+const { hashPassword, verifyPassword } = require("../netlify/lib/admin-auth.js");
 
 const endpoint = process.env.APPWRITE_ENDPOINT || "https://sgp.cloud.appwrite.io/v1";
 const project = process.env.APPWRITE_PROJECT_ID || "6a947d6e0012c551dfde";
@@ -94,9 +96,11 @@ const hash = hashPassword(password);
 if (!verifyPassword(password, hash)) fail("Internal self-check failed. Nothing was created.");
 
 // 3. where
-const key = process.env.APPWRITE_API_KEY || (await askHidden("Appwrite API key (databases scope, input hidden): "));
+const own = process.env.DATABASE_URL;
+const pool = own && new (require("pg").Pool)({ connectionString: own, max: 1 });
+const key = own || process.env.APPWRITE_API_KEY || (await askHidden("Appwrite API key (databases scope, input hidden): "));
 if (!key) fail("An Appwrite API key is needed to save the administrator.");
-const db = new Databases(new Client().setEndpoint(endpoint).setProject(project).setKey(key));
+const db = own ? require("./server/pg-admin.cjs").createAdminDb(pool) : new Databases(new Client().setEndpoint(endpoint).setProject(project).setKey(key));
 
 let existing;
 try {
@@ -121,7 +125,7 @@ console.log(`  Email     ${email}`);
 console.log(`  Name      ${name || "(none)"}`);
 console.log(`  Type      ${role === "support" ? "support (live support only)" : "admin (everything in the portal)"}`);
 console.log(`  Password  ${generated ? "generated (shown after saving)" : "the one you typed"}`);
-console.log(`  Database  ${DB} > admins on project ${project}`);
+console.log(own ? "  Database  admin.admins in PostgreSQL on this server" : `  Database  ${DB} > admins on project ${project}`);
 console.log(`  Action    ${existing ? "UPDATE the existing administrator: new password, account set active, lock cleared" : "CREATE a new administrator"}\n`);
 if (process.env.ADMIN_YES !== "1" && !/^y(es)?$/i.test(await ask("Save to the database? (y/N): "))) fail("Cancelled. Nothing was written.");
 
@@ -135,7 +139,9 @@ try {
 	fail("Could not save: " + (e.message || e));
 }
 rl.close();
+if (own) await pool.end();
 
 console.log(`\nSaved: ${existing ? "updated" : "created"} administrator ${email}.`);
 console.log(generated ? `\nPassword (shown once, save it in your password manager):\n${password}\n` : "\nSign in with the password you typed.\n");
-console.log("Sign in at https://admin.ceylonrylabs.io/. The API key was not stored; you can remove it from Appwrite if it was created only for this.");
+if (own) console.log("Sign in at the admin portal of this server.");
+else console.log("Sign in at https://admin.ceylonrylabs.io/. The API key was not stored; you can remove it from Appwrite if it was created only for this.");

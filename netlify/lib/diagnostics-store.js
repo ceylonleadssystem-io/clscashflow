@@ -4,8 +4,7 @@
 // one SDP answer, no log data) per account in `diag_signals` of the admin database. Document id `s_<uid>`,
 // one per account (a new request overwrites it), 10-minute TTL checked lazily on every read.
 
-const { Databases } = require('node-appwrite');
-const { serverClient } = require('./appwrite');
+const { databases: db } = require('./appwrite');
 const { ADMIN_DATABASE_ID } = require('./admin-store');
 
 const COLLECTION = 'diag_signals';
@@ -33,7 +32,6 @@ function checkSdp(sdp) {
   return sdp;
 }
 
-const db = () => new Databases(serverClient());
 const missingDoc = (e) => e && e.code === 404 && !/collection|database/i.test(String(e.type || ''));
 function unavailable(e) {
   const err = new Error('Diagnostics signalling is not available. Run node scripts/setup-admin-db.mjs once to create the "' + COLLECTION + '" collection.');

@@ -9,8 +9,7 @@ class FakeDatabases {
   async updateDocument(db, col, id, data) { await this.getDocument(db, col, id); rows.set(id, Object.assign({}, rows.get(id), data)); }
   async deleteDocument(db, col, id) { await this.getDocument(db, col, id); rows.delete(id); }
 }
-stub('node-appwrite', { Databases: FakeDatabases });
-stub('../netlify/lib/appwrite', { serverClient: () => ({}) });
+stub('../netlify/lib/appwrite', { databases: () => new FakeDatabases() });
 stub('../netlify/lib/admin-store', { ADMIN_DATABASE_ID: 'pos_admin' });
 const store = require('../netlify/lib/kds-store');
 

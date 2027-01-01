@@ -52,12 +52,13 @@ function headers(extra) {
 }
 
 function serverClient() {
+  if (external) throw new Error('Appwrite is not used on this server.'); // the data is in our own database: nothing may slip past it
   const key = process.env.APPWRITE_API_KEY || '';
   if (!key) { const error = new Error('Appwrite is not configured.'); error.statusCode = 500; throw error; }
   return new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID).setKey(key);
 }
 
-function databases() { return new Databases(serverClient()); }
+function databases() { return external ? external.adminDb : new Databases(serverClient()); } // on our own server: the administration tables (scripts/server/pg-admin.cjs)
 function users() { return external ? external.accounts.users : new Users(serverClient()); }
 function documentKey(path, id) { return crypto.createHash('sha256').update(path + '\0' + id).digest('hex').slice(0, 36); }
 function normalizeData(data) { return data && typeof data === 'object' && !Array.isArray(data) ? Object.assign({}, data) : {}; }
