@@ -10,7 +10,7 @@ import { isOwnerRole } from "../../config/roles";
 import { findApprover } from "../../domain/salesLog";
 import { DetailDrawer, EmptyState } from "../../components/settings/kit/entities";
 import { PageHeader, SectionCard, SelectRow, SettingRow, TextRow, ToggleRow } from "../../components/settings/kit/rows";
-import { INTERVALS, PAYMENT_ROWS, formFrom, formProblems, newRegister, registerProblem, withShare } from "../../domain/ogfPush";
+import { INTERVALS, PAYMENT_ROWS, formFrom, formProblems, newRegister, registerProblem } from "../../domain/ogfPush";
 import { ogfCall } from "../../services/ogfPush";
 import { useData } from "../../store/DataProvider";
 import { usePos } from "../../store/PosProvider";
@@ -197,7 +197,7 @@ function SalesPushContent() {
 					label="Share of sales sent"
 					value={String(form.sendShare)}
 					options={[{ value: "100", label: "All sales" }, { value: "50", label: "Every second sale" }]}
-					onChange={(v) => setForm((f) => withShare(f, Number(v)))}
+					onChange={(v) => set("sendShare")(Number(v))}
 				/>
 				<SelectRow id="op-refund" label="Refund of part of a sale is sent as" help="Return = the goods come back. Exchange is not supported." value={form.refundType} options={[{ value: "Refund", label: "Refund" }, { value: "Return", label: "Return" }]} onChange={set("refundType")} />
 				<TextRow id="op-cur" label="Sales currency" help="OGF's base currency code." value={form.salesCurrency} max={8} onChange={(v) => set("salesCurrency")(v.toUpperCase())} />

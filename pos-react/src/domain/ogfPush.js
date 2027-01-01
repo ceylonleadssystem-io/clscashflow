@@ -30,7 +30,6 @@ export const blankForm = () => ({
 	noOfItems: "quantity",
 	refundType: "Refund",
 	sendShare: 100,
-	agreementRef: "",
 	paymentMap: {},
 	registers: [],
 });
@@ -45,16 +44,6 @@ export const formFrom = (saved) => {
 		paymentMap: { ...(s.paymentMap || {}) },
 		registers: Array.isArray(s.registers) ? s.registers.map((r) => ({ id: "", name: "", locationId: "", deviceId: "", posInterfaceCode: "", clientId: "", ...r })) : [],
 	};
-};
-
-// BREWLABS' POS ID, and who at OGF approved sending half of its sales
-const BREWLABS_ID = "CCB1-PS-26-00000033";
-const BREWLABS_AGREEMENT = "Approved by Sam (OGF)";
-
-/** The form with the share chosen. BREWLABS gets its approver filled in; every other business still has to name its own agreement. */
-export const withShare = (f, share) => {
-	const brewlabs = (f.registers || []).some((r) => r.posInterfaceCode === BREWLABS_ID);
-	return { ...f, sendShare: share, agreementRef: share === 50 && brewlabs && !String(f.agreementRef || "").trim() ? BREWLABS_AGREEMENT : f.agreementRef };
 };
 
 export const newRegister = (n = 1) => ({ id: "reg" + Date.now().toString(36) + n, name: "", locationId: "", deviceId: "", posInterfaceCode: "", clientId: "" });
@@ -76,7 +65,6 @@ export function formProblems(f) {
 	const out = [];
 	if (!f.propertyCode.trim()) out.push("Enter the property code OGF gave you.");
 	const url = f.environment === "live" ? f.liveBaseUrl : f.testBaseUrl;
-	if (Number(f.sendShare) === 50 && !String(f.agreementRef || "").trim()) out.push("Name the agreement with OGF (date and who confirmed it) before sending only half of the sales.");
 	if (f.sendFrom && f.sendTo && f.sendTo < f.sendFrom) out.push("The last day to send is before the first day.");
 	if (!url.trim()) out.push("Enter the " + f.environment + " server address.");
 	else if (f.environment === "test" && PRODUCTION.test(url)) out.push("That is OGF's production address. Use the UAT address for testing.");
