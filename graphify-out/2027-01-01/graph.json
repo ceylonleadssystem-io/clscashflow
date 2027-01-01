@@ -4413,7 +4413,7 @@
       "file_type": "code",
       "norm_label": "appwriteadmin()",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L342"
+      "source_location": "L343"
     },
     {
       "id": "netlify_lib_appwrite_appwriteadmin_firestore",
@@ -4425,7 +4425,7 @@
       "file_type": "code",
       "norm_label": "firestore()",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L343"
+      "source_location": "L344"
     },
     {
       "id": "netlify_lib_security_allowedorigins",
@@ -19605,7 +19605,7 @@
       "file_type": "code",
       "norm_label": "ownstore()",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L328"
+      "source_location": "L329"
     },
     {
       "id": "netlify_lib_apps_used_appsused",
@@ -30981,7 +30981,7 @@
       "file_type": "code",
       "norm_label": "collection()",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L331"
+      "source_location": "L332"
     },
     {
       "id": "netlify_lib_appwrite_databases",
@@ -31269,7 +31269,7 @@
       "file_type": "code",
       "norm_label": "snap()",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L330"
+      "source_location": "L331"
     },
     {
       "id": "netlify_lib_appwrite_splitutf8",
@@ -31353,7 +31353,7 @@
       "file_type": "code",
       "norm_label": "usestore()",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L327"
+      "source_location": "L328"
     },
     {
       "id": "netlify_lib_appwrite_utf8length",
@@ -94404,7 +94404,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L349",
+      "source_location": "L350",
       "weight": 1.0
     },
     {
@@ -94416,7 +94416,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L357",
+      "source_location": "L358",
       "weight": 1.0
     },
     {
@@ -94428,7 +94428,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L343",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -94548,7 +94548,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L334",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -94560,7 +94560,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L334",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -94572,7 +94572,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L334",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -94584,7 +94584,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L334",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -94596,7 +94596,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L334",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -94608,7 +94608,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L334",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -94620,7 +94620,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L339",
+      "source_location": "L340",
       "weight": 1.0
     },
     {
@@ -95292,7 +95292,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L319",
+      "source_location": "L320",
       "weight": 1.0
     },
     {
@@ -95304,7 +95304,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L320",
+      "source_location": "L321",
       "weight": 1.0
     },
     {
@@ -246279,7 +246279,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L330",
+      "source_location": "L331",
       "weight": 1.0
     },
     {
@@ -246290,7 +246290,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L331",
+      "source_location": "L332",
       "weight": 1.0
     },
     {
@@ -290295,7 +290295,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290307,7 +290307,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290319,7 +290319,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290331,7 +290331,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290343,7 +290343,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290355,7 +290355,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290367,7 +290367,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290379,7 +290379,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290391,7 +290391,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290403,7 +290403,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290415,7 +290415,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290427,7 +290427,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290439,7 +290439,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290451,7 +290451,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290463,7 +290463,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290475,7 +290475,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290487,7 +290487,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290499,7 +290499,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290511,7 +290511,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290523,7 +290523,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290535,7 +290535,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290547,7 +290547,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290559,7 +290559,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290571,7 +290571,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L367",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -290583,7 +290583,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "netlify/lib/appwrite.js",
-      "source_location": "L346",
+      "source_location": "L347",
       "weight": 1.0
     },
     {

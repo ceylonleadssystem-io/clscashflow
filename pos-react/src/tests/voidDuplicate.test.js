@@ -9,7 +9,7 @@ import { nextOrderNumber } from "../domain/orders";
 
 // the server's own merge, taken out of the function (it is not exported)
 const src = readFileSync(createRequire(import.meta.url).resolve("../../../netlify/functions/appwrite-docs.js"), "utf8");
-const serverMerge = new Function(src.slice(src.indexOf("function itemTime"), src.indexOf("// The admin portal controls")) + src.slice(src.indexOf("function mergePosPayload"), src.indexOf("// Logs which client-supplied")) + "return mergePosPayload;")();
+const serverMerge = new Function(src.slice(src.indexOf("function itemTime"), src.indexOf("const POS_PATH")) + src.slice(src.indexOf("function mergePosPayload"), src.indexOf("// Logs which client-supplied")) + "return mergePosPayload;")();
 
 describe("voiding a duplicate sale", () => {
 	let h, real, twin, cloud;
