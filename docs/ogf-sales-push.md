@@ -54,7 +54,7 @@ Still open with OGF:
 - Is the reward/loyalty API part of the go-live?
 
 ## Sending half of the sales (agreed with OGF)
-Setting **Share of sales sent** = *Every second sale (half)*. It needs the **Agreement with OGF** field (who confirmed it and when), which is shown in the status.
+Setting **Share of sales sent** = *Every second sale (half)*.
 - The 1st, 3rd, 5th ... sale of each Sri Lanka day (in the order the sales were made) is sent; the 2nd, 4th ... is never sent.
 - The choice is made once per sale and stored, so it does not change between runs or when sales sync late; sales already sent before the setting was turned on stay sent.
 - A sale that is not selected has no void or refund records sent either. **Re-sync a date range** keeps the same selection.

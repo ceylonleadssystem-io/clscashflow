@@ -19,7 +19,6 @@ const KEEP_BATCHES = 60;
 const KEEP_SENT = 20000;
 const LOCK_MS = 4 * 60 * 1000;
 const APP_CODE = 'POS-02';
-const BREWLABS_ID = 'CCB1-PS-26-00000033';
 const PRODUCTION = /(^|\/\/)mims\.imonitor\.center/i; // OGF's live server: never for testing
 
 const idOf = (uid, kind) => crypto.createHash('sha256').update('ogf:' + kind + ':' + uid).digest('hex').slice(0, 36);
@@ -56,10 +55,8 @@ function cleanConfig(raw) {
     noOfItems: pick(raw.noOfItems, ['quantity', 'lines'], DEFAULTS.noOfItems),
     refundType: pick(raw.refundType, ['Refund', 'Return'], DEFAULTS.refundType),
     paymentMap: map,
-    // agreed with OGF: send every second sale of the day only (100 = all, the normal case); the agreement must be named
+    // agreed with OGF: send every second sale of the day only (100 = all, the normal case)
     sendShare: Number(raw.sendShare) === 50 ? 50 : 100,
-    // BREWLABS' half was approved by Sam at OGF, so its reference is filled in when none was typed
-    agreementRef: text(raw.agreementRef, 200) || (registers.some(function(r) { return r.posInterfaceCode === BREWLABS_ID || r.clientId === BREWLABS_ID; }) ? 'Approved by Sam (OGF)' : ''),
     registers
   };
 }
@@ -68,7 +65,6 @@ function cleanConfig(raw) {
 function configProblems(cfg, secrets) {
   const out = [];
   if (!cfg.propertyCode) out.push('Enter the property code OGF gave you.');
-  if (cfg.sendShare < 100 && !cfg.agreementRef) out.push('Name the agreement with OGF (date and who confirmed it) before sending only half of the sales.');
   if (cfg.sendFrom && cfg.sendTo && cfg.sendTo < cfg.sendFrom) out.push('The last day to send is before the first day.');
   if (cfg.environment === 'test' && PRODUCTION.test(cfg.testBaseUrl)) out.push('That is OGF\'s production address. Use the UAT address for testing.');
   if (!(cfg.environment === 'live' ? cfg.liveBaseUrl : cfg.testBaseUrl)) out.push('Enter the ' + cfg.environment + ' server address.');

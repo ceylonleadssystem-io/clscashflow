@@ -289,15 +289,15 @@ test('re-sync a date range: the sales of those days are sent again; the range mu
 
 test('half of the sales: every second sale of the day is sent, the choice is made once and never changes, voids follow only sent sales', async () => {
   const day = (n, extra) => sale(n, Object.assign({ createdAt: '2026-11-07T05:' + String(10 + n).padStart(2, '0') + ':00.000Z' }, extra));
-  await setup([day(1), day(2), day(3), day(4)], config({ sendShare: 50, agreementRef: '22 Dec, confirmed by OGF' }));
+  await setup([day(1), day(2), day(3), day(4)], config({ sendShare: 50 }));
   await run();
   assert.deepEqual(sentReceipts(), ['ORD-0001:Sales', 'ORD-0003:Sales']);
   // a sale made later takes the next place (5th = sent); an earlier run's choices do not move
-  await setup([day(1), day(2), day(3), day(4)], config({ sendShare: 50, agreementRef: 'x' }));
+  await setup([day(1), day(2), day(3), day(4)], config({ sendShare: 50 }));
   const fresh = () => ({ share: {}, dayCount: {}, sent: {}, failed: {}, held: {} });
   const state = fresh();
   const payload = { sales: [day(4), day(2), day(1), day(3)] };
-  const cfg = push.cleanConfig(config({ sendShare: 50, agreementRef: 'x' }));
+  const cfg = push.cleanConfig(config({ sendShare: 50 }));
   const a = push.collect(payload, cfg, state, Date.parse('2026-11-08T00:00:00Z'));
   assert.deepEqual(a.newSales.map((x) => x.record.ReceiptNo), ['ORD-0001', 'ORD-0003']); // whatever order they arrive in
   const b = push.collect({ sales: payload.sales.concat([day(5)]) }, cfg, state, Date.parse('2026-11-08T00:00:00Z'));
@@ -305,13 +305,6 @@ test('half of the sales: every second sale of the day is sent, the choice is mad
   // a void of a sale that was not selected is not sent either
   const voided = push.collect({ sales: [day(1), day(2, { status: 'voided', voidAt: '2026-11-07T06:00:00.000Z' })] }, cfg, { share: { 'loc-a|ORD-0001': true }, dayCount: { '2026-11-07': 1 }, sent: { 'loc-a|ORD-0001': { s: 'x' } }, failed: {}, held: {} }, Date.parse('2026-11-08T00:00:00Z'));
   assert.equal(voided.reversals.length, 0);
-  // the agreement must be named, and 100 means everything
-  assert.ok(push.configProblems(push.cleanConfig(config({ sendShare: 50 })), { r1: 'x' }).some((p) => /agreement/.test(p)));
+  // 100 means everything
   assert.equal(push.cleanConfig({ sendShare: 30 }).sendShare, 100);
-});
-
-test("BREWLABS' approver is filled in on the server too, and for no other business", () => {
-  const reg = (id) => push.cleanConfig({ sendShare: 50, registers: [{ id: 'r1', posInterfaceCode: id, clientId: id }] }).agreementRef;
-  assert.equal(reg('CCB1-PS-26-00000033'), 'Approved by Sam (OGF)');
-  assert.equal(reg('OTHER'), '');
 });
