@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { Client, Account, Databases, Users, Query, ID } = require('node-appwrite');
+const { refuseChanges } = require('./closed');
 
 const APPWRITE_ENDPOINT = process.env.APPWRITE_ENDPOINT || 'https://sgp.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = process.env.APPWRITE_PROJECT_ID || '6a947d6e0012c551dfde';
@@ -55,7 +56,9 @@ function serverClient() {
   if (external) throw new Error('Appwrite is not used on this server.'); // the data is in our own database: nothing may slip past it
   const key = process.env.APPWRITE_API_KEY || '';
   if (!key) { const error = new Error('Appwrite is not configured.'); error.statusCode = 500; throw error; }
-  return new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID).setKey(key);
+  const client = new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID).setKey(key), call = client.call;
+  client.call = async function(method) { refuseChanges(method); return call.apply(client, arguments); }; // every database, account and picture request goes through here
+  return client;
 }
 
 function databases() { return external ? external.adminDb : new Databases(serverClient()); } // on our own server: the administration tables (scripts/server/pg-admin.cjs)

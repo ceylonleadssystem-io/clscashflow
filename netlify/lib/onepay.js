@@ -7,6 +7,7 @@
 
 const crypto = require('crypto');
 const billing = require('./billing-cycle');
+const { refuseChanges } = require('./closed');
 
 const API = 'https://api.onepay.lk/v4';
 const TIERS = ['starter', 'business', 'pro']; // Enterprise is a one-time, quoted price: not sold by card
@@ -29,6 +30,7 @@ function verifySignature(secret, rawBody, header, nowSeconds) {
 
 // One call to the Billing API. POSTs carry an Idempotency-Key so a retry never charges or subscribes twice.
 async function api(method, path, body, idempotencyKey, fetchImpl) {
+  refuseChanges(method); // no charge whose result could not be saved
   const token = process.env.ONEPAY_APP_TOKEN;
   if (!token) throw Object.assign(new Error('OnePay is not configured.'), { statusCode: 503 });
   const headers = { Authorization: token };

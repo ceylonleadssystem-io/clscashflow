@@ -18,6 +18,7 @@ const { getAppwriteCompat } = await import("../services/appwrite/appwriteCompat"
 const require = createRequire(import.meta.url);
 const lib = require("../../../netlify/lib/appwrite.js");
 const { handler } = require("../../../netlify/functions/appwrite-docs.js");
+const { refuseChanges } = require("../../../netlify/lib/closed.js");
 
 let doc = null, stamp = 0, saves = 0;
 const copy = (x) => JSON.parse(JSON.stringify(x));
@@ -27,7 +28,7 @@ const memory = {
 	head: async (path, id) => ({ exists: isMain(path, id) && !!doc, stamp: "s" + stamp, ownerUid: "uid1" }),
 	list: async () => [],
 	stamps: async () => new Map(),
-	save: async (path, id, data) => void (isMain(path, id) && ((doc = copy(data)), stamp++, saves++)),
+	save: async (path, id, data) => void (refuseChanges("POST"), isMain(path, id) && ((doc = copy(data)), stamp++, saves++)),
 	remove: async () => {},
 	accounts: { userOf: async () => ({ id: "uid1", email: "owner@test.lk", name: "Owner" }) },
 };
@@ -93,3 +94,28 @@ it("keeps the administrator's plan while sales and ordinary settings go both way
 	await settle(second);
 	expect(saves - before).toBeLessThanOrEqual(2);
 }, 30000);
+
+it("keeps selling while the site is closed for the move, says so, and sends the sale afterwards", async () => {
+	const statuses = [];
+	first.sync.onStatus = (s) => statuses.push(s);
+	const cloudSales = () => doc.payload.sales.length;
+	await settle(first.sync);
+	const before = cloudSales();
+	vi.stubEnv("SITE_CLOSED", "on");
+	try {
+		expect((await first.svc.sales.completeSale({ cart: [line(tea, 1)], discount: noDiscount, payment: "Card" })).sale).toBeTruthy();
+		first.sync.markPending();
+		await first.sync.syncNow();
+		expect(statuses.at(-1)).toMatchObject({ state: "offline", message: expect.stringContaining("keep selling") });
+		expect(first.sync.isPending()).toBe(true);
+		expect(cloudSales()).toBe(before);
+		await second.pull(); // reading goes on
+		expect(second.failures).toBe(0);
+	} finally {
+		vi.unstubAllEnvs();
+	}
+	await first.sync.retry();
+	await settle(first.sync);
+	expect(cloudSales()).toBe(before + 1);
+	expect(first.sync.isPending()).toBe(false);
+});

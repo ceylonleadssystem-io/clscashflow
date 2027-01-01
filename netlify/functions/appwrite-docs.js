@@ -86,7 +86,7 @@ if(data.payload.salesSplit)delete data.payload.sales}
     if(/^users\/[^/]+\/pos\/main\/sales$/.test(path)&&Array.isArray(data.rows)&&current&&current.data&&Array.isArray(current.data.rows))data.rows=mergeRows(current.data.rows,data.rows);var saved=await upsertDocument(path,id,data,action!=='set'||b.merge!==false||path==='users'||posMain,current);return response(200,{ok:true,doc:saved,stamp:saved.stamp||'',previousStamp:current&&current.stamp||''});}
     if(action==='delete'){var old=await getDocument(path,id);if(old&&((path==='users'||id==='main'&&POS_PATH.test(path))&&!await isAdmin(user)||!await canWrite(path,id,old.data,user)))return response(403,{ok:false,error:'Not allowed.'});await deleteDocument(path,id);return response(200,{ok:true});}
     return response(400,{ok:false,error:'Unsupported action.'});
-  }catch(e){log.error('docs action threw',e);return response(e.statusCode||500,{ok:false,error:e.message||'Appwrite request failed.'})}
+  }catch(e){log.error('docs action threw',e);return response(e.statusCode||500,{ok:false,error:e.message||'Appwrite request failed.',closed:e.closed})}
 }
 
 // Wrapper keeps every response path logged in one place. Only the action and a path template
