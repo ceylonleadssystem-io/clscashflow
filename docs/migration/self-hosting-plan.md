@@ -306,7 +306,7 @@ Exit: the full test suites pass, and a manual run-through of each page works on 
 
 ### Phase 8: Data migration tooling (4 to 6 days)
 
-Write `scripts/migrate-from-appwrite.mjs` (temporary, deleted at the end):
+**Built:** `scripts/server/import-from-appwrite.cjs` (temporary, deleted at the end); how to run it: [moving-the-data.md](moving-the-data.md). Tested with made-up data only. Still to do: a trial with the real data, and one that is timed. It does this:
 
 1. **Export users** from Appwrite (with password hashes if possible, labels, status, created and last-sign-in dates).
 2. **Export documents** from all four databases, reassemble the split pieces, decompress, and write full documents.

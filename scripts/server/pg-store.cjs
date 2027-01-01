@@ -254,8 +254,8 @@ function createStore(pool, accounts, images) {
       await client.query('select pg_advisory_xact_lock(hashtext($1))', [path + '\n' + id]); // two saves of one document: one after the other
       data = storable(data);
       const business = isBusiness(path, id), parts = business && isObject(data.payload) ? split(data) : { document: data, lists: new Map() };
-      await client.query('insert into documents (path, doc_id, owner_uid, email, data, created_at, updated_at) values ($1, $2, $3, $4, $5, $6, $6) on conflict (path, doc_id) do update set owner_uid = excluded.owner_uid, email = excluded.email, data = excluded.data, updated_at = excluded.updated_at',
-        [path, id, meta.ownerUid, meta.email, JSON.stringify(parts.document), meta.now]);
+      await client.query('insert into documents (path, doc_id, owner_uid, email, data, created_at, updated_at) values ($1, $2, $3, $4, $5, $7, $6) on conflict (path, doc_id) do update set owner_uid = excluded.owner_uid, email = excluded.email, data = excluded.data, updated_at = excluded.updated_at',
+        [path, id, meta.ownerUid, meta.email, JSON.stringify(parts.document), meta.now, meta.created || meta.now]);
       return business ? saveRows(client, accountOf(path), parts.lists) : 0;
     }),
     remove: (path, id) => transaction('', async (client) => {
