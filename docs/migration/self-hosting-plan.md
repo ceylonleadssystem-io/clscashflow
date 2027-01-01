@@ -260,6 +260,10 @@ Exit: sign-in, refresh, sign-out, recovery, create user, delete user and the han
 
 #### 5a. Files
 
+Built on Dev1, used together with the PostgreSQL storage when `DATABASE_URL` is set: `scripts/server/images.cjs`. The pictures are files in `/var/lib/ceylonry/images`, served by Caddy at `/images/<random name>`; the table `images` holds the owner. `appwrite-files.js` keeps its name and its answers, so the POS did not change. Limit: 500 MB per account. Deleting an account in the admin portal now also works on PostgreSQL, pictures included.
+
+Still open: copying the existing pictures and rewriting their links (Phase 8; only the address and the name change); the folder must be part of the off-server backup, because the database dump does not contain it; a picture that is replaced by a new one is kept, as with Appwrite.
+
 * Store images under a data directory, served by Caddy or the Node service. Keep `appwrite-files.js` behaviour (upload, size limit, type check), renamed `files.js`.
 * Image links stored inside documents point at Appwrite URLs today. The data migration (Phase 8) rewrites them to the new address. `pos-react/src/services/imageStorage.js` and its migration test are updated.
 * Include the images folder in backups.

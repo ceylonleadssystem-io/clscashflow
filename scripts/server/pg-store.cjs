@@ -10,6 +10,9 @@
 //
 // netlify/lib/appwrite.js calls this through useStore(); permissions, merging and filtering stay there.
 const crypto = require('node:crypto');
+const path = require('node:path');
+const { siteUrl } = require('../../netlify/lib/security');
+const { createImages } = require('./images.cjs');
 const POS = require('./pos-tables.json');
 
 const LINE = { id: 'string', productId: 'string', key: 'string', name: 'string', code: 'string', category: 'string', type: 'string', qty: 'number', price: 'number', cost: 'number', basePrice: 'number', image: 'string', modifiers: 'json', recipe: 'json', isDiscount: 'boolean', isServiceCharge: 'boolean' };
@@ -167,7 +170,7 @@ function schemaSql() {
 }
 
 // pg gives these as text; the POS expects numbers and ISO times. The number is exact: PostgreSQL keeps every digit that was written.
-function createStore(pool, accounts) {
+function createStore(pool, accounts, images) {
   const { types } = require('pg');
   const toDate = types.getTypeParser(1184), PARSE = { 1700: Number, 1184: (v) => toDate(v).toISOString() };
   const typed = { getTypeParser: (oid, format) => PARSE[oid] || types.getTypeParser(oid, format) };
@@ -232,8 +235,10 @@ function createStore(pool, accounts) {
   }
 
   return {
-    accounts,
-    async migrate() { await transaction('', async (client) => { await client.query("select pg_advisory_xact_lock(hashtext('ceylonry schema'))"); await client.query(schemaSql().join(';\n')); await accounts.migrate(client); }); },
+    accounts, images,
+    async migrate() { await transaction('', async (client) => { await client.query("select pg_advisory_xact_lock(hashtext('ceylonry schema'))"); await client.query(schemaSql().join(';\n')); await accounts.migrate(client); await images.migrate(client); }); },
+    // every document of one account except its profile, for deleting the account
+    rowsOf: async (uid) => (await run(pool, 'select path, doc_id from documents where path = $1 or starts_with(path, $2)', ['users/' + uid, 'users/' + uid + '/'])).rows.map((r) => ({ path: r.path, docId: r.doc_id })),
     get: (path, id) => reading(async (client) => { const { rows } = await run(client, 'select * from documents where path = $1 and doc_id = $2', [path, id]); return rows.length ? hydrate(client, rows[0]) : null; }),
     async head(path, id) {
       const { rows } = await run(pool, 'select owner_uid, updated_at from documents where path = $1 and doc_id = $2', [path, id]);
@@ -258,12 +263,13 @@ function createStore(pool, accounts) {
   };
 }
 
-// Connects, creates missing tables and columns, and makes netlify/lib/appwrite.js use this store.
-async function start(lib, connectionString) {
+// Connects, creates missing tables and columns, and makes netlify/lib/appwrite.js use this store. systemd sets STATE_DIRECTORY (setup.sh).
+async function start(lib, connectionString, dataDir = process.env.STATE_DIRECTORY) {
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString, max: 10 });
   pool.on('error', (error) => console.error('database connection lost', error.message)); // the pool opens a new one
-  const store = createStore(pool, require('./pg-accounts.cjs').createAccounts(pool, { adminEmail: lib.ADMIN_EMAIL }));
+  const images = createImages(pool, { dir: dataDir && path.join(dataDir, 'images'), site: siteUrl });
+  const store = createStore(pool, require('./pg-accounts.cjs').createAccounts(pool, { adminEmail: lib.ADMIN_EMAIL }), images);
   await store.migrate();
   const cleanUp = () => store.accounts.cleanUp().catch((error) => console.error('old sign-ins could not be removed', error.message));
   await cleanUp();

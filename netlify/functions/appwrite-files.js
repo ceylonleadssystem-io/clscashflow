@@ -35,6 +35,8 @@ async function upload(user, b) {
   if (!m) return response(400, { ok: false, error: 'Send a JPEG, PNG or WebP image.' });
   const buffer = Buffer.from(m[2], 'base64');
   if (!buffer.length || buffer.length > MAX_BYTES) return response(413, { ok: false, error: 'The image is too large.' });
+  const own = lib.ownStore();
+  if (own) return response(200, { ok: true, ...await own.images.add(user.id, kind, TYPES[m[1]], buffer) }); // our own server: scripts/server/images.cjs
   const storage = deps.storage();
   await ensureBucket(storage);
   const name = user.id + '__' + kind + '.' + TYPES[m[1]];
