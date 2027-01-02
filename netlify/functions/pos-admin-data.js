@@ -5,7 +5,7 @@ const { getAdmin, audit } = require('../lib/admin-store');
 const log = require('../lib/log').createLogger('pos-admin-data');
 const lib = require('../lib/appwrite');
 const { createPurger, realDeps, businessLabel, confirmWord } = require('../lib/account-purge');
-const { cleanNewAccount, buildNewAccount, BUSINESS_TYPES } = require('../lib/new-account');
+const { cleanNewAccount, cleanPassword, buildNewAccount, BUSINESS_TYPES } = require('../lib/new-account');
 const configMerge = require('../lib/config-merge');
 const { appsUsed } = require('../lib/apps-used');
 const billing = require('../lib/billing-cycle');
@@ -509,6 +509,26 @@ async function handle(event) {
       const channel=body.channel==='whatsapp'?'whatsapp':'email',now=new Date().toISOString();
       await db.collection('users').doc(uid).set({posPaymentReminderStatus:'sent',posPaymentReminderChannel:channel,posPaymentReminderAt:now,posPaymentReminderBy:ADMIN_EMAIL},{merge:true});
       return response(200,{ok:true,channel,at:now});
+    }
+
+    // A new password for the business sign-in. The sign-in is found by the account's own id, never by the profile's e-mail (the client can edit that).
+    if (action === 'resetPassword') {
+      if (clean(profile.email, 254).toLowerCase() === lib.ADMIN_EMAIL.toLowerCase() || profile.adminAccess === true || profile.role === 'platform_admin') return response(400, { ok: false, error: 'This is a platform administrator account. Its password cannot be reset here.' });
+      const secret = cleanPassword(body.password);
+      if (secret.error) return response(400, { ok: false, error: secret.error });
+      let signIn;
+      try {
+        signIn = await lib.users().updatePassword(uid, secret.password);
+      } catch (error) {
+        if (error && error.code === 404) return response(404, { ok: false, error: 'This account has no sign-in, so there is no password to reset.' });
+        if (error && error.code === 400) return response(400, { ok: false, error: 'This password was not accepted. Choose a different one.' });
+        throw error;
+      }
+      // the password is already changed here: a failure now is reported next to it, so the administrator still gets the new password
+      let signedOut = false;
+      if (body.signOutDevices === true) signedOut = await lib.users().deleteSessions(uid).then(function() { return true; }, function(error) { log.error('sign-out after password reset failed', error, { uid }); return false; });
+      log.info('pos account password reset', { uid, passwordGenerated: secret.generated, signedOut });
+      return response(200, { ok: true, email: signIn.email, password: secret.generated ? secret.password : '', generated: secret.generated, signedOut });
     }
 
     if (action === 'previewDeleteAccount' || action === 'deleteAccount') {

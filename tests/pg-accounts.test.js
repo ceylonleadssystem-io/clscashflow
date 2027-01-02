@@ -171,8 +171,14 @@ test('with a real PostgreSQL', { skip: !url && 'TEST_DATABASE_URL is not set' },
     const listed = (await lib.appwriteAdmin().auth().listUsers(1000)).users.find((u) => u.uid === 'fixed');
     assert.deepEqual([listed.email, listed.displayName, listed.disabled, listed.metadata.lastSignInTime], ['made@example.test', 'Made', false, '']);
     const b = await browser(); await b.auth.signInWithEmailAndPassword('made@example.test', 'made-password');
-    await pool.query("update accounts.users set active = false where id = 'fixed'");
+    // the admin portal's password reset (pos-admin-data, resetPassword): the old password stops, signed-in devices stay until they are signed out
+    await lib.users().updatePassword('fixed', 'reset-password');
+    await b.account.get();
+    await lib.users().deleteSessions('fixed');
     await refused(b.account.get(), 401); await refused(b.auth.signInWithEmailAndPassword('made@example.test', 'made-password'), 401);
+    await b.auth.signInWithEmailAndPassword('made@example.test', 'reset-password');
+    await pool.query("update accounts.users set active = false where id = 'fixed'");
+    await refused(b.account.get(), 401); await refused(b.auth.signInWithEmailAndPassword('made@example.test', 'reset-password'), 401);
     await lib.appwriteAdmin().auth().deleteUser(made.$id);
     assert.equal(await count("accounts.tokens where user_id = 'fixed'"), 0);
     await assert.rejects(lib.users().delete('fixed'), (e) => e.code === 404);

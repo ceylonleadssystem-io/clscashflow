@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { adminApi } from "./adminApi";
+import { ResetPasswordPanel } from "./ResetPasswordPanel";
 import { STATUSES, SUBSCRIPTIONS, accessWarning, statusOf, subscriptionOf } from "./status";
 
 export function AccessTab({ account, profile, settings, save, saving, onChanged, ui }) {
@@ -217,6 +218,9 @@ export function AccessTab({ account, profile, settings, save, saving, onChanged,
 					)}
 				</div>
 			</div>
+		</div>
+		<div className="admin-two" style={{ marginTop: 16 }}>
+			<ResetPasswordPanel account={account} ui={ui} />
 		</div>
 		</>
 	);
