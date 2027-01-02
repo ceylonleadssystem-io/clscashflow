@@ -82,6 +82,7 @@ function createAccounts(pool, { adminEmail, sendMail = sendRecoveryMail, google 
     // everybody, newest first; the paging queries of Appwrite are not needed here
     async list(_queries, search) { const rows = (await pool.query("select * from accounts.users where $1 = '' or strpos(email, $1) > 0 order by created_at desc", [email(search)])).rows; return { total: rows.length, users: rows.map(asAppwrite) }; },
     async updatePassword(id, password) { const hash = await hashPassword(checkPassword(password)), u = await one('update accounts.users set password_hash = $2 where id = $1 returning *', [id, hash]); if (!u) throw problem(404, 'The account was not found.'); return asAppwrite(u); },
+    async deleteSessions(id) { await pool.query('delete from accounts.tokens where user_id = $1', [id]); return {}; }, // every way in, also links not used yet
     async updateName(id, name) { const u = await one('update accounts.users set name = $2 where id = $1 returning *', [id, String(name || '').trim().slice(0, 128)]); if (!u) throw problem(404, 'The account was not found.'); return asAppwrite(u); },
     async createToken(id, _length, seconds) { return { userId: id, secret: await issue('handoff', id, seconds || 900) }; },
     async delete(id) { if (!(await one('delete from accounts.users where id = $1 returning id', [id]))) throw problem(404, 'The account was not found.'); }

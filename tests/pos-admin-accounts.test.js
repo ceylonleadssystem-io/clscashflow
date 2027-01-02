@@ -28,7 +28,8 @@ lib.appwriteAdmin = () => ({ firestore: Object.assign(() => ({ collection: col }
 
 // sign-ins: a map of email -> id, with the failures a test asks for
 const signins = new Map();
-let createFails = null;
+let createFails = null, signOutFails = false;
+const signedOut = [];
 lib.users = () => ({
   create: async ({ userId, email, password, name }) => {
     if (createFails) throw createFails;
@@ -36,6 +37,13 @@ lib.users = () => ({
     signins.set(email, { id: userId, password, name });
     return { $id: userId, email };
   },
+  updatePassword: async (id, password) => {
+    const found = [...signins].find(([, v]) => v.id === id);
+    if (!found) throw Object.assign(new Error('not found'), { code: 404 });
+    found[1].password = password;
+    return { $id: id, email: found[0] };
+  },
+  deleteSessions: async (id) => { if (signOutFails) throw new Error('down'); signedOut.push(id); return {}; },
   delete: async (id) => { for (const [k, v] of signins) if (v.id === id) signins.delete(k); }
 });
 
@@ -187,4 +195,50 @@ test('get: a big business document is sent gzipped when the portal asks for it, 
   assert.equal((await call({ action: 'get', userId: 'c9' })).json.workspace.sales.length, 3000);
   const { gz } = (await call({ action: 'get', userId: 'c9', acceptGz: true })).json;
   assert.equal(JSON.parse(require('node:zlib').gunzipSync(Buffer.from(gz, 'base64'))).workspace.sales.length, 3000);
+});
+
+test('resetPassword: generated or typed, for the account\'s own sign-in only, devices signed out only when asked', async () => {
+  docs.clear(); signins.clear(); createFails = null; signedOut.length = 0;
+  const id = (await call({ action: 'createAccount', ...form })).json.account.id;
+  const password = () => signins.get('nimal@example.com').password;
+  const before = password();
+  // the e-mail in the profile can be edited by the client: it must not point the reset at somebody else
+  signins.set('victim@example.com', { id: 'v1', password: 'victim-password' });
+  docs.get('users/' + id).email = 'victim@example.com';
+
+  const made = await call({ action: 'resetPassword', userId: id });
+  assert.equal(made.status, 200);
+  assert.equal(made.json.password.length, 12);
+  assert.notEqual(password(), before);
+  assert.equal(password(), made.json.password);
+  assert.equal(made.json.email, 'nimal@example.com');
+  assert.equal(signins.get('victim@example.com').password, 'victim-password');
+  assert.deepEqual(signedOut, []);
+
+  const typed = await call({ action: 'resetPassword', userId: id, password: 'MyOwnPass1', signOutDevices: true });
+  assert.deepEqual([typed.status, typed.json.password, typed.json.signedOut, password()], [200, '', true, 'MyOwnPass1']);
+  assert.deepEqual(signedOut, [id]);
+
+  assert.equal((await call({ action: 'resetPassword', userId: id, password: 'short' })).status, 400);
+  assert.equal(password(), 'MyOwnPass1');
+
+  // the devices could not be signed out: the new password must still reach the administrator
+  signOutFails = true;
+  const half = await call({ action: 'resetPassword', userId: id, signOutDevices: true });
+  signOutFails = false;
+  assert.deepEqual([half.status, half.json.signedOut, half.json.password], [200, false, password()]);
+});
+
+test('resetPassword refuses administrators, unknown accounts and accounts without a sign-in', async () => {
+  docs.clear(); signins.clear();
+  docs.set('users/p1', { email: 'x@x.lk', posEnabled: true, adminAccess: true });
+  docs.set('users/n1', { email: 'n@x.lk', posEnabled: true });
+  signins.set('x@x.lk', { id: 'p1', password: 'unchanged-1' });
+  assert.equal((await call({ action: 'resetPassword', userId: 'p1' })).status, 400);
+  assert.equal(signins.get('x@x.lk').password, 'unchanged-1');
+  assert.match((await call({ action: 'resetPassword', userId: 'n1' })).json.error, /no sign-in/);
+  assert.equal((await call({ action: 'resetPassword', userId: 'nobody' })).status, 404);
+  assert.equal((await call({ action: 'resetPassword' })).status, 400);
+  const res = await handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ action: 'resetPassword', userId: 'n1' }) });
+  assert.equal(res.statusCode, 401);
 });

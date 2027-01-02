@@ -55,6 +55,8 @@ export function successText(body) {
 			return "Changes sent to the client";
 		case "createAccount":
 			return "Account created";
+		case "resetPassword":
+			return "Password changed";
 		case "deleteAccount":
 			return "Account deleted";
 		default:

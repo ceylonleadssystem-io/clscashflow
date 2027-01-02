@@ -20,6 +20,15 @@ function generatePassword(random) {
   return out;
 }
 
+/** A typed password, checked; a blank one is replaced by a generated one. Returns { error } or { password, generated }. */
+function cleanPassword(value, random) {
+  const password = String(value == null ? '' : value);
+  if (!password) return { password: generatePassword(random), generated: true };
+  if (password.length < 8) return { error: 'The password must have at least 8 characters.' };
+  if (password.length > 256) return { error: 'The password is too long.' };
+  return { password, generated: false };
+}
+
 /**
  * Checks the form. Returns { error } or the cleaned values. A blank password is replaced by a generated one (`generated: true`) that the
  * administrator is shown once.
@@ -31,16 +40,14 @@ function cleanNewAccount(body, random) {
   const email = text(body.email, 254).toLowerCase();
   const mobile = text(body.mobile, 20);
   const businessType = text(body.businessType, 20);
-  let password = String(body.password == null ? '' : body.password);
   if (name.length < 2) return { error: 'Enter the owner\'s name (at least 2 characters).' };
   if (business.length < 2) return { error: 'Enter the business name (at least 2 characters).' };
   if (!EMAIL.test(email) || /\.\./.test(email)) return { error: 'Enter a valid e-mail address, for example name@example.com.' };
   if (mobile && !/^[0-9+\-() ]{7,20}$/.test(mobile)) return { error: 'The mobile number can only contain digits, spaces, + - and brackets.' };
   if (BUSINESS_TYPES.indexOf(businessType) < 0) return { error: 'Choose a business type.' };
-  let generated = false;
-  if (!password) { password = generatePassword(random); generated = true; }
-  else if (password.length < 8 || password.length > 256) return { error: 'The password must have at least 8 characters.' };
-  return { name, business, email, mobile, businessType, password, generated };
+  const secret = cleanPassword(body.password, random);
+  if (secret.error) return secret;
+  return { name, business, email, mobile, businessType, password: secret.password, generated: secret.generated };
 }
 
 /** The profile (users collection) and the empty POS workspace of a new account. */
@@ -68,4 +75,4 @@ function buildNewAccount(values, uid, adminEmail, now) {
   return { profile, workspace };
 }
 
-module.exports = { TRIAL_DAYS, BUSINESS_TYPES, cleanNewAccount, buildNewAccount, generatePassword };
+module.exports = { TRIAL_DAYS, BUSINESS_TYPES, cleanNewAccount, buildNewAccount, generatePassword, cleanPassword };

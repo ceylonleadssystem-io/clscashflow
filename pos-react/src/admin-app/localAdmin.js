@@ -106,6 +106,7 @@ export async function localAdminApi(body) {
 	}
 	if (action === "deleteAccount") throw new Error("Deleting an account is not available in local development mode.");
 	if (action === "createAccount") throw new Error("Creating an account is not available in local development mode (it uses one local database).");
+	if (action === "resetPassword") throw new Error("Resetting a password is not available in local development mode.");
 	if (action === "listInvoices") return { ok: true, invoices: invoices() };
 	if (action === "saveInvoice") {
 		const inv = body.invoice;
